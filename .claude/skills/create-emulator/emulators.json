@@ -1,0 +1,67 @@
+{
+  "_comment": "Team defaults for kiosk emulators/simulators (committed). Personal rules go in .claude/emulator-rules.local.json (gitignored) and win over these, except the `constraints`, which no rule can override. Read by .claude/skills/create-emulator/scripts/emulators.py and the create-emulator skill.",
+  "constraints": {
+    "android": {
+      "minApi": 31,
+      "minSmallestWidthDp": 600,
+      "abi": "arm64-v8a",
+      "orientation": "landscape"
+    },
+    "ios": {
+      "minRuntime": "18.0",
+      "productFamily": "iPad"
+    }
+  },
+  "android": {
+    "profiles": {
+      "figma": {
+        "_why": "2388x1668 px at 320 dpi = 1194x834 dp, the Figma canvas: design-sensor can diff Android like iPad.",
+        "name": "Kiosk_Tablet_Figma_API37",
+        "displayName": "Kiosk Tablet (Figma 1194x834dp) API 37",
+        "lcd": { "width": 2388, "height": 1668, "density": 320 },
+        "default": true
+      },
+      "pixel-tablet": {
+        "_why": "A real 16:10 tablet (Pixel Tablet class) to catch layouts that only work at the Figma ratio.",
+        "name": "Kiosk_Pixel_Tablet_API37",
+        "displayName": "Kiosk Pixel Tablet API 37",
+        "lcd": { "width": 2560, "height": 1600, "density": 320 },
+        "default": false
+      }
+    },
+    "systemImage": "system-images;android-37.0;google_apis_playstore;arm64-v8a",
+    "config": {
+      "hw.ramSize": "2048",
+      "vm.heapSize": "336",
+      "hw.cpu.ncore": "2",
+      "disk.dataPartition.size": "8G",
+      "hw.gpu.enabled": "yes",
+      "hw.gpu.mode": "host",
+      "hw.keyboard": "yes",
+      "hw.camera.front": "emulated",
+      "hw.camera.back": "virtualscene",
+      "fastboot.forceFastBoot": "yes",
+      "fastboot.forceColdBoot": "no"
+    }
+  },
+  "ios": {
+    "profiles": {
+      "figma": {
+        "_why": "iPad Pro 11-inch (4th generation) is 1194x834 pt = the Figma canvas (2388x1668 px screenshots).",
+        "name": "Kiosk iPad 11 (Figma)",
+        "deviceTypes": [
+          "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-4th-generation-8GB",
+          "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-3rd-generation"
+        ],
+        "default": true
+      },
+      "ipad-a16": {
+        "_why": "Entry iPad, the cheapest likely kiosk hardware (1180x820 pt).",
+        "name": "Kiosk iPad A16",
+        "deviceTypes": ["com.apple.CoreSimulator.SimDeviceType.iPad-A16"],
+        "default": false
+      }
+    },
+    "runtime": "latest"
+  }
+}

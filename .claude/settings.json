@@ -1,0 +1,120 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls *)",
+      "Bash(find *)",
+      "Bash(grep *)",
+      "Bash(rg *)",
+      "Bash(git -C * status*)",
+      "Bash(git -C * branch*)",
+      "Bash(git -C * log*)",
+      "Bash(git -C * diff*)",
+      "Bash(git -C * rev-parse*)",
+      "Bash(git -C * rev-list*)",
+      "Bash(xcrun simctl list*)",
+      "Bash(adb devices*)",
+      "Bash(adb shell input *)",
+      "Bash(adb exec-out screencap *)"
+    ],
+    "deny": [
+      "Bash(git -C * push*)",
+      "Bash(git -C * commit*)",
+      "Bash(git -C * reset*)",
+      "Bash(git -C * clean*)",
+      "Bash(git -C * stash*)",
+      "Bash(git -C * checkout native*)",
+      "Bash(git checkout native*)",
+      "Bash(git push*)",
+      "Bash(rm -rf *)",
+      "Bash(fastlane *)",
+      "Bash(xcrun altool *)",
+      "Bash(xcrun notarytool *)",
+      "Bash(az repos pr update*--status completed*)",
+      "Bash(gh pr merge*)",
+      "Read(./VMS.Kiosk.Mobile/shared/secrets/*.properties)",
+      "Read(./VMS.Kiosk.Mobile/**/local.properties)",
+      "Read(./VMS.Kiosk.Mobile/**/secrets.*)",
+      "Read(./VMS.Kiosk.Mobile/**/google-services.json)",
+      "Read(./VMS.Kiosk.Mobile/**/GoogleService-Info.plist)",
+      "Read(./VMS.Kiosk.Mobile/**/*.p12)",
+      "Read(./VMS.Kiosk.Mobile/**/*.mobileprovision)",
+      "Read(./VMS.Kiosk.Mobile/**/keystore.jks)",
+      "Read(./VMS.Kiosk.Mobile/**/release.keystore)",
+      "Read(./VMS.Kiosk.Mobile/**/build/**)",
+      "Read(./VMS.Kiosk.Mobile/**/.gradle/**)",
+      "Read(./VMS.Kiosk.Mobile/iosApp/Pods/**)",
+      "Read(./VMS.Kiosk.Mobile/**/DerivedData/**)",
+      "Edit(./VMS.Kiosk.Mobile/**/project.pbxproj)",
+      "Write(./VMS.Kiosk.Mobile/**/project.pbxproj)",
+      "Edit(./VMS.Kiosk.Mobile/**/azure-pipelines*.yml)",
+      "Write(./VMS.Kiosk.Mobile/**/azure-pipelines*.yml)",
+      "Edit(./VMS.Kiosk.Mobile/**/*.lockfile)",
+      "Write(./VMS.Kiosk.Mobile/**/*.lockfile)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-upstream-updates.sh\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/enforce-one-lane-per-session.sh\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-repo-hooks.sh\" pre",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-repo-hooks.sh\" post",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/token-log-start.sh\" 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/token-log-stop.sh\" 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  },
+  "env": {
+    "CLAUDE_TOKEN_DAILY_LIMIT": "1000000"
+  }
+}

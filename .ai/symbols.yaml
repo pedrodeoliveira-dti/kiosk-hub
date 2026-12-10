@@ -1,0 +1,266 @@
+# Machine-generated index of hub skills (including slash commands), agents, and governance files.
+# Source of truth stays in each file's own frontmatter; this only lists and points.
+# Regenerate it from the frontmatter whenever a skill, agent, or ADR is added or its description changes.
+
+symbols:
+  # Skills (every slash command is a skill)
+  - name: "add-feature-flag"
+    kind: skill
+    path: .claude/skills/add-feature-flag/SKILL.md
+    description: "Add (or remove) a Firebase Remote Config feature flag in VMS.Kiosk.Mobile. The kiosk has ONE shared FeatureFlagProvider in shared/, so a flag is defined once and both Android and iPad read the same key. Covers LocalFeatureFlags, default value, DevOptions override, Remote Config, consumers in ViewModels, tests and docs/feature-flags.md. Triggers - \"add a feature flag\", \"kill switch for\", \"gate this behind a flag\", \"remove flag\"."
+  - name: "android-expert"
+    kind: skill
+    path: .claude/skills/android-expert/SKILL.md
+    description: "Use when analyzing, planning, implementing or reviewing work in the android lane of VMS.Kiosk.Mobile (composeApp/, Compose on Android tablets). Routes a hub session to the repo's AGENTS.md, architecture.md, design-system.md, native-ux.md and its own skills, with tablet rules and lane validation commands. Triggers - \"Android kiosk\", \"Compose screen\", \"composeApp\", \"android lane\". Methodology only; no product code in the hub."
+  - name: "architecture-diagrams"
+    kind: skill
+    path: .claude/skills/architecture-diagrams/SKILL.md
+    description: "Mermaid diagrams of VMS Kiosk flows and impact for specs, plans and PR evidence — visitor journeys, screen/session states, kiosk app ↔ BFF ↔ ISN services sequences, lane impact. Use when a visual clarifies a flow, decision, timer or failure path better than prose. Not for documenting class or file structure."
+  - name: "bdd-specification"
+    kind: skill
+    path: .claude/skills/bdd-specification/SKILL.md
+    description: "Write or review Given/When/Then acceptance scenarios for VMS Kiosk specs in the same Gherkin style as the repo's docs/plans/kiosk-native-rewrite/acceptance/*.feature files (verification tags, lane/screen/req tags, quoted on-screen copy, env-specific Examples). Use in /speckit.specify or /speckit.clarify, when turning a PBI or PO notes into testable scenarios, or when checking scenarios are observable and free of implementation details."
+  - name: "bug-investigation"
+    kind: skill
+    path: .claude/skills/bug-investigation/SKILL.md
+    description: "Triage a kiosk defect — correlate it with its originating PBI/Feature, the business rules in docs/product-overview.md and the web kiosk precedent, reproduce it against Mockoon levers on a tablet, classify severity/type/cause, check duplicates and draft specs/bugs/<slug>.md. Creates the ADO work item only after an explicit YES. Triggers - \"investigate this bug\", \"triage defect\", \"found a bug on the kiosk\", \"open a defect\", \"staging bug\"."
+  - name: "commit-message"
+    kind: skill
+    path: .claude/skills/commit-message/SKILL.md
+    description: "Print a ready-to-paste commit message for the current changes in one VMS Kiosk product repo — VMS.Kiosk.Mobile (kmp profile convention - one Conventional Commits line of at most 100 characters, no body, no work-item number, no AI trailer) or the kiosk Mockoon files (mockoon profile) — with the explicit paths to stage. Never stages or commits. Called by /speckit-implement after each approved phase; also usable directly (\"commit message for the iOS changes\", \"/commit-message mockoon\")."
+  - name: "create-emulator"
+    kind: skill
+    path: .claude/skills/create-emulator/SKILL.md
+    description: "Create (if missing) and verify the tablet emulators the VMS Kiosk needs — an Android tablet AVD and an iPad simulator — with the project's required specs, honouring each developer's own rules such as a RAM cap. Use when someone has no tablet emulator, needs the Figma-sized one for design-sensor (/speckit-smoke-tests), says \"create the emulator\", \"I don't have an iPad simulator\", \"set up devices for the kiosk\", \"limit emulator RAM to 2 GB\", or when /validate-workspace reports no iPad simulator / no tablet AVD."
+  - name: "drawio-diagram-generation"
+    kind: skill
+    path: .claude/skills/drawio-diagram-generation/SKILL.md
+    description: "Generate diagrams.net / draw.io mxGraphModel XML for VMS Kiosk architecture, integration maps (kiosk app, BFF, Mockoon, ISN services) and system context. Use only when the user asks for a draw.io file or the map is too large for Mermaid."
+  - name: "figma-flow-parity"
+    kind: skill
+    path: .claude/skills/figma-flow-parity/SKILL.md
+    description: "Compare a Figma flow with the native kiosk app running on the Android tablet emulator and the iPad simulator, and deliver a PDF. Walks every path the Figma section draws (happy path, no results, cancel, load failure, API errors 500/409, success) on both apps through the agent bridge, screenshots each screen, simulates failures with a local fault proxy that never lets a write reach STG, then produces three stacked flowcharts (Figma, Android, iPad) with numbered difference markers, screen-by-screen pages and a table of what was tested. Use whenever someone pastes a Figma link and asks to compare it with the app, check the app against the design, find UI or functional differences between Figma and Android/iPad, take screenshots of a flow and compare them with Figma, or asks for a parity report or flowchart (\"compare o figma com o app\", \"fluxograma figma vs android\", \"tira prints e compara com o figma\"), even if they name only one platform. Usage: /figma-flow-parity <figma link> <feature>."
+  - name: "grill-me"
+    kind: skill
+    path: .claude/skills/grill-me/SKILL.md
+    description: "Grill the user relentlessly about a plan, decision, idea or spec until reaching a shared understanding, in rounds of numbered questions with recommended answers. Use when the user wants to stress-test their thinking, says \"grill me\", or accepts the deeper session offered at the end of /speckit-clarify."
+  - name: "ios-expert"
+    kind: skill
+    path: .claude/skills/ios-expert/SKILL.md
+    description: "Use when analyzing, planning, implementing or reviewing work in the ios lane of VMS.Kiosk.Mobile (iosApp/, SwiftUI on iPad over shared Kotlin via SKIE). Routes a hub session to AGENTS.md, architecture.md, design-system.md, native-ux.md and the repo skills, with iPad rules and iOS validation commands. Triggers - \"iPad\", \"SwiftUI screen\", \"iosApp\", \"ios lane\", \"SKIE\". Methodology only; no product code in the hub."
+  - name: "kiosk-metrics"
+    kind: skill
+    path: .claude/skills/kiosk-metrics/SKILL.md
+    description: "Extract VMS Kiosk / CheckPoint work items from Azure DevOps for given sprints (native app in ISN\\Ninja Storm and/or ISN\\Mobile Engineering, web kiosk in ISN\\VMS) and write a metrics CSV plus a summary — counts by sprint, type, state, developer, defects. Use for \"kiosk metrics\", \"metrics for PI17 S1\", \"how many kiosk items did we deliver\", \"export kiosk work items to CSV\". Read-only against ADO."
+  - name: "kiosk-translation"
+    kind: skill
+    path: .claude/skills/kiosk-translation/SKILL.md
+    description: "Add, review or audit visitor-facing strings in VMS.Kiosk.Mobile so Android (strings_<group>_<screen>.xml) and iPad (<Group><Screen>.xcstrings) say the same thing with the same keys, reusing web kiosk copy where it exists. Covers key parity, placeholders, protected terms, the per-feature translation workbooks in docs/translations/ and the planned ES/FR wave. Triggers - \"add strings\", \"translate this screen\", \"check translations\", \"string parity\", \"copy for the kiosk\"."
+  - name: "observability-review"
+    kind: skill
+    path: .claude/skills/observability-review/SKILL.md
+    description: "Read-only review of logging, crash reporting and analytics in a change or area of VMS.Kiosk.Mobile (shared, android, ios) against the app's AGENTS.md and .claude/architecture.md — MviLogger and @Redacted, telemetry classification, Firebase name limits and analyticsCatalogSamples, Android vs iPad analytics parity, the never-log list and visitor PII on a shared tablet."
+  - name: "orchestrate-feature"
+    kind: skill
+    path: .claude/skills/orchestrate-feature/SKILL.md
+    description: "Read-only lane impact analysis for a VMS Kiosk feature, bug or change before any spec or code — mockoon / shared / android / ios / wrapper, contract and levers, existing Gherkin coverage, tablet and kiosk impact, observability, order and risks. Backed by the kiosk-impact-analyzer agent."
+  - name: "orchestrate-pbi"
+    kind: skill
+    path: .claude/skills/orchestrate-pbi/SKILL.md
+    user_invoked_only: true
+    description: "Fast path for one Azure DevOps work item of the VMS Kiosk — runs the Spec Kit skills in order (specify → clarify → plan, with /speckit-design for UI lanes → tasks → analyze), checks the kiosk context the spec must draw on (product overview, repo Gherkin and screen map, web kiosk precedent, other ISN apps), stops at every pause and formal gate, then hands off implementation lane by lane only after explicit confirmation."
+  - name: "po-functional-documentation"
+    kind: skill
+    path: .claude/skills/po-functional-documentation/SKILL.md
+    description: "Turn a PO's feature brief, notes, Figma context, existing docs and/or an Azure DevOps reference into functional documentation and Azure DevOps-ready work item drafts for the VMS Kiosk (CheckPoint) native app, before formal PBIs exist. Interactive wizard, approval at every stage, writes only under specs/po/<feature-slug>/. Use for \"document this feature\", \"turn this brief into stories\", \"PO functional doc\", \"break this down into work items\"."
+  - name: "po-pbi-sync"
+    kind: skill
+    path: .claude/skills/po-pbi-sync/SKILL.md
+    description: "Sync an existing kiosk work item in Azure DevOps (org isnsoftware, project ISN) with its specs/po/<feature-slug>/ artifacts — read its real fields, comments and revisions, reconcile the local drafts, and only on an explicit approval phrase write a change back. Use for \"sync PBI 429020\", \"what changed on this PBI\", \"update the PBI with …\". Update-only; creating is po-work-item-publish."
+  - name: "po-work-item-publish"
+    kind: skill
+    path: .claude/skills/po-work-item-publish/SKILL.md
+    description: "Create in Azure DevOps (org isnsoftware, project ISN) the kiosk work items already drafted and approved under specs/po/<feature-slug>/work-items/ by po-functional-documentation. Create-only, one item per call, explicit approval phrase. Use for \"publish these drafts to ADO\", \"create the work items\", \"push the PO drafts to Azure DevOps\". Never updates an existing item (that's po-pbi-sync)."
+  - name: "pr-comments"
+    kind: skill
+    path: .claude/skills/pr-comments/SKILL.md
+    description: "Fetch the review comments on a kiosk PR — VMS.Kiosk.Mobile on GitHub or Mockoon on Azure DevOps — classify open vs resolved, group by file and produce an action list. Resolves threads only on explicit request. Triggers - \"PR comments\", \"what did reviewers ask\", \"pending comments on my PR\", \"analise os comentários do PR\", \"o que falta resolver no PR\"."
+  - name: "product-context"
+    kind: skill
+    path: .claude/skills/product-context/SKILL.md
+    description: "Kiosk product checklist — use when analysing or implementing any VMS Kiosk (Checkpoint) change, to confirm which lanes, contracts, location settings, other-app touch-points and tablet rules it affects before writing a spec or code."
+  - name: "pull-sprint-pbis"
+    kind: skill
+    path: .claude/skills/pull-sprint-pbis/SKILL.md
+    description: "Find VMS Kiosk / CheckPoint work items in Azure DevOps for a sprint (native - the Epic 429005 tree; web - by keyword or tag), show them as a table with the hub folder of the ones already started, and optionally start specs. Writes no files. Use for \"what kiosk PBIs are in PI17 S1\", \"pull the sprint items\", \"list CheckPoint work for this sprint\", \"what's in the current sprint for the native app\". Read-only against ADO."
+  - name: "qa-review"
+    kind: skill
+    path: .claude/skills/qa-review/SKILL.md
+    description: "Method for verifying a VMS Kiosk implementation really satisfies its spec — tracing every Given/When/Then scenario (reused .feature + new) to real tests or tablet evidence, judging whether a test exercises the claimed behaviour, checking Android + iPad evidence in both orientations, and flagging spec drift. Use in /speckit.review Stage 4."
+  - name: "quality-gates"
+    kind: skill
+    path: .claude/skills/quality-gates/SKILL.md
+    description: "Evidence guide for each stage of the kiosk workflow (spec, plan, tasks, implement, validate, review), the kiosk's high-risk flows, and an evidence checklist. Adds NO new formal gate. Use when judging readiness at any stage or deciding how much validation a change needs."
+  - name: "quick-fix"
+    kind: skill
+    path: .claude/skills/quick-fix/SKILL.md
+    user_invoked_only: true
+    description: "Short path for a broken test, build error or narrow bug in ONE lane of the VMS Kiosk (shared, android, ios, or the kiosk Mockoon files), without the Spec Kit flow. Refuses and redirects anything larger."
+  - name: "refresh-hub-docs"
+    kind: skill
+    path: .claude/skills/refresh-hub-docs/SKILL.md
+    description: "Refresh the kiosk-hub docs that summarize external sources — docs/product/product-overview.md (ADO wiki page 6433 + Epic 314440), docs/product/design-reference.md + docs/product/figma/ (Figma Kiosk 2.0), docs/product/web-kiosk-reference.md (dti-vms-ace), the drift table in docs/engineering/sources-of-truth.md, and the regenerable docs/translations/ workbooks and docs/product/features/ docs. Proposal first, diffs shown, applied only on approval. Never edits the app repo, Mockoon or dti-vms-ace. Triggers - \"refresh the docs\", \"update hub docs\", \"is the overview stale\", \"re-pull the wiki\", \"re-capture Figma\"."
+  - name: "safe-refactoring"
+    kind: skill
+    path: .claude/skills/safe-refactoring/SKILL.md
+    description: "Rules for behaviour-preserving refactors in VMS.Kiosk.Mobile (KMP shared/, Compose composeApp/, SwiftUI iosApp/) and the kiosk Mockoon files — tests first, small steps, no contract, UI, analytics or persisted-format change. Use when a task restructures, cleans up or simplifies existing code. Not for feature work."
+  - name: "security-review"
+    kind: skill
+    path: .claude/skills/security-review/SKILL.md
+    description: "Manual security and privacy lens for VMS Kiosk specs, plans and reviews — unattended shared tablet, visitor PII lifetime, Auth0 session and heartbeat, X-ISN-Account blob, camera/scanner, isnkiosk:// deep links, DevOptions/network inspector/agent bridge kept out of release, secrets files, logging and analytics. Manual only; never runs a scanner. Use when a change touches any of these or when security considerations must be verified."
+  - name: "speckit-addition"
+    kind: skill
+    path: .claude/skills/speckit-addition/SKILL.md
+    user_invoked_only: true
+    description: "Apply a small follow-up change (bug fix, UX tweak, smoke-test failure, review finding) to one lane of an already-implemented VMS Kiosk work item — a brief spec-impact check, the exact spec/tasks edits for approval, then a focused implementation in the lane's repo. User-invoked; run on the work item's branch after /speckit-implement <lane>."
+  - name: "speckit-analyze"
+    kind: skill
+    path: .claude/skills/speckit-analyze/SKILL.md
+    user_invoked_only: true
+    description: "Read-only consistency check across one VMS Kiosk work item's spec.md, plan.md, design.md and tasks.md before implementation — duplication, ambiguity, underspecification, profile quality gates and hub rules, requirement and per-lane coverage, design.md coverage of UI tasks, Evidence Matrix coverage and field constraints, with severities. Writes no file. User-invoked; run after /speckit-tasks, before approving tasks.md."
+  - name: "speckit-checklist"
+    kind: skill
+    path: .claude/skills/speckit-checklist/SKILL.md
+    user_invoked_only: true
+    description: "Write a requirement-quality checklist (\"unit tests for English\") for one VMS Kiosk work item — checks that the spec and plan are complete, clear, consistent and measurable for a domain such as tablet layout, kiosk idle, visitor data, Android/iPad parity, accessibility or the contract, not that the code works. Writes refinement/checklists/<domain>.md; /speckit-implement stops on unchecked items. User-invoked; run after /speckit-plan, ideally before approving it."
+  - name: "speckit-clarify"
+    kind: skill
+    path: .claude/skills/speckit-clarify/SKILL.md
+    user_invoked_only: true
+    description: "Find the ambiguities in one VMS Kiosk work item's spec that are worth asking about (copy, idle/timeout, portrait, visitor data, Android/iPad parity, contract, flags), settle what the repo's Gherkin, native-ux, the Mockoon contract or the web kiosk already answer, ask up to 5 targeted questions one at a time, and fold every answer back into description/spec.md. Offers a deeper /grill-me session at the end. User-invoked; run after /speckit-specify and before /speckit-plan."
+  - name: "speckit-constitution"
+    kind: skill
+    path: .claude/skills/speckit-constitution/SKILL.md
+    user_invoked_only: true
+    description: "Propose, and only after explicit sign-off apply, an amendment to the VMS Kiosk hub's governance — the hub constitution, engineering principles, decisions ledger, lean artifact policy, ADR process, or a repo's Spec Kit profile (kmp, mockoon) — with a semver bump, a Sync Impact Report and the dependent skills, agents, hooks and docs kept in sync. Never edits a product repo. User-invoked."
+  - name: "speckit-converge"
+    kind: skill
+    path: .claude/skills/speckit-converge/SKILL.md
+    user_invoked_only: true
+    description: "After /speckit-implement <lane>, check one lane's code (VMS.Kiosk.Mobile shared / android / ios, or the kiosk Mockoon files) against the work item's spec, plan and tasks — grading every gap as missing, partial, contradicts or unrequested — then, after the user confirms, append the remaining work as a Convergence section at the end of tasks.md for /speckit-implement to finish. Never edits code, the spec or the plan. User-invoked; run on the work item's branch."
+  - name: "speckit-design"
+    kind: skill
+    path: .claude/skills/speckit-design/SKILL.md
+    user_invoked_only: true
+    description: "Extract the Figma design for one VMS Kiosk work item into refinement/design.md plus baseline PNGs (per screen and per section) that the android and ios lanes implement from and the design-sensor agent diffs against. Run by /speckit-plan when an android or ios lane is in scope and design.md is missing, or directly with Figma URLs or node ids. User-invoked; read-only against Figma."
+  - name: "speckit-finish"
+    kind: skill
+    path: .claude/skills/speckit-finish/SKILL.md
+    user_invoked_only: true
+    description: "Close one repo of a VMS Kiosk work item (app = VMS.Kiosk.Mobile, every lane on its branch; or mockoon) and set the hub's third gate — work item alignment (live Azure DevOps vs pbi.md and spec.md), the repo's pre-flight / Mockoon checks, code review, tablet & parity review, QA traceability against the spec and smoke tests — then write refinement/finish.md with that repo's Ready for PR / Not Ready verdict, an out-of-code checklist and the PR description. Findings only; fixes become /speckit-addition prompts. User-invoked; run on the work item's branch after /speckit-smoke-tests."
+  - name: "speckit-implement"
+    kind: skill
+    path: .claude/skills/speckit-implement/SKILL.md
+    user_invoked_only: true
+    description: "Execute one lane run (mockoon, shared, android, ios, shared+android or shared+ios) of a VMS Kiosk work item's approved tasks.md in the lane's repo, on the work item's branch, phase by phase — delegating to the repo's own skills, running the lane's builds and tests, and stopping at the end of every phase for review and a ready-to-paste commit message (the user commits). User-invoked; run from the hub after tasks.md is Approved."
+  - name: "speckit-plan"
+    kind: skill
+    path: .claude/skills/speckit-plan/SKILL.md
+    user_invoked_only: true
+    description: "Turn one VMS Kiosk work item's clarified spec into a per-lane technical plan (mockoon / shared / android / ios) — runs /speckit-design first when a UI lane is in scope, research grounded in the real code (root cause first for a bug), data model, contracts, a quickstart with an Evidence Matrix for the kiosk's high-risk flows, and plan.md with Approval Status Pending (gate 1). User-invoked; run after /speckit-clarify and before /speckit-tasks."
+  - name: "speckit-pull-request"
+    kind: skill
+    path: .claude/skills/speckit-pull-request/SKILL.md
+    user_invoked_only: true
+    description: "Open the draft pull request for one repo of a VMS Kiosk work item from its finish.md — app (VMS.Kiosk.Mobile on GitHub, base native, AB# link) or mockoon (Azure Repos, base master) — after checking that repo's Ready for PR verdict (gate 3), showing the exact title, body and command, and getting explicit confirmation. Never pushes, merges, completes or marks ready. User-invoked; run on the work item's branch after /speckit-finish."
+  - name: "speckit-smoke-tests"
+    kind: skill
+    path: .claude/skills/speckit-smoke-tests/SKILL.md
+    user_invoked_only: true
+    description: "Plan, drive and record the smoke tests and tablet evidence for one lane of a VMS Kiosk work item — derive the tests from the spec and quickstart, batch them from least to most invasive (Mockoon levers, DevOptions Custom Headers, deep links and rotation first; then temporary code marked SMOKE-TEST-SETUP, reverted before the next batch), capture Android tablet / iPad screenshots in landscape and portrait, run design-sensor where a design.md exists, and write refinement/smoke-tests.md. Never fabricates a result. User-invoked; run on the work item's branch after /speckit-implement <lane>."
+  - name: "speckit-specify"
+    kind: skill
+    path: .claude/skills/speckit-specify/SKILL.md
+    user_invoked_only: true
+    description: "Start the Spec Kit flow for ONE Azure DevOps work item of the VMS Kiosk — fetch it through the Azure DevOps MCP, classify the lanes it touches (mockoon / shared / android / ios), create the work item branch in VMS.Kiosk.Mobile from origin/native (and in Mockoon when the mockoon lane is in scope), archive a verbatim copy of the work item, and write spec.md reusing the repo's Gherkin and the web kiosk precedent. User-invoked only; run from the hub root."
+  - name: "speckit-tasks"
+    kind: skill
+    path: .claude/skills/speckit-tasks/SKILL.md
+    user_invoked_only: true
+    description: "Turn one VMS Kiosk work item's approved plan into an executable tasks.md with one section per lane in plan order (mockoon / shared / android / ios) — foundations first, tests before code, each task tagged with its lane and story, its exact path, the repo skill to use, the design.md sections it implements and a short before/after impact snippet; every lane ends with its validation and every UI lane with tablet evidence. Starts with Approval Status Pending (gate 2). User-invoked; run after plan.md is Approved."
+  - name: "sync-context"
+    kind: skill
+    path: .claude/skills/sync-context/SKILL.md
+    description: "Audit the kiosk hub for drift — hub files vs each other and the governance ledger, the kmp and mockoon profiles vs the repos (VMS.Kiosk.Mobile on origin/native, the kiosk Mockoon files), and the known-drift table in docs/engineering/sources-of-truth.md — then apply only the fixes the user approves. Docs digested from external sources are refreshed by refresh-hub-docs, not here."
+  - name: "technical-refinement"
+    kind: skill
+    path: .claude/skills/technical-refinement/SKILL.md
+    description: "Refine a native CheckPoint (VMS Kiosk) PBI — validate it, ground it in the real KMP code per lane (mockoon / shared / android / ios), and draft a starting-direction description for its Development task(s) in Azure DevOps, written only after explicit per-item approval. Use for \"refine PBI 429020\", \"technical refinement\", \"fill the dev task for this PBI\", \"seed the tasks for this kiosk PBI\"."
+  - name: "validate-workspace"
+    kind: skill
+    path: .claude/skills/validate-workspace/SKILL.md
+    description: "Read-only health check of the VMS Kiosk workspace before spec, plan or implementation work — VMS.Kiosk.Mobile and the kiosk Mockoon present, branch (protected? based on native?), native code checked out, clean, behind upstream — plus the Java runtime, iPad simulators and tablet emulators, gh/az/jq/swiftlint, and whether the hub azure-devops MCP is connected."
+  # Agents (all read-only)
+  - name: "code-refactor-planner"
+    kind: agent
+    path: .claude/agents/code-refactor-planner.agent.md
+    description: "Use this agent to plan a behaviour-preserving refactor in one VMS Kiosk lane — shared (KMP), android (Compose), ios (SwiftUI) or mockoon (kiosk Mockoon files) — or in shared plus the call sites that consume it. Produces a plan only, no edits, with steps that build per lane. Pairs with the safe-refactoring skill. Not for feature work or behaviour changes."
+  - name: "code-reviewer"
+    kind: agent
+    path: .claude/agents/code-reviewer.agent.md
+    description: "Use this agent for the diff-level code review lens of /speckit-finish (Stage 2) on one VMS Kiosk repo — VMS.Kiosk.Mobile (every lane on the work item branch) or the kiosk Mockoon files — correctness, scope, AGENTS.md standards, design-system tokens, telemetry and @Redacted, contract safety against VmsKiosk_v1.yaml, hub boundary. Not for scenario-to-evidence tracing (qa-reviewer), tablet rules (tablet-ux-reviewer) or Android-vs-iPad parity (parity-reviewer)."
+  - name: "current-state-analyzer"
+    kind: agent
+    path: .claude/agents/current-state-analyzer.agent.md
+    description: "Use this agent for read-only, evidence-based analysis of how a VMS Kiosk feature, screen flow, service call or integration works today in VMS.Kiosk.Mobile (origin/native) and the kiosk Mockoon files, reported per lane (shared / android / ios / mockoon). Its output feeds a work item's refinement/research.md (/speckit-plan) and confirms or corrects docs/product/features/<slug>.md. Not for planning changes (kiosk-impact-analyzer) or reviewing a diff (code-reviewer)."
+  - name: "design-sensor"
+    kind: agent
+    path: .claude/agents/design-sensor.agent.md
+    description: "Visual conformance check of an implemented kiosk screen against the Figma baselines saved by /speckit-design — captures each target on an iPad simulator and an Android tablet, pixel-diffs it with the speckit-design pixel_diff.py script, and appends a per-target table (pass ≥ 98% when the aspect matches the Figma canvas) to the work item's refinement/smoke-tests.md. Called by /speckit-smoke-tests for UI lanes with a design.md; also for \"design sensor <target>\" or \"check design conformance for <id>\"."
+  - name: "documentation-maintainer"
+    kind: agent
+    path: .claude/agents/documentation-maintainer.agent.md
+    description: "Use this agent for the deeper drift analysis behind /sync-context — comparing kiosk-hub docs, skills, agents and catalogs against VMS.Kiosk.Mobile (origin/native), the kiosk Mockoon files and each other, and proposing minimal doc fixes. Proposes only; never edits, never a second governance authority."
+  - name: "kiosk-impact-analyzer"
+    kind: agent
+    path: .claude/agents/kiosk-impact-analyzer.agent.md
+    description: "Read-only lane impact analysis for a VMS Kiosk change (mockoon / shared / android / ios / wrapper) — None / Additive / Breaking per lane, contract and levers, tablet and kiosk impact, other ISN apps, existing Gherkin coverage. Backs /orchestrate-feature and lane classification in /speckit-specify. Not for how the code works today in depth (current-state-analyzer) or reviewing a diff (code-reviewer)."
+  - name: "parity-reviewer"
+    kind: agent
+    path: .claude/agents/parity-reviewer.agent.md
+    description: "Read-only Android (Compose) vs iPad (SwiftUI) parity check for the same kiosk screens — behaviour, copy, field order, validation, timers, analytics, error handling, mock levers. Used by /speckit-finish Stage 3 when both UI lanes changed, or one changed and the other already implements the screen. Not for tablet rules (tablet-ux-reviewer) or diff-level code quality (code-reviewer)."
+  - name: "qa-reviewer"
+    kind: agent
+    path: .claude/agents/qa-reviewer.agent.md
+    description: "Use this agent for the QA lens of /speckit-finish (Stage 4) on a VMS Kiosk work item — every Given/When/Then scenario (reused repo Gherkin and new) traced to real tests or tablet smoke evidence, Android tablet + iPad evidence in landscape and portrait, unhappy paths for the kiosk's high-risk flows, security considerations verified, spec drift. Not for diff-level code quality (code-reviewer), tablet rules (tablet-ux-reviewer) or Android-vs-iPad parity (parity-reviewer)."
+  - name: "tablet-ux-reviewer"
+    kind: agent
+    path: .claude/agents/tablet-ux-reviewer.agent.md
+    description: "Read-only review of a VMS Kiosk UI diff and its tablet screenshots against the kiosk's tablet rules (landscape first, portrait fills, keyboard, idle timers, visitor data, touch targets, previews, evidence). Used by /speckit-finish Stage 3. Not for Android-vs-iPad parity (parity-reviewer) or diff-level code quality (code-reviewer)."
+  # Governance
+  - name: "hub-constitution"
+    kind: governance
+    path: constitution/hub/hub-constitution.md
+  - name: "hub-engineering-principles"
+    kind: governance
+    path: constitution/hub/hub-engineering-principles.md
+  - name: "hub-current-decisions"
+    kind: ledger
+    path: constitution/hub/hub-current-decisions.md
+  - name: "hub-lean-artifact-policy"
+    kind: governance
+    path: constitution/hub/hub-lean-artifact-policy.md
+  - name: "adr"
+    kind: adr-folder
+    path: constitution/hub/adr/hub-adr-process.md
+  - name: "hub-adr-0001-kiosk-timers-from-session-policy"
+    kind: adr
+    path: constitution/hub/adr/hub-adr-0001-kiosk-timers-from-session-policy.md
+    description: "ADR-0001 — Kiosk timers come from the session policy — Proposed"
+  - name: "hub-adr-0002-tablet-orientation"
+    kind: adr
+    path: constitution/hub/adr/hub-adr-0002-tablet-orientation.md
+    description: "ADR-0002 — Tablet orientation: landscape only vs landscape first — Proposed"
+  - name: "speckit-profiles"
+    kind: governance
+    path: constitution/<stack>/<stack>-speckit-profile.md   # kmp (lanes shared/android/ios/wrapper), mockoon

@@ -1,0 +1,148 @@
+{
+  "_comment": "Maps the native app's string files to kiosk features, for .claude/skills/kiosk-translation/scripts/strings_tables.py. `screens` are <group>/<screen> (Android strings_<group>_<screen>.xml, iOS <Group><Screen>.xcstrings). `general` lists snake_case prefixes of keys in Android strings.xml / iOS General.xcstrings that belong to the feature (longest prefix wins). General keys claimed by no feature are ISN.Mobile leftovers: excluded from the tables and listed in docs/translations/_overview.xlsx (sheet 'Left out'). Feature slugs match docs/product/features/<slug>.md. Claims were pruned 2026-11-26 after checking that the dropped prefixes (biometrics offer, switch-account, leaving-app, legacy SSO/landing, location-required, log-out-confirmation) are ISN.Mobile code with no live caller.",
+  "repo": "VMS.Kiosk.Mobile",
+  "ref": "origin/native",
+  "languages": [
+    "es",
+    "fr"
+  ],
+  "generalAndroid": "composeApp/src/main/res/values/strings.xml",
+  "generalIos": "iosApp/iosApp/Resources/Strings/General.xcstrings",
+  "androidDir": "composeApp/src/main/res",
+  "iosStringsDir": "iosApp/iosApp/Resources/Strings",
+  "kitTables": [
+    "iosApp/iosApp/DesignSystem/Agreement/Agreement.xcstrings",
+    "iosApp/iosApp/DesignSystem/Core/KioskKit.xcstrings",
+    "iosApp/iosApp/DesignSystem/Flow/KioskFlowKit.xcstrings"
+  ],
+  "generalExclude": [
+    "action_exit_toolbox_talks"
+  ],
+  "features": [
+    {
+      "slug": "sign-in-and-session",
+      "title": "Sign-in, account selection and session",
+      "screens": [
+        "session/landing",
+        "session/sso",
+        "session/accounts",
+        "session/open"
+      ],
+      "general": [
+        "alert_sso",
+        "alert_session",
+        "alert_account",
+        "account",
+        "exit_login",
+        "session"
+      ]
+    },
+    {
+      "slug": "location-and-home",
+      "title": "Location selection and Home",
+      "screens": [
+        "session/location",
+        "session/home"
+      ],
+      "general": []
+    },
+    {
+      "slug": "inactivity-timeout",
+      "title": "Inactivity timeout",
+      "screens": [
+        "session/inactivity"
+      ],
+      "general": []
+    },
+    {
+      "slug": "sign-out",
+      "title": "Sign out",
+      "screens": [
+        "session/signout"
+      ],
+      "general": []
+    },
+    {
+      "slug": "check-in",
+      "title": "Check in",
+      "screens": [
+        "checkin/search",
+        "checkin/requirements",
+        "checkin/review",
+        "checkin/success"
+      ],
+      "general": []
+    },
+    {
+      "slug": "check-out",
+      "title": "Check out",
+      "screens": [
+        "checkin/checkout",
+        "checkin/checkoutsuccess"
+      ],
+      "general": []
+    },
+    {
+      "slug": "register-visit",
+      "title": "Register a new visit",
+      "screens": [
+        "register/flow",
+        "register/type",
+        "register/info",
+        "register/details",
+        "register/purpose",
+        "register/review",
+        "register/success"
+      ],
+      "general": []
+    },
+    {
+      "slug": "contractor-check-in",
+      "title": "ISN contractor check in (badge scan and lookup)",
+      "screens": [
+        "contractor/gate",
+        "contractor/scan",
+        "contractor/lookup",
+        "contractor/terms"
+      ],
+      "general": []
+    },
+    {
+      "slug": "quickcheck-requirements",
+      "title": "QuickCheck requirements screen",
+      "screens": [
+        "quickcheck/screen"
+      ],
+      "general": []
+    },
+    {
+      "slug": "requirements-fulfillment",
+      "title": "Completing requirements on the kiosk (acknowledgement, course, custom, photo)",
+      "screens": [
+        "requirements/acknowledgement",
+        "requirements/course",
+        "requirements/custom",
+        "requirements/photo"
+      ],
+      "general": []
+    },
+    {
+      "slug": "common",
+      "title": "Common: actions, alerts, flow kit, agreement",
+      "screens": [],
+      "general": [
+        "action",
+        "alert",
+        "device_integrity",
+        "loading",
+        "offline",
+        "toast",
+        "clear_search",
+        "keyboard",
+        "kit",
+        "field_char_count",
+        "no_results_found"
+      ]
+    }
+  ]
+}

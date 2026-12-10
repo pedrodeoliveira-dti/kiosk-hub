@@ -1,0 +1,1087 @@
+{
+ "title": "Check Out: Figma × Android × iPad",
+ "lang": "en",
+ "pdfName": "checkout-figma-android-ipad",
+ "subtitle": "Figma 222303 (top), Android on the emulator (middle) and iPad on the simulator (bottom), 2 December 2026.",
+ "verdict": {
+  "tone": "warn",
+  "title": "Functionality: one difference, the confirmation modal",
+  "text": "On Android and iPad, tapping Check Out opens the \"Check Out?\" modal, and the check-out happens only after confirming. On the web (Figma), tapping Check Out checks out at once. All other paths reach the same result (page 7), and Android and iPad behave the same; the other differences are UI."
+ },
+ "columns": 6,
+ "lanes": [
+  {
+   "key": "figma",
+   "title": "Figma",
+   "subtitle": "Check Out section, file 222303 (reference)",
+   "nodes": {
+    "busca": {
+     "col": 0,
+     "row": 1,
+     "title": "Empty search",
+     "sub": "keyboard open",
+     "img": "figma/f01-busca-vazia-teclado.png"
+    },
+    "res": {
+     "col": 1,
+     "row": 1,
+     "title": "Results",
+     "sub": "by name or company",
+     "img": "figma/f02-resultados-a.png"
+    },
+    "sel": {
+     "col": 2,
+     "row": 1,
+     "title": "Selected",
+     "sub": "1 or more visitors",
+     "img": "figma/f05-selecionado-b.png"
+    },
+    "done": {
+     "col": 4,
+     "row": 1,
+     "title": "Check Out Complete",
+     "sub": "back to Home",
+     "img": "figma/f08-checkout-complete.png"
+    },
+    "home": {
+     "col": 5,
+     "row": 1,
+     "title": "Home",
+     "sub": "4 buttons",
+     "placeholder": "Outside this Figma section: \"User goes back to the beginning (where we have 4 buttons)\""
+    },
+    "nores": {
+     "col": 0,
+     "row": 2,
+     "title": "No results",
+     "img": "figma/f10-sem-resultados.png"
+    },
+    "fail": {
+     "col": 1,
+     "row": 2,
+     "title": "Load failure",
+     "img": "figma/f12-falha-ao-carregar.png"
+    },
+    "err": {
+     "col": 2,
+     "row": 2,
+     "title": "API error",
+     "sub": "toast",
+     "img": "figma/f07-api-error-toast.png"
+    },
+    "cancel": {
+     "col": 5,
+     "row": 2,
+     "title": "Cancel",
+     "sub": "dialog; opens from any step",
+     "img": "figma/f09-cancelar-com-resultados.png"
+    }
+   },
+   "edges": [
+    {
+     "type": "right",
+     "from": "busca",
+     "to": "res",
+     "label": "Search by\nName · Company"
+    },
+    {
+     "type": "right",
+     "from": "res",
+     "to": "sel",
+     "label": "Ticks\nvisitor(s)"
+    },
+    {
+     "type": "right",
+     "from": "sel",
+     "to": "done",
+     "label": "Check Out",
+     "note": "no modal: checks out at once"
+    },
+    {
+     "type": "right",
+     "from": "done",
+     "to": "home",
+     "label": "Done or\n[#] s"
+    },
+    {
+     "type": "down",
+     "from": "busca",
+     "to": "nores",
+     "label": "No Results"
+    },
+    {
+     "type": "down",
+     "from": "res",
+     "to": "fail",
+     "label": "Search\nfails"
+    },
+    {
+     "type": "down",
+     "from": "sel",
+     "to": "err",
+     "label": "API ERROR",
+     "error": true
+    },
+    {
+     "type": "up",
+     "from": "cancel",
+     "to": "home",
+     "label": "Cancel Check Out\n→ start"
+    }
+   ]
+  },
+  {
+   "key": "android",
+   "title": "Android",
+   "subtitle": "native app, 1920×1200 emulator, STG data",
+   "allScreens": [
+    1,
+    2
+   ],
+   "nodes": {
+    "busca": {
+     "col": 0,
+     "row": 1,
+     "title": "Empty search",
+     "sub": "keyboard open",
+     "img": "android/a02-busca-vazia-teclado.png",
+     "marks": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    "res": {
+     "col": 1,
+     "row": 1,
+     "title": "Results",
+     "sub": "search as you type",
+     "img": "android/a03-nome-testing.png",
+     "marks": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    "sel": {
+     "col": 2,
+     "row": 1,
+     "title": "Selected",
+     "sub": "1 or more visitors",
+     "img": "android/b01-selecionado.png",
+     "marks": [
+      15
+     ]
+    },
+    "conf": {
+     "col": 3,
+     "row": 1,
+     "title": "Confirmation modal",
+     "sub": "functional difference",
+     "img": "android/a09-confirmar-1.png",
+     "marks": [
+      17
+     ]
+    },
+    "done": {
+     "col": 4,
+     "row": 1,
+     "title": "Check Out Complete",
+     "sub": "back to Home",
+     "img": "android/a10-sucesso-1.png",
+     "marks": [
+      21,
+      22,
+      23
+     ]
+    },
+    "home": {
+     "col": 5,
+     "row": 1,
+     "title": "Home",
+     "sub": "4 buttons",
+     "img": "android/d06-home.png"
+    },
+    "nores": {
+     "col": 0,
+     "row": 2,
+     "title": "No results",
+     "img": "android/a07-sem-resultados.png",
+     "marks": [
+      13
+     ]
+    },
+    "fail": {
+     "col": 1,
+     "row": 2,
+     "title": "Load failure",
+     "img": "android/d03-falha-ao-carregar.png",
+     "marks": [
+      14
+     ]
+    },
+    "err": {
+     "col": 3,
+     "row": 2,
+     "title": "API error (500)",
+     "sub": "banner",
+     "img": "android/b03-erro-500.png",
+     "marks": [
+      18,
+      19
+     ]
+    },
+    "e409": {
+     "col": 4,
+     "row": 2,
+     "title": "Already left (409)",
+     "sub": "apps only",
+     "img": "android/c04-409.png",
+     "marks": [
+      20
+     ]
+    },
+    "cancel": {
+     "col": 5,
+     "row": 2,
+     "title": "Cancel",
+     "sub": "dialog; opens from any step",
+     "img": "android/d01-cancelar-com-resultados.png",
+     "marks": [
+      16
+     ]
+    }
+   },
+   "edges": [
+    {
+     "type": "right",
+     "from": "busca",
+     "to": "res",
+     "label": "Types 3+\nletters"
+    },
+    {
+     "type": "right",
+     "from": "res",
+     "to": "sel",
+     "label": "Ticks\nvisitor(s)"
+    },
+    {
+     "type": "right",
+     "from": "sel",
+     "to": "conf",
+     "label": "Check Out"
+    },
+    {
+     "type": "right",
+     "from": "conf",
+     "to": "done",
+     "label": "Confirms"
+    },
+    {
+     "type": "right",
+     "from": "done",
+     "to": "home",
+     "label": "Done or\n30 s"
+    },
+    {
+     "type": "down",
+     "from": "busca",
+     "to": "nores",
+     "label": "No\nresults"
+    },
+    {
+     "type": "down",
+     "from": "res",
+     "to": "fail",
+     "label": "Search\nfails"
+    },
+    {
+     "type": "down-left",
+     "from": "conf",
+     "to": "err",
+     "label": "Error 500",
+     "error": true
+    },
+    {
+     "type": "elbow",
+     "from": "conf",
+     "to": "e409",
+     "label": "Error 409",
+     "error": true
+    },
+    {
+     "type": "up",
+     "from": "cancel",
+     "to": "home",
+     "label": "Cancel Check Out\n→ Home"
+    }
+   ]
+  },
+  {
+   "key": "ios",
+   "title": "iPad",
+   "subtitle": "native app, iPad (A16) simulator 2360×1640, STG data; success with local Mockoon data",
+   "allScreens": [
+    1,
+    2,
+    24
+   ],
+   "nodes": {
+    "busca": {
+     "col": 0,
+     "row": 1,
+     "title": "Empty search",
+     "sub": "no keyboard screenshot",
+     "img": "ios/i01-busca-vazia.png",
+     "marks": [
+      3,
+      4,
+      5
+     ]
+    },
+    "res": {
+     "col": 1,
+     "row": 1,
+     "title": "Results",
+     "sub": "search as you type",
+     "img": "ios/i02-nome-testing.png",
+     "marks": [
+      7,
+      8,
+      9,
+      10
+     ]
+    },
+    "sel": {
+     "col": 2,
+     "row": 1,
+     "title": "Selected",
+     "sub": "1 or more visitors",
+     "img": "ios/i05-selecionado.png",
+     "marks": [
+      15
+     ]
+    },
+    "conf": {
+     "col": 3,
+     "row": 1,
+     "title": "Confirmation modal",
+     "sub": "functional difference",
+     "img": "ios/i17-mock-confirmar-2.png",
+     "marks": [
+      17,
+      26
+     ]
+    },
+    "done": {
+     "col": 4,
+     "row": 1,
+     "title": "Check Out Complete",
+     "sub": "back to Home (Mockoon)",
+     "img": "ios/i18-mock-sucesso-2.png",
+     "marks": [
+      21,
+      22,
+      23,
+      28
+     ]
+    },
+    "home": {
+     "col": 5,
+     "row": 1,
+     "title": "Home",
+     "sub": "4 buttons",
+     "img": "ios/i14-home-apos-cancelar.png",
+     "marks": [
+      25
+     ]
+    },
+    "nores": {
+     "col": 0,
+     "row": 2,
+     "title": "No results",
+     "img": "ios/i04-sem-resultados.png",
+     "marks": [
+      13
+     ]
+    },
+    "fail": {
+     "col": 1,
+     "row": 2,
+     "title": "Load failure",
+     "img": "ios/i09-falha-ao-carregar.png",
+     "marks": [
+      14
+     ]
+    },
+    "err": {
+     "col": 3,
+     "row": 2,
+     "title": "API error (500)",
+     "sub": "banner",
+     "img": "ios/i11-erro-500.png",
+     "marks": [
+      18,
+      19
+     ]
+    },
+    "e409": {
+     "col": 4,
+     "row": 2,
+     "title": "Already left (409)",
+     "sub": "apps only",
+     "img": "ios/i12-409.png",
+     "marks": [
+      20
+     ]
+    },
+    "cancel": {
+     "col": 5,
+     "row": 2,
+     "title": "Cancel",
+     "sub": "dialog; opens from any step",
+     "img": "ios/i07-cancelar.png",
+     "marks": [
+      16,
+      27
+     ]
+    }
+   },
+   "edges": [
+    {
+     "type": "right",
+     "from": "busca",
+     "to": "res",
+     "label": "Types 3+\nletters"
+    },
+    {
+     "type": "right",
+     "from": "res",
+     "to": "sel",
+     "label": "Ticks\nvisitor(s)"
+    },
+    {
+     "type": "right",
+     "from": "sel",
+     "to": "conf",
+     "label": "Check Out"
+    },
+    {
+     "type": "right",
+     "from": "conf",
+     "to": "done",
+     "label": "Confirms"
+    },
+    {
+     "type": "right",
+     "from": "done",
+     "to": "home",
+     "label": "Done or\n30 s"
+    },
+    {
+     "type": "down",
+     "from": "busca",
+     "to": "nores",
+     "label": "No\nresults"
+    },
+    {
+     "type": "down",
+     "from": "res",
+     "to": "fail",
+     "label": "Search\nfails"
+    },
+    {
+     "type": "down-left",
+     "from": "conf",
+     "to": "err",
+     "label": "Error 500",
+     "error": true
+    },
+    {
+     "type": "elbow",
+     "from": "conf",
+     "to": "e409",
+     "label": "Error 409",
+     "error": true
+    },
+    {
+     "type": "up",
+     "from": "cancel",
+     "to": "home",
+     "label": "Cancel Check Out\n→ Home"
+    }
+   ]
+  }
+ ],
+ "differences": {
+  "1": {
+   "kind": "ui",
+   "title": "Top bar",
+   "text": "Figma: \"English\" language picker and ISN logo, no title. Android: \"Check Out\" title on the left, \"Cancel\" link and logo on the right. The language picker does not appear inside the flow, only on Home.",
+   "rule": "Follows native-ux.md §3: flow title and Cancel at the top",
+   "ipad": "also has the title and \"Cancel\" at the top, arranged differently (24)"
+  },
+  "2": {
+   "kind": "ui",
+   "title": "Bottom bar",
+   "text": "Figma: fixed bar with \"← Back\", \"Cancel\" and the \"Check Out\" button. Android: no bar; \"Check Out\" is a button at the end of the content, \"Cancel\" is at the top and there is no \"Back\".",
+   "rule": "Follows native-ux.md §2 and §3: no bottom bar and no Back on the first step",
+   "ipad": "same as Android"
+  },
+  "3": {
+   "kind": "ui",
+   "title": "No Search button",
+   "text": "Figma: field with a \"Search\" button and the note \"the user can only search one query at a time\". Android: the search runs by itself as the visitor types, from 3 letters.",
+   "rule": "Follows the check-out screen map: search on every keystroke, after a short wait",
+   "ipad": "same as Android"
+  },
+  "4": {
+   "kind": "ui",
+   "title": "Helper text",
+   "text": "Android shows \"Search term must be at least 3 characters\" below the empty field. Figma does not have this text.",
+   "rule": "Follows the web kiosk's 3-letter rule",
+   "ipad": "same as Android"
+  },
+  "5": {
+   "kind": "ui",
+   "title": "Label and placeholder",
+   "text": "Android: \"Search\" label above the field and the placeholder \"Search by name or company\". Figma: no label, placeholder \"Search by Visitor Name or Company\".",
+   "rule": "Placeholder matches the screen map",
+   "ipad": "same as Android"
+  },
+  "6": {
+   "kind": "ui",
+   "title": "Layout with the keyboard open",
+   "text": "Android hides the title and subtitle and moves the field up; the Check Out button sits right above the keyboard. In Figma the title stays visible above the field. The keyboard is each platform's own.",
+   "ipad": "not captured: the keyboard could not be opened on the simulator"
+  },
+  "7": {
+   "kind": "ui",
+   "title": "Card content",
+   "text": "Besides name and company, Android shows the masked email and phone and \"Checked in\" with the time. The card is much taller than in Figma, which has only photo, name and company.",
+   "rule": "Follows the check-out screen map",
+   "ipad": "same as Android"
+  },
+  "8": {
+   "kind": "ui",
+   "title": "Checkbox position",
+   "text": "Android: outside the card, on the left. Figma: inside the card, before the photo.",
+   "ipad": "same as Android"
+  },
+  "9": {
+   "kind": "ui",
+   "title": "Avatar",
+   "text": "Android shows initials because the STG test visitors have no photo. Figma shows the visitor's photo.",
+   "ipad": "same as Android"
+  },
+  "10": {
+   "kind": "ui",
+   "title": "Time format",
+   "text": "Android shows \"2026-12-02T08:12:24.1460724\". The app shows the field as it arrives: the contract expects ready-made text (\"10/09/2026 8:05 AM\"), and STG, through the dev proxy, sends it unformatted.",
+   "rule": "Comes from the STG data, not from the layout",
+   "ipad": "same as Android; with Mockoon data the time is formatted"
+  },
+  "11": {
+   "kind": "ui",
+   "title": "Results with the keyboard open",
+   "text": "No Figma screen. On Android the list sits in a strip of about 80 px between the field and the button: only the first result's name shows, cut off. To tick someone the visitor closes the keyboard, and the whole list shows.",
+   "ipad": "not captured: the keyboard could not be opened on the simulator"
+  },
+  "12": {
+   "kind": "ui",
+   "title": "Scrollbar",
+   "text": "With more than 3 visitors the list scrolls, but Android shows no scrollbar. Figma asks for one (\"More than 3 visitors: display a scrollbar\").",
+   "ipad": "not tested: the data had no more than 2 visitors"
+  },
+  "13": {
+   "kind": "ui",
+   "title": "No results screen",
+   "text": "Same texts (\"No Results Found\" and \"There are no onsite visitors that match your search.\"). On Android they are left-aligned, without Figma's grey panel and magnifier icon.",
+   "ipad": "same as Android"
+  },
+  "14": {
+   "kind": "ui",
+   "title": "Load failure",
+   "text": "Figma: alert at the top (\"Some data may have failed to load. Please refresh the page.\", \"Refresh Page\" and X) and a grey panel with a warning icon, \"Failed to load, please refresh.\" and a \"Refresh\" button. Android: a red banner below the field with \"Failed to load, please refresh.\" and a \"Refresh\" link; no top alert, no panel and no warning icon.",
+   "ipad": "same as Android"
+  },
+  "15": {
+   "kind": "ui",
+   "title": "Selected card",
+   "text": "Figma: the ticked card gets a blue border and a light-blue background. Android: only the checkbox is ticked; the card does not change.",
+   "ipad": "same as Android"
+  },
+  "16": {
+   "kind": "ui",
+   "title": "Cancel dialog",
+   "text": "Figma: title \"Cancel Check Out\" (in the second frame, \"Cancel Check-Out\"), dividers, an X to close, \"Cancel\" (outlined) and \"Cancel Check Out\" (blue) buttons. Android: title \"Cancel Check Out?\", no X and no dividers, text buttons \"Keep Checking Out\" and \"Cancel Check Out\".",
+   "rule": "Follows native-ux.md §1: a two-option confirmation is a system alert",
+   "ipad": "same texts, in an iPad system alert (27)"
+  },
+  "17": {
+   "kind": "functional",
+   "title": "Confirmation modal on Check Out (functional difference)",
+   "text": "It is the only functional difference in the flow. On Android, tapping Check Out opens the \"Check Out?\" modal, with each visitor's card and the \"Cancel\" and \"Check Out\" buttons; the check-out happens only after confirming, and \"Cancel\" closes the modal without doing anything. On the web (Figma) there is no modal: tapping Check Out checks out and goes straight to \"Check Out Complete\".",
+   "rule": "The modal is in the app's screen map (check-out)",
+   "ipad": "also opens the modal, with a different look (26)"
+  },
+  "18": {
+   "kind": "ui",
+   "title": "API error notice",
+   "text": "Figma: toast in the bottom-right corner titled \"Failed to Check Out\", text \"Please try again.\", an X and a red bar. Android: fixed red banner above the button with \"Failed to check out, please try again.\"",
+   "ipad": "same as Android"
+  },
+  "19": {
+   "kind": "ui",
+   "title": "Selection after the error",
+   "text": "Figma: the visitors stay ticked and the Check Out button stays enabled. Android: the list is reloaded, the selection is cleared and the button is disabled until the visitor ticks again.",
+   "ipad": "same as Android"
+  },
+  "20": {
+   "kind": "ui",
+   "title": "Visitor already left (409)",
+   "text": "No Figma screen. Android shows an orange banner \"A visitor you selected is no longer checked in. The list has been refreshed.\" and reloads the list.",
+   "rule": "The screen map asks for a toast in this case",
+   "ipad": "same as Android"
+  },
+  "21": {
+   "kind": "ui",
+   "title": "Success screen content",
+   "text": "Android adds a green icon and a card with name, check-in and check-out. Figma does not show the visitor. With 2 visitors, Android shows only the first.",
+   "rule": "Follows the check-out-success screen map",
+   "ipad": "same as Android, also only the first visitor"
+  },
+  "22": {
+   "kind": "ui",
+   "title": "Clock and language",
+   "text": "Figma shows time and date at the top left (\"9:18 AM / Tuesday, April 19\") and the language picker. Android shows neither the clock nor the language on this screen.",
+   "ipad": "same as Android"
+  },
+  "23": {
+   "kind": "ui",
+   "title": "Done position",
+   "text": "Android: centred button, right below the card. Figma: bottom-right corner.",
+   "ipad": "same as Android"
+  },
+  "24": {
+   "kind": "platform",
+   "title": "Top bar on iPad",
+   "text": "The \"Check Out\" title is centred and \"Cancel\" is on the right, without the ISN logo. On Android the title is on the left and the logo sits next to \"Cancel\"."
+  },
+  "25": {
+   "kind": "platform",
+   "title": "Home on iPad",
+   "text": "No \"English\" language picker. Time and date show as \"18:52 · UTC\" and \"Wednesday, 2 December\" (Android: \"5:50 PM · UTC\" and \"Wednesday, December 2\"), and the \"Prescheduled or Returning Visitor\" icon is different."
+  },
+  "26": {
+   "kind": "platform",
+   "title": "Confirmation modal on iPad",
+   "text": "It is a system alert: \"Check Out?\" with the text \"Checking out ends the visit now for:\" followed by each visitor's name and company, and the \"Cancel\" and \"Check Out\" buttons. Android shows a card per visitor, with email, phone and check-in time."
+  },
+  "27": {
+   "kind": "platform",
+   "title": "Cancel dialog on iPad",
+   "text": "System alert with the same texts, but with stacked buttons: \"Cancel Check Out\" in red on top and \"Keep Checking Out\" below. On Android the buttons sit side by side, in blue text."
+  },
+  "28": {
+   "kind": "platform",
+   "title": "Logo on the success screen",
+   "text": "On iPad the ISN logo is centred at the top; on Android it is in the top-right corner."
+  }
+ },
+ "blocks": [
+  {
+   "title": "Screen structure (applies to every screen)",
+   "figma": {
+    "img": "figma/f02-resultados-a.png",
+    "caption": "Search \"Tom\""
+   },
+   "android": {
+    "img": "android/a03-nome-testing.png",
+    "caption": "Search \"testing\""
+   },
+   "ios": {
+    "img": "ios/i02-nome-testing.png",
+    "caption": "Search \"testing\""
+   },
+   "marks": [
+    1,
+    2,
+    24
+   ]
+  },
+  {
+   "title": "Empty search",
+   "figma": {
+    "img": "figma/f01-busca-vazia-teclado.png",
+    "caption": "Keyboard open"
+   },
+   "android": {
+    "img": "android/a02-busca-vazia-teclado.png",
+    "caption": "Keyboard open"
+   },
+   "ios": {
+    "img": "ios/i01-busca-vazia.png",
+    "caption": "No keyboard (could not be opened)"
+   },
+   "marks": [
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "title": "Results",
+   "figma": {
+    "img": "figma/f03-resultados-b.png",
+    "caption": "Search \"Talman\" (company)"
+   },
+   "android": {
+    "img": "android/a06-empresa-knox.png",
+    "caption": "Search \"KNOX\" (company)"
+   },
+   "ios": {
+    "img": "ios/i03-empresa-knox.png",
+    "caption": "Search \"KNOX\" (company)"
+   },
+   "marks": [
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "title": "Results with the keyboard open",
+   "figma": {
+    "placeholder": "No Figma screen for results with the keyboard open"
+   },
+   "android": {
+    "img": "android/a04-teclado-resultados.png",
+    "caption": "Search \"testing\", keyboard open"
+   },
+   "ios": {
+    "placeholder": "Not captured: the keyboard could not be opened on the simulator"
+   },
+   "marks": [
+    11
+   ]
+  },
+  {
+   "title": "More than 3 visitors",
+   "figma": {
+    "img": "figma/f06-scrollbar.png",
+    "caption": "\"Display a scrollbar\""
+   },
+   "android": {
+    "img": "android/a08-lista-3.png",
+    "caption": "Search \"spike\", 3 results"
+   },
+   "ios": {
+    "placeholder": "Not tested: STG had 1 checked-in visitor and the mock has 2"
+   },
+   "marks": [
+    12
+   ]
+  },
+  {
+   "title": "No results",
+   "figma": {
+    "img": "figma/f10-sem-resultados.png",
+    "caption": "No Results Found"
+   },
+   "android": {
+    "img": "android/a07-sem-resultados.png",
+    "caption": "Search \"dsfsd\""
+   },
+   "ios": {
+    "img": "ios/i04-sem-resultados.png",
+    "caption": "Search \"dsfsd\""
+   },
+   "marks": [
+    13
+   ]
+  },
+  {
+   "title": "Search load failure",
+   "figma": {
+    "img": "figma/f12-falha-ao-carregar.png",
+    "caption": "Failure alert and panel"
+   },
+   "android": {
+    "img": "android/d03-falha-ao-carregar.png",
+    "caption": "Search with a simulated 500 error"
+   },
+   "ios": {
+    "img": "ios/i09-falha-ao-carregar.png",
+    "caption": "Search with a simulated 500 error"
+   },
+   "marks": [
+    14
+   ]
+  },
+  {
+   "title": "Selection",
+   "figma": {
+    "img": "figma/f04-selecionado-a.png",
+    "caption": "One selected"
+   },
+   "android": {
+    "img": "android/b01-selecionado.png",
+    "caption": "One selected"
+   },
+   "ios": {
+    "img": "ios/i05-selecionado.png",
+    "caption": "One selected"
+   },
+   "marks": [
+    15
+   ]
+  },
+  {
+   "title": "Cancel",
+   "figma": {
+    "img": "figma/f09-cancelar-com-resultados.png",
+    "caption": "Cancel Check Out"
+   },
+   "android": {
+    "img": "android/d01-cancelar-com-resultados.png",
+    "caption": "Cancel Check Out?"
+   },
+   "ios": {
+    "img": "ios/i07-cancelar.png",
+    "caption": "Cancel Check Out?"
+   },
+   "marks": [
+    16,
+    27
+   ]
+  },
+  {
+   "title": "Confirmation modal: the functional difference",
+   "figma": {
+    "placeholder": "On the web (Figma) there is no modal: Check Out checks out and goes straight to Check Out Complete"
+   },
+   "android": {
+    "img": "android/a11-confirmar-2.png",
+    "caption": "Modal with two visitors"
+   },
+   "ios": {
+    "img": "ios/i17-mock-confirmar-2.png",
+    "caption": "Modal with two visitors (Mockoon)"
+   },
+   "marks": [
+    17,
+    26
+   ]
+  },
+  {
+   "title": "API error on check-out",
+   "figma": {
+    "img": "figma/f07-api-error-toast.png",
+    "caption": "\"Failed to Check Out\" toast"
+   },
+   "android": {
+    "img": "android/b03-erro-500.png",
+    "caption": "Check-out with a simulated 500 error"
+   },
+   "ios": {
+    "img": "ios/i11-erro-500.png",
+    "caption": "Check-out with a simulated 500 error"
+   },
+   "marks": [
+    18,
+    19
+   ]
+  },
+  {
+   "title": "Visitor already left (409, apps only)",
+   "figma": {
+    "placeholder": "No Figma screen for the 409 error"
+   },
+   "android": {
+    "img": "android/c04-409.png",
+    "caption": "Check-out with a simulated 409 error"
+   },
+   "ios": {
+    "img": "ios/i12-409.png",
+    "caption": "Check-out with a simulated 409 error"
+   },
+   "marks": [
+    20
+   ]
+  },
+  {
+   "title": "Check Out Complete",
+   "figma": {
+    "img": "figma/f08-checkout-complete.png",
+    "caption": "Check Out Complete"
+   },
+   "android": {
+    "img": "android/a12-sucesso-2.png",
+    "caption": "Check-out of 2 visitors"
+   },
+   "ios": {
+    "img": "ios/i18-mock-sucesso-2.png",
+    "caption": "Check-out of 2 visitors (Mockoon)"
+   },
+   "marks": [
+    21,
+    22,
+    23,
+    28
+   ]
+  },
+  {
+   "title": "Cancel and back to the start",
+   "figma": {
+    "placeholder": "Outside this section: \"User goes back to the beginning (where we have 4 buttons)\""
+   },
+   "android": {
+    "img": "android/d06-home.png",
+    "caption": "After \"Cancel Check Out\""
+   },
+   "ios": {
+    "img": "ios/i14-home-apos-cancelar.png",
+    "caption": "After \"Cancel Check Out\""
+   },
+   "marks": [
+    25
+   ],
+   "same": "No functional difference: in both apps \"Cancel Check Out\" goes back to Home with the 4 buttons, and \"Keep Checking Out\" closes the dialog and keeps the selection."
+  },
+  {
+   "title": "Retry after the failure",
+   "figma": {
+    "placeholder": "Figma does not draw the state after Refresh"
+   },
+   "android": {
+    "img": "android/d04-refresh-ok.png",
+    "caption": "After tapping Refresh"
+   },
+   "ios": {
+    "img": "ios/i10-refresh-ok.png",
+    "caption": "After tapping Refresh"
+   },
+   "marks": [],
+   "same": "No difference: in both apps, once the search works again, \"Refresh\" reloads the list."
+  }
+ ],
+ "functional": {
+  "title": "Functionality: one difference, the confirmation modal",
+  "intro": "Every path drawn in the Figma flow was walked on Android and iPad. The only functional difference is the confirmation modal on tapping Check Out: it opens in both apps and does not exist on the web (Figma), where the check-out happens at once. All other paths reach the same result, and Android and iPad behave the same. The app columns say what was done in the test; the number leads to the description on pages 2 to 6.",
+  "rows": [
+   {
+    "path": "Search by name",
+    "figma": "Lists the checked-in visitors matching the name.",
+    "android": "\"testing\" and \"spike\" listed the test visitors.",
+    "ios": "\"testing\" listed the test visitor.",
+    "result": "Same",
+    "kind": "same"
+   },
+   {
+    "path": "Search by company",
+    "figma": "Lists the company's visitors.",
+    "android": "\"KNOX\" listed the Construcciones Knox visitor.",
+    "ios": "\"KNOX\" listed the Construcciones Knox visitor.",
+    "result": "Same",
+    "kind": "same"
+   },
+   {
+    "path": "Search with no result",
+    "figma": "Shows \"No Results Found\".",
+    "android": "\"dsfsd\" showed \"No Results Found\".",
+    "ios": "\"dsfsd\" showed \"No Results Found\".",
+    "result": "Same (UI: 13)",
+    "kind": "same"
+   },
+   {
+    "path": "Search failure",
+    "figma": "Shows the failure and a Refresh.",
+    "android": "A simulated failure showed \"Failed to load, please refresh.\"; Refresh reloaded the list.",
+    "ios": "A simulated failure showed \"Failed to load, please refresh.\"; Refresh reloaded the list.",
+    "result": "Same (UI: 14)",
+    "kind": "same"
+   },
+   {
+    "path": "More than 3 visitors",
+    "figma": "The list scrolls.",
+    "android": "The list scrolls (it shows scrolled behind the confirmation modal).",
+    "ios": "Not tested: the data had no more than 2 visitors.",
+    "result": "Same on Android (UI: 12)",
+    "kind": "same"
+   },
+   {
+    "path": "Tick visitors",
+    "figma": "Tick 1 or more and Check Out is enabled.",
+    "android": "Ticked 1 and 2 visitors; Check Out was enabled.",
+    "ios": "Ticked 1 and 2 visitors; Check Out was enabled.",
+    "result": "Same (UI: 15)",
+    "kind": "same"
+   },
+   {
+    "path": "Check out",
+    "figma": "Tapping Check Out checks out and goes straight to \"Check Out Complete\", no modal.",
+    "android": "Tapping Check Out opens the \"Check Out?\" modal; the check-out happens only after confirming. Real check-out on STG of 1 visitor (Testing Spike) and of 2 (Testing Spike 3 and 4).",
+    "ios": "Tapping Check Out also opens the \"Check Out?\" modal; the check-out happens only after confirming. Check-out of 2 visitors on local Mockoon.",
+    "result": "Different: modal (17)",
+    "kind": "different"
+   },
+   {
+    "path": "Leave the success screen",
+    "figma": "Done goes back to Home; after [#] seconds it goes back by itself.",
+    "android": "Done goes back to Home; the automatic return is 30 s (checked in the code, which is the same in both apps).",
+    "ios": "Done went back to Home.",
+    "result": "Same",
+    "kind": "same"
+   },
+   {
+    "path": "API error on check-out",
+    "figma": "Reports the failure, nothing is done and the visitor can try again.",
+    "android": "Simulated 500 error: reported the failure, nothing was written and the visitor can try again.",
+    "ios": "Simulated 500 error: reported the failure, nothing was written and the visitor can try again.",
+    "result": "Same (UI: 18 and 19)",
+    "kind": "same"
+   },
+   {
+    "path": "Cancel",
+    "figma": "Asks; confirming goes back to the start (4 buttons); giving up stays on Check Out.",
+    "android": "\"Cancel Check Out\" went back to Home with the 4 buttons; \"Keep Checking Out\" kept the selection.",
+    "ios": "\"Cancel Check Out\" went back to Home with the 4 buttons; \"Keep Checking Out\" kept the selection.",
+    "result": "Same (UI: 16)",
+    "kind": "same"
+   },
+   {
+    "path": "Visitor already left (409)",
+    "figma": "No screen.",
+    "android": "Reported that the visitor is no longer checked in and reloaded the list.",
+    "ios": "Reported that the visitor is no longer checked in and reloaded the list.",
+    "result": "No Figma screen (20)",
+    "kind": "no-design"
+   }
+  ],
+  "howTested": [
+   [
+    "Android",
+    "emulator (1920×1200 tablet, internalDebug build), MOCK environment with real STG data through the dev proxy. The successful check-outs were real, of test visitors (Testing Spike, Testing Spike 3 and 4)."
+   ],
+   [
+    "iPad",
+    "iPad (A16) simulator, iOS 26.5, Debug build, driven by the app's agent bridge, with the same STG account and location. STG had only one checked-in test visitor, so the successful check-out and the two-visitor list were done on local Mockoon (Tom Baker and Omar Haddad), writing nothing on STG. The keyboard could not be opened on the simulator, so the keyboard screens (6 and 11) have no iPad screenshot."
+   ],
+   [
+    "Failures",
+    "in both apps, the search with a 500 error and the check-out with 500 and 409 errors were simulated by a local proxy that answered the error before the call reached STG, so nothing was written in those tests."
+   ],
+   [
+    "Figma",
+    "file 222303 VMS Kiosk, Check Out section (node 15730:52184)."
+   ]
+  ]
+ }
+}

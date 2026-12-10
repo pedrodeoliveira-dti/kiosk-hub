@@ -1,0 +1,51 @@
+# AI navigation entry point. Read this first.
+# Human docs remain the source of truth: CLAUDE.md, constitution/, docs/.
+# This file only references; it never duplicates prose from those sources.
+
+project:
+  name: kiosk-hub
+  description: >-
+    Orchestration hub for the VMS Kiosk (CheckPoint) native app: Kotlin
+    Multiplatform, Compose on Android tablets, SwiftUI on iPad. Holds no product
+    source code. Turns an Azure DevOps work item into a spec, a per-lane
+    plan/tasks, implementation, tablet evidence and a reviewed draft PR.
+  kind: orchestration-hub
+  modeled_on: empower-hub
+  root_doc: CLAUDE.md
+  repo_paths_from: workspace.config.json
+  hub_is_git_repo: false   # work items are located from the app repo's branch
+  child_repos:
+    - path: VMS.Kiosk.Mobile
+      platform: kmp
+      lanes: [shared, android, ios, wrapper]
+      integration_branch: native
+    - path: ../empower-hub/Mockoon   # shared clone; kiosk files only (kioskScope)
+      platform: mock-backend
+      lanes: [mockoon]
+  read_only_references:
+    - dti-vms-ace   # web kiosk precedent
+
+governance:
+  constitution: constitution/hub/hub-constitution.md
+  principles: constitution/hub/hub-engineering-principles.md
+  decisions_ledger: constitution/hub/hub-current-decisions.md
+  lean_policy: constitution/hub/hub-lean-artifact-policy.md
+  adrs: constitution/hub/adr/hub-adr-process.md
+  repo_profiles: constitution/<stack>/<stack>-speckit-profile.md   # kmp, mockoon; <stack> from workspace.config.json
+
+reference_docs:
+  - docs/product/README.md                 # what the native app does today, per feature (status, gaps)
+  - docs/product/features/<slug>.md
+  - docs/product/product-overview.md       # business rules per journey (wiki 6433 digest)
+  - docs/product/web-kiosk-reference.md    # web kiosk precedent (dti-vms-ace digest)
+  - docs/product/design-reference.md       # Figma Kiosk 2.0 (+ docs/product/figma/)
+  - docs/engineering/tablet-guidelines.md  # mandatory before UI changes
+  - docs/engineering/sources-of-truth.md   # where each repo fact lives + known drift
+  - docs/translations/                     # one workbook per feature
+
+work_items:
+  pbi_root: specs/pbis/<sprint>/ADO-<id>-<slug>/    # description/ (pbi.md, spec.md) + refinement/; <sprint> e.g. PI17-S1, backlog
+  bug_root: specs/bugs/<sprint>/ADO-<id>-<slug>/  po_drafts: docs/po/<feature-slug>/
+
+indexes:
+  symbols: .ai/symbols.yaml   # skills (every slash command), agents, governance files
