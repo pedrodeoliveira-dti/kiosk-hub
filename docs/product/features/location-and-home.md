@@ -1,0 +1,87 @@
+# Location selection and Home
+
+> Functional documentation, grounded in `VMS.Kiosk.Mobile` @ `origin/native` (`67df9af5`), 2026-11-26.
+> **Status:** Implemented on both platforms against the draft BFF contract (`MOCK` environment). Includes the saved-location restore across restarts, which the web kiosk does not have. The ISN Contractor tile reads the location's badging flag only when the location is fetched.
+> Strings: [`docs/translations/location-and-home.xlsx`](../../translations/location-and-home.xlsx) (27 strings)
+
+Path shorthand: `shared/…` = `shared/src/commonMain/kotlin/com/isn/vms/kiosk/`, `composeApp/…` = `composeApp/src/main/kotlin/com/isn/vms/kiosk/ui/`, `iosApp/…` = `iosApp/iosApp/Screens/`.
+
+## Purpose
+
+The guard binds the tablet to one site (**Location select**) and leaves it on the **Home** screen, from which visitors start every flow: New Visitor, Prescheduled or Returning Visitor, ISN Contractor (only where badging is on) and Check Out. The visitor cannot change the location; only a sign-out can.
+
+## Screens and where they live
+
+| Screen | Shared logic (`shared/…`) | Android (`composeApp/…`) | iPad (`iosApp/…`) |
+|---|---|---|---|
+| Location select (S5) | `session/location/` | `session/location/` (`SessionLocationHost`, `components/SessionLocationPickerSheet`) | `Session/Location/` |
+| Home (S6) | `session/home/` | `session/home/` (`SessionHomeHost`, `components/SessionHomeTiles`) | `Session/Home/` |
+| Saved location and re-check | `session/shell/` (`SessionShellKeeper`, `SessionShellLocationCheck`, `SessionShellStore`) | `ui/nav/MainNavHost.kt` (`followMainRoot`) | `Session/Home/MainFlowStartModel.swift` |
+| Kiosk session (account, location, policy) | `session/core/` | — | — |
+
+## User journey
+
+1. After Session open ([sign-in-and-session](sign-in-and-session.md)) the Main flow lands on **Location select** when the session has no location.
+2. The screen loads `GET /locations` into a dropdown titled "Select a Visitor Location". Typing filters the list (case-insensitive "contains", a blank query lists all). Load failure shows "Some data may have failed to load. Please refresh." with **Refresh Page**; an empty account shows "No locations are configured for this account. Ask your ISNetworld administrator to add one."; a filter with no hit shows "No locations match your filter."
+3. Picking a row selects it; typing again that hides the selection clears it. **Set Location** loads `GET /locations/{id}`, stores it in the kiosk session and pops to Home. On `404` a toast says "Invalid location"; any other failure "The location could not be set. Please try again."; `401` and `426` add no toast (central handling).
+4. **Home** shows "Welcome to", the location name, the company name, a clock on the location's time zone and the tiles in order: **New Visitor**, **Prescheduled or Returning Visitor**, **ISN Contractor** (only if the location has contractor badging), **Check Out**. Each tile pushes its flow; the first tap wins and a second tile is ignored until Home is back.
+5. The top-bar menu has one item, **Sign Out** (see [sign-out](sign-out.md)). It exists on this screen and on Location select only.
+6. After a restart, crash or force stop nothing is signed in (a process always starts logged out), so the guard signs in again; after Session open the kiosk goes **straight to Home for the saved location**, skipping Location select, and the location is re-checked once in the background (see rules). ^[code: `SessionShellKeeper.kt` KDoc; AGENTS.md "no lock, every re-entry is a login"]
+
+## Business rules
+
+- **Home gate:** Set Location is the only way to reach Home with a new location; the history above Home (account, session open, location select) is gone once it is set. ^[code: `SessionLocationViewModel.kt`, `NavCommand.PopTo(NavTarget.Home)`]
+- **No location change by the visitor:** nothing on Home or in a flow calls `setLocation`; only Location select does, and a sign-out ends the session and removes the saved snapshot so the next sign-in starts at Location select. ^[code: `SessionShellKeeper.endSession`; web: product-overview §4.2]
+- **ISN Contractor tile** is shown when `location.contractorBadging.isEnabled`; the tile list is computed from the stored `KioskLocation`. ^[code: `SessionHomeTile.shown`] The location is refreshed only when it is set and by the once-per-restore check, so a portal change to the badging toggle is **not** picked up while the kiosk keeps running. ^[inferred from `SessionHomeViewModel` observing `session.location`, `SessionShellLocationCheck.run` running once per restore, and the heartbeat refreshing only account and policy]
+- **Clock:** the device clock shown in the location's zone (daylight saving applied for the instant); an unknown zone name falls back to the configured fixed offset and abbreviation; it ticks aimed at the next minute boundary and recomputes on every return to Home. ^[code: `SessionHomeClock.kt`, `SessionHomeViewModel.scheduleTick`]
+- **Saved snapshot:** location, plus account and policy when the session had them, is kept encrypted and device-scoped (`DataCache`, key `session.shell.snapshot`) and rewritten on every change; it is removed when the session loses its location (sign-out, forced logout, a rejected location). A read that failed at launch leaves the session empty and never erases what is on disk. ^[code: `SessionShellKeeper.kt`, `SessionShellStore.kt`]
+- **Re-check of a restored location:** `GET /locations/{id}` once Home is up. A location the server still has comes back as it is now; a network or server failure keeps the restored one; a `404` is only recorded and applied while Home is on screen (never mid-visit), then the kiosk drops the location and shows Location select with the "Invalid location" toast. ^[code: `SessionShellLocationCheck.kt`]
+- **Location data kept:** id, name, time zone, arrival instructions, visitor types with their requirement definitions, contractor badging, automatic checkout. Name and instructions are `@Redacted`. ^[code: `session/core/KioskLocationModels.kt`]
+- **Web precedent:** web Location select also lists only the user's locations and cannot be changed without logging out; reload keeps only the location. Native restores account, policy and location after a restart, which web does not. ^[web: `Kiosk-Visitor-Management-Rules` §3.1; ace PBI list]
+
+## State, actions and effects
+
+| ViewModel | State | Actions | Effects / navigation | Telemetry |
+|---|---|---|---|---|
+| `SessionLocationViewModel` | `load` (Loading/Loaded/Failed), `locations`, `query` (`@Redacted`), `selectedId`, `isSettingLocation` | `RefreshTapped`, `QueryChanged`, `LocationTapped`, `SetLocationTapped`, `MenuTapped` | `SetLocationFailed(InvalidLocation or Failed)`; `PopTo(Home)` | typing `None`, taps breadcrumbs |
+| `SessionHomeViewModel` | `locationName`, `companyName` (both `@Redacted`), `clock`, `tiles` | `ScreenAppeared`, `TileTapped(tile)`, `MenuTapped` | `To(Register / CheckIn / ContractorScan / CheckOut)` | `ScreenAppeared` `None`, taps breadcrumbs |
+
+## Backend calls
+
+| Call | Shared service | When | Mock lever |
+|---|---|---|---|
+| `GET /locations` | `LocationsApiService` | Location select opens, Refresh | suffix `+mock-nolocations` → empty list |
+| `GET /locations/{id}` | `LocationsApiService` | Set Location; once per restore | `11111111-0000-4000-8000-000000000001` North Gate (no contractor badging); `…0002` Refinery Main Entrance (badging on); any other id `404 location_not_found` |
+
+## Tablet and kiosk behaviour
+
+- **Layout:** both platforms pick the location in a sheet (`SessionLocationPickerSheet` on each side). The clock formats: Android patterns `h:mm a` and `EEEE, MMMM d` (string resources); iPad formats from the device locale (`SessionHomeClock+Format.swift`). Portrait fill is governed by ADR-0002; no Home-specific portrait handling was verified.
+- **Idle:** Location select and Home are unwatched by the inactivity timer ([inactivity-timeout](inactivity-timeout.md)); Home is where a flow returns after a timeout.
+- **Visitor data:** none on these screens. Location and company names are masked in logs.
+- **Keep awake:** the shell keeps the screen on (see [sign-in-and-session](sign-in-and-session.md)).
+
+## Android vs iPad
+
+- **Language label.** Android draws a static "English ▾" in the top bar of Home and Location select (`session_home_language`, `session_location_language`), copied from the Figma frame and "not tappable yet: the language switcher (P1) makes it a control". iPad has no such label. *Finding:* the two top bars differ; decide whether the iPad shows the label or Android hides it until the switcher exists. ^[code: `SessionHomeLanguageLabel.kt` KDoc]
+- **Clock patterns** (`clock_time_pattern`, `clock_date_pattern`, Android only): the iPad formats natively, so no string. *Platform convention.*
+- **`filter_clear`** (Android only, "Clear filter"): the iPad text field offers the system clear control. *Platform convention.*
+- **`pickerLabel`** ("Location", iPad only): an accessibility/field label the Android picker does not need. *Platform convention.*
+- **Keys differ, text equal:** `filterPrompt`/`filter_placeholder`, `invalidLocation`/`invalid`, `setLocationFailed`/`set_failed`, `clockTime`/`time_with_zone` (table marks them "keys differ").
+- Tile and home labels are identical on both platforms.
+
+## Test ids and tests
+
+- `SessionLocationTestTags` (`sessionLocation.root`), `SessionHomeTestTags` (`sessionHome.root`), each with a `…TestTagsTest`; Android adds `SessionLocationExtraTestTags`.
+- Shared: `SessionLocationViewModelTest`, `SessionLocationFilterTest`, `SessionLocationSetFailureTest`, `LocationConfigurationMapperTest`, `SessionHomeViewModelTest`, `SessionHomeClockTest`, `SessionHomeZoneTest`, `SessionHomeTileTest`, redaction tests, `SessionShellKeeperTest`, `SessionShellCompletionTest`.
+- Android: `SessionLocationControlsTest`, `SessionLocationLoaderTest`, `SessionLocationFailureToastTest`, `SessionLocationClockFormatTest`, `SessionHomeControlsTest`, `SessionHomeClockFormatTest`, `SessionHomeResumeObserverTest`, `SessionHomeSignoutTest`, `MainStartRouteTest`, `ShowHomeOnceLocatedTest`.
+- iPad: `SessionLocationViewTests`, `SessionHomeViewTests`, `SessionHomeToolbarTests`, `SessionHomeSignoutTests`, `SessionHomeStatusBarTests`, `MainFlowStartModelTests`.
+- Not found: a test that a changed badging flag reaches a running Home.
+
+## Gaps and open questions
+
+- **Badging toggle is not live.** The wiki says the permission change "takes effect immediately without requiring a system restart" (Feature 341821); native reads it only at Set Location and at the once-per-restore re-check. Decide whether the heartbeat or Home's `ScreenAppeared` should re-fetch the location. ^[web: product-overview §4.4; inferred native behaviour]
+- **Home copy differs from Figma Kiosk 2.0** ("New Visit", "Pre-Scheduled Visit", "Check-Out" in Figma; "New Visitor", "Prescheduled or Returning Visitor", "Check Out" in both apps). The repo's native copy follows the older requirements; confirm which the PO wants. ^[design-reference §Drift]
+- **Language switcher:** the web kiosk and Figma have a language selector; the native label is inert on Android and absent on iPad. Planned as P1 together with ES/FR strings. ^[code KDoc]
+- **Who may keep a saved location:** the snapshot is device-scoped, not user-scoped, so a different guard signing in after a restart gets the previous guard's location without seeing Location select. Confirm with the PO that this is intended (it matches "location is set by whoever sets up the kiosk"). ^[code: `SessionShellStore.kt` KDoc "Device-scoped"]
+- **Dead strings in the table's `general` section:** `location_required_title/message` and `action_enter_location` are the ISN.Mobile "Toolbox Talk needs a location" alert; `AlertType.LOCATION_REQUIRED` is never raised. They are in the table only because their key starts with `location`.
+- Orientation of Home in portrait is not designed (Figma has landscape only): ADR-0002.

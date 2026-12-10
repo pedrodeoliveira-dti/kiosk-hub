@@ -1,0 +1,93 @@
+{
+  "_comment": "Repo paths are relative to this hub's root. Edit `path` if a repo moves. Whether a repo is cloned is checked live with `ls <path>`, never stored here. Mockoon is a shared clone: the default path reuses empower-hub's instead of cloning it twice. `stack` is the folder under constitution/; `profile` is the repo's Spec Kit profile; `lanes` maps each lane to its folder in the repo.",
+  "azureDevOps": {
+    "org": "isnsoftware",
+    "project": "ISN",
+    "_streams": "Where kiosk work items live (checked 2026-11-26). Native app work is NOT under ISN\\VMS.",
+    "streams": {
+      "native": {
+        "area": "ISN\\Ninja Storm",
+        "_area": "ISN\\Ninja Storm is a whole team's area that also holds other products' work (checked 2026-12-10): select kiosk items by the epic's tree, never by the area alone.",
+        "iterationExample": "ISN\\Ninja Storm\\PI17 S1 (Dec 3 - Jan 4)",
+        "epic": 429005,
+        "workItemType": "Mobile Engineering PBI",
+        "childTasks": [
+          "Development",
+          "Code Review",
+          "Design Review",
+          "Create Test Plan",
+          "QA Test"
+        ]
+      },
+      "nativeAiDay": {
+        "area": "ISN\\Mobile Engineering",
+        "iterationExample": "ISN\\MobE\\PI16 S2 (Oct 6 - Oct 19)",
+        "parent": 415800,
+        "tags": "ai-day"
+      },
+      "web": {
+        "area": "ISN\\VMS",
+        "iterationExample": "ISN\\VMS\\PI 16\\PI16 SP5 (Nov 17 - Dec 2)",
+        "tags": "VMS Theme: Kiosk"
+      }
+    }
+  },
+  "repos": {
+    "VMS.Kiosk.Mobile": {
+      "path": "VMS.Kiosk.Mobile",
+      "platform": "kmp",
+      "stack": "kmp",
+      "profile": "constitution/kmp/kmp-speckit-profile.md",
+      "git": "github",
+      "githubRepo": "ISN-Software-Corp/VMS.Kiosk.Mobile",
+      "integrationBranch": "native",
+      "protectedBranches": [
+        "master",
+        "native",
+        "native-release",
+        "release/*"
+      ],
+      "lanes": {
+        "shared": "shared",
+        "android": "composeApp",
+        "ios": "iosApp",
+        "wrapper": "wrapper"
+      }
+    },
+    "Mockoon": {
+      "path": "../empower-hub/Mockoon",
+      "platform": "mock-backend",
+      "stack": "mockoon",
+      "profile": "constitution/mockoon/mockoon-speckit-profile.md",
+      "git": "azure-devops",
+      "integrationBranch": "master",
+      "protectedBranches": [
+        "master",
+        "main"
+      ],
+      "lanes": {
+        "mockoon": "mockoon-configs/kiosk"
+      },
+      "kioskScope": [
+        "mockoon-configs/kiosk/",
+        "specs/VMS-Kiosk/VmsKiosk_v1.yaml",
+        "docs/kiosk-levers.md"
+      ]
+    }
+  },
+  "references": {
+    "_comment": "Read-only reference repos: read, never edited, no branches, no Spec Kit flow. Check with `ls <path>`; when missing, skills ask once for the path and otherwise fall back to the hub digest.",
+    "dti-vms-ace": {
+      "path": "../dti-vms-ace",
+      "purpose": "Web kiosk precedent (VMS.Ui kiosk module specs); digest in docs/product/web-kiosk-reference.md"
+    }
+  },
+  "artifacts": {
+    "_comment": "Work item folders: <pbiRoot or bugRoot>/<sprint>/ADO-<id>-<slug>/ with <descriptionDir>/ (pbi.md, spec.md) and <refinementDir>/ (every other Spec Kit artifact). <sprint> is the work item's Azure DevOps sprint, read by /speckit-specify when the work item is started (ISN\\Ninja Storm\\PI17 S1 (Dec 3 - Jan 4) -> PI17-S1; no sprint -> unscheduledSprint): the work item folder goes into that sprint folder, which is created then if missing, never ahead of time. The rule is in the speckit-specify skill. No stack level: one product repo with lanes. Bugs go under bugRoot, everything else under pbiRoot. Read by /speckit-specify and the Spec Kit skills that follow it.",
+    "pbiRoot": "specs/pbis",
+    "bugRoot": "specs/bugs",
+    "unscheduledSprint": "backlog",
+    "descriptionDir": "description",
+    "refinementDir": "refinement"
+  }
+}

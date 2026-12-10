@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiosk 2.0 — interactive overview</title>
+<style>
+:root{--bg:#f4f5f7;--fg:#1c2330;--mut:#5d6778;--card:#fff;--line:#d6dae2;--acc:#0b63ce}
+@media(prefers-color-scheme:dark){:root{--bg:#14171d;--fg:#e8ebf1;--mut:#97a1b3;--card:#1d222b;--line:#2f3642;--acc:#6aa8ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,system-ui,sans-serif}
+header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap;align-items:baseline}
+h1{font-size:18px;margin:0}header p{margin:0;color:var(--mut)}
+#stage{position:relative;height:62vh;overflow:hidden;background:var(--card);border-bottom:1px solid var(--line);cursor:grab;touch-action:none}
+#stage.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#world img{display:block;width:1600px;height:auto;user-select:none;-webkit-user-drag:none}
+.hs{position:absolute;border:2px solid var(--acc);background:rgba(11,99,206,.10);border-radius:3px;cursor:pointer}
+.hs:hover,.hs.on{background:rgba(11,99,206,.28)}
+.hs span{position:absolute;left:2px;top:-1.5em;font-size:11px;white-space:nowrap;background:var(--acc);color:#fff;padding:0 5px;border-radius:3px;pointer-events:none}
+.ctl{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+button,.btn{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--acc)}
+main{padding:20px;max-width:1300px;margin:auto}h2{font-size:16px;margin:24px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer}
+.card img{width:100%;display:block;border-bottom:1px solid var(--line)}.card div{padding:8px 10px}.card small{color:var(--mut)}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;z-index:9}#lb.open{display:block}
+#lbs{position:absolute;inset:48px 0 0 0;overflow:hidden;cursor:grab;touch-action:none}
+#lbi{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
+#bar{position:absolute;left:0;right:0;top:0;height:48px;display:flex;gap:8px;align-items:center;padding:0 14px;color:#fff}
+#bar b{flex:1;font-weight:600}
+</style></head><body>
+<header><h1>Kiosk 2.0 — interactive overview</h1>
+<p>Scroll or pinch to zoom, drag to pan. Click a section to open it. Source: Figma <em>Kiosk (VMS) - 222303</em>, captured 2026-11-26.</p></header>
+<div id="stage"><div id="world"><img id="ov" src="00-kiosk-2.0-overview.png" alt="Kiosk 2.0 overview"></div>
+<div class="ctl"><button id="zi">+</button><button id="zo">−</button><button id="zf">Fit</button></div></div>
+<main>
+<h2>Sections</h2><div class="grid" id="secs"></div>
+<h2>Key screens (1194 × 834, iPad 11&quot; landscape)</h2><div class="grid" id="shots"></div>
+<h2>Flow strips</h2><div class="grid" id="flows"></div>
+</main>
+<div id="lb"><div id="bar"><b id="lbt"></b><a class="btn" id="lbf" target="_blank" rel="noopener">Open in Figma</a><button id="lbz">Fit</button><button id="lbc">Close ✕</button></div><div id="lbs"><img id="lbi" alt=""></div></div>
+<script>
+const SECS=[{"id": "15714:59843", "name": "Start Point", "count": "Home screen, 4 screens", "shot": "01-home.png", "flow": "section-start-point.png", "l": 1.971, "t": 46.538, "w": 11.506, "h": 8.443, "url": "https://www.figma.com/design/liRwdTApoJtMs0x2gyh7cx/?node-id=15714-59843"}, {"id": "15730:52184", "name": "Check Out", "count": "12 screens", "shot": null, "flow": "flow-check-out.png", "l": 19.857, "t": 85.031, "w": 40.131, "h": 11.256, "url": "https://www.figma.com/design/liRwdTApoJtMs0x2gyh7cx/?node-id=15730-52184"}, {"id": "15729:39616", "name": "Check-In", "count": "28 screens", "shot": "02-check-in-search-results.png", "flow": "flow-check-in.png", "l": 19.857, "t": 36.832, "w": 40.131, "h": 17.933, "url": "https://www.figma.com/design/liRwdTApoJtMs0x2gyh7cx/?node-id=15729-39616"}, {"id": "16152:42366", "name": "Register a New Visit", "count": "47 screens", "shot": null, "flow": "flow-register-new-visit.png", "l": 19.857, "t": 3.713, "w": 40.131, "h": 31.779, "url": "https://www.figma.com/design/liRwdTApoJtMs0x2gyh7cx/?node-id=16152-42366"}, {"id": "15730:31530", "name": "ISN Contractor", "count": "53 screens", "shot": "04-contractor-checked-in.png", "flow": "flow-isn-contractor.png", "l": 19.857, "t": 55.559, "w": 40.131, "h": 27.805, "url": "https://www.figma.com/design/liRwdTApoJtMs0x2gyh7cx/?node-id=15730-31530"}, {"id": "16484:34291", "name": "Training Groups", "count": "14 screens", "shot": "08-requirements-training-groups.png", "flow": "section-training-groups.png", "l": 63.942, "t": 60.438, "w": 10.952, "h": 34.732, "url": "https://www.figma.com/design/liRwdTApoJtMs0x2gyh7cx/?node-id=16484-34291"}, {"id": "16732:34226", "name": "Work In Progress - Self Assign Updates", "count": "16 screens", "shot": null, "flow": "section-self-assign.png", "l": 64.619, "t": 42.998, "w": 32.843, "h": 15.13, "url": "https://www.figma.com/design/liRwdTApoJtMs0x2gyh7cx/?node-id=16732-34226"}, {"id": "16920:17019", "name": "Is This You - Modal Scenarios", "count": "11 screens", "shot": "03-is-this-you-modal.png", "flow": "section-is-this-you.png", "l": 62.803, "t": 6.399, "w": 11.269, "h": 14.247, "url": "https://www.figma.com/design/liRwdTApoJtMs0x2gyh7cx/?node-id=16920-17019"}, {"id": "18612:37083", "name": "Show all Visitors in Check-In", "count": "12 screens", "shot": null, "flow": "section-show-all-visitors.png", "l": 63.644, "t": 25.229, "w": 25.124, "h": 13.561, "url": "https://www.figma.com/design/liRwdTApoJtMs0x2gyh7cx/?node-id=18612-37083"}, {"id": "21836:27295", "name": "Blocked or lapsed subscription", "count": "3 screens", "shot": "06-contractor-suspended.png", "flow": "section-blocked-lapsed.png", "l": 78.762, "t": 7.616, "w": 7.478, "h": 7.869, "url": "https://www.figma.com/design/liRwdTApoJtMs0x2gyh7cx/?node-id=21836-27295"}];
+const SHOTS=[["01-home.png", "Home", "Start Point"], ["02-check-in-search-results.png", "Check-In search", "Check-In"], ["03-is-this-you-modal.png", "Is This You? modal", "Is This You scenarios"], ["04-contractor-checked-in.png", "Contractor checked in", "ISN Contractor"], ["05-inactivity-timeout-modal.png", "Inactivity modal", "Register a New Visit"], ["06-contractor-suspended.png", "Contractor suspended", "Blocked or lapsed"], ["07-missing-contact-mobile.png", "Missing contact info", "Contact info"], ["08-requirements-training-groups.png", "Training groups", "Training Groups"]];
+const FLOWS={"section-start-point.png":"Start Point section","section-training-groups.png":"Training Groups section","section-self-assign.png":"Self Assign (WIP) section","section-is-this-you.png":"Is This You section","section-show-all-visitors.png":"Show all Visitors section","section-blocked-lapsed.png":"Blocked / lapsed section","flow-check-in.png": "Check-In flow", "flow-check-out.png": "Check-Out flow", "flow-register-new-visit.png": "Register a New Visit flow", "flow-isn-contractor.png": "ISN Contractor flow"};
+// generic pan/zoom
+function panzoom(view,el,opt){
+  let s=1,x=0,y=0,pts=new Map(),d0=0,s0=1;
+  const set=()=>el.style.transform=`translate(${x}px,${y}px) scale(${s})`;
+  const zoomAt=(cx,cy,f)=>{const ns=Math.min(opt.max||40,Math.max(opt.min||.1,s*f));x=cx-(cx-x)*ns/s;y=cy-(cy-y)*ns/s;s=ns;set();};
+  const fit=()=>{const r=view.getBoundingClientRect();const w=el.offsetWidth||el.naturalWidth,h=el.offsetHeight||el.naturalHeight;
+    s=Math.min(r.width/w,r.height/h);x=(r.width-w*s)/2;y=(r.height-h*s)/2;set();};
+  view.addEventListener('wheel',e=>{e.preventDefault();const r=view.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)));},{passive:false});
+  view.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);view.classList.add('drag');
+    if(pts.size==2){const a=[...pts.values()];d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);s0=s;}});
+  view.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+    if(pts.size==1){x+=e.clientX-p[0];y+=e.clientY-p[1];set();}
+    pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size==2){const a=[...pts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);const r=view.getBoundingClientRect();
+      zoomAt((a[0][0]+a[1][0])/2-r.left,(a[0][1]+a[1][1])/2-r.top,(d/d0*s0)/s);}});
+  const up=e=>{pts.delete(e.pointerId);if(!pts.size)view.classList.remove('drag');};
+  view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
+  return {fit,zoomAt,view,get s(){return s}};
+}
+const ov=document.getElementById('ov'),world=document.getElementById('world'),stage=document.getElementById('stage');
+const pz=panzoom(stage,world,{min:.2,max:30});
+const lbz=panzoom(document.getElementById('lbs'),document.getElementById('lbi'),{min:.05,max:20});
+function openLb(src,title,url){lb.classList.add('open');lbt.textContent=title;lbf.href=url||'#';lbf.style.display=url?'':'none';
+  lbi.onload=()=>lbz.fit();lbi.src=src;if(lbi.complete&&lbi.naturalWidth)lbz.fit();}
+lbc.onclick=()=>lb.classList.remove('open');lbz.onclick=()=>lbz.fit();
+document.getElementById('lbz').onclick=()=>lbz.fit();
+addEventListener('keydown',e=>{if(e.key=='Escape')lb.classList.remove('open');});
+const FIG='https://www.figma.com/design/liRwdTApoJtMs0x2gyh7cx/?node-id=';
+function openSec(s){const src=s.flow||s.shot;
+  if(src)openLb(src,s.name+' ('+s.count+')',s.url);else window.open(s.url,'_blank','noopener');}
+// hotspots, positioned in % of the overview image
+SECS.forEach(s=>{const h=document.createElement('div');h.className='hs';
+  h.style.cssText=`left:${s.l}%;top:${s.t}%;width:${s.w}%;height:${s.h}%`;
+  h.innerHTML='<span>'+s.name+'</span>';h.title=s.name+' — '+s.count;
+  let moved=0,dx=0,dy=0;h.addEventListener('pointerdown',e=>{dx=e.clientX;dy=e.clientY});
+  h.addEventListener('click',e=>{if(Math.hypot(e.clientX-dx,e.clientY-dy)<5)openSec(s);});
+  world.appendChild(h);
+  const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<img src="${s.shot||s.flow||'00-kiosk-2.0-overview.png'}" alt=""><div><b>${s.name}</b><br><small>${s.count}${(s.flow||s.shot)?'':' · opens in Figma'}</small></div>`;
+  c.onclick=()=>openSec(s);c.onmouseenter=()=>h.classList.add('on');c.onmouseleave=()=>h.classList.remove('on');
+  secs.appendChild(c);});
+SHOTS.forEach(([f,t,sec])=>{const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<img src="${f}" alt="${t}"><div><b>${t}</b><br><small>${sec}</small></div>`;c.onclick=()=>openLb(f,t);shots.appendChild(c);});
+Object.entries(FLOWS).forEach(([f,t])=>{const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<img src="${f}" alt="${t}"><div><b>${t}</b></div>`;c.onclick=()=>openLb(f,t);flows.appendChild(c);});
+// hotspots sit on a 1600px-wide world matching the image
+const start=()=>pz.fit();ov.complete?start():ov.onload=start;addEventListener('resize',start);
+zi.onclick=()=>{const r=stage.getBoundingClientRect();pz.zoomAt(r.width/2,r.height/2,1.4)};
+zo.onclick=()=>{const r=stage.getBoundingClientRect();pz.zoomAt(r.width/2,r.height/2,1/1.4)};
+zf.onclick=()=>pz.fit();
+</script></body></html>
