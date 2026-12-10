@@ -8,7 +8,7 @@ organization of `empower-hub`, adapted to one repo with lanes.
 ```
 kiosk-hub/                     # you are here (not a git repository)
 ├── VMS.Kiosk.Mobile/          # KMP monorepo (GitHub): shared/ + composeApp/ (Android) + iosApp/ (iPad) + wrapper/ (legacy)
-└── ../empower-hub/Mockoon/    # shared Mockoon clone; the kiosk touches only its kiosk files
+└── ../empower-hub/repos/Mockoon/    # shared Mockoon clone; the kiosk touches only its kiosk files
 ```
 
 **`workspace.config.json`** is the only source for repo paths, lanes, profiles, integration branches and protected

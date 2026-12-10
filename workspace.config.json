@@ -55,7 +55,7 @@
       }
     },
     "Mockoon": {
-      "path": "../empower-hub/Mockoon",
+      "path": "../empower-hub/repos/Mockoon",
       "platform": "mock-backend",
       "stack": "mockoon",
       "profile": "constitution/mockoon/mockoon-speckit-profile.md",
