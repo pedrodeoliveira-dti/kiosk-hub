@@ -107,8 +107,12 @@ Before any non-trivial analysis or change, read what's relevant:
 ## Code Exploration
 
 The native code is on `origin/native`; when the checkout is on another branch, read it with
-`git -C VMS.Kiosk.Mobile show origin/native:<path>`. If `VMS.Kiosk.Mobile/graphify-out/graph.json` exists, run
-`graphify query "<question>"` from inside the repo before grepping. A hub session does not load the MCP servers
+`git -C VMS.Kiosk.Mobile show origin/native:<path>`. Before grepping the app repo or the hub docs, query the **kiosk
+graph**: one graphify graph of the hub docs and the app repo (code, Markdown, Gherkin, Android/iOS strings), built
+with no LLM at `graphify-out/graph.json`, also reachable as `VMS.Kiosk.Mobile/graphify-out/graph.json`, and refreshed
+in the background at session start. Use `graphify query "<symbol or heading>"`, `graphify explain "<Symbol>"` or
+`graphify path "A" "B"`, then read only the lines it points to. It reflects the checked-out branch, so confirm
+native facts on `origin/native`. Details: `kiosk-graph` skill. A hub session does not load the MCP servers
 the repo registers (Serena, `isn-agent-bridge`); they are not registered here by design (constitution §8).
 
 ## Available Agents
@@ -130,4 +134,4 @@ See `.claude/agents/agents.md`. The one to know first: **kiosk-impact-analyzer**
 | `.ai/` | LLM navigation index (`repo.yaml`, `symbols.yaml`) |
 | `.claude/skills/` | Every slash command (the `speckit-*` flow, orchestration, utilities) and the method, lane and device skills; skill-owned scripts live in `<skill>/scripts/`. There is no `.claude/commands/` |
 | `.claude/agents/` | Read-only analysis and review lenses (`*.agent.md`, catalog `agents.md`) |
-| `.claude/hooks/` | lane lock, repo-hook forwarding, upstream check, token usage log |
+| `.claude/hooks/` | lane lock, repo-hook forwarding, upstream check, kiosk graph refresh, token usage log |

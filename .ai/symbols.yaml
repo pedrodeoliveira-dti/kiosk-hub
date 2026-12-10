@@ -48,6 +48,10 @@ symbols:
     kind: skill
     path: .claude/skills/ios-expert/SKILL.md
     description: "Use when analyzing, planning, implementing or reviewing work in the ios lane of VMS.Kiosk.Mobile (iosApp/, SwiftUI on iPad over shared Kotlin via SKIE). Routes a hub session to AGENTS.md, architecture.md, design-system.md, native-ux.md and the repo skills, with iPad rules and iOS validation commands. Triggers - \"iPad\", \"SwiftUI screen\", \"iosApp\", \"ios lane\", \"SKIE\". Methodology only; no product code in the hub."
+  - name: "kiosk-graph"
+    kind: skill
+    path: .claude/skills/kiosk-graph/SKILL.md
+    description: "Build, refresh and query the kiosk graph — one graphify knowledge graph over the hub docs and VMS.Kiosk.Mobile (Kotlin, Swift, Markdown, Gherkin scenarios, Android/iOS strings), built with no LLM and refreshed in the background at session start. Use it before grepping the app repo or the hub docs - \"where is X\", \"what calls Y\", \"which docs or scenarios mention Z\", \"which screens use this string\", \"what does this change affect\" - and when the graph is missing or stale. Triggers - \"graph\", \"graphify\", \"rebuild the graph\", \"query the graph\", \"is the graph up to date\"."
   - name: "kiosk-metrics"
     kind: skill
     path: .claude/skills/kiosk-metrics/SKILL.md

@@ -146,14 +146,14 @@ working under `VMS.Kiosk.Mobile/` and are used, never copied.
 | Spec Kit flow | `speckit-specify`, `speckit-clarify`, `speckit-design`, `speckit-plan`, `speckit-checklist`, `speckit-tasks`, `speckit-analyze`, `speckit-implement`, `speckit-converge`, `speckit-smoke-tests`, `speckit-addition`, `speckit-finish`, `speckit-pull-request`, `speckit-constitution` |
 | Orchestration & Azure DevOps | `orchestrate-pbi`, `orchestrate-feature`, `pull-sprint-pbis`, `technical-refinement`, `kiosk-metrics`, `pr-comments`, `bug-investigation` |
 | PO flow (before a work item exists) | `po-functional-documentation` → `po-work-item-publish` → `po-pbi-sync` (drafts in `docs/po/<feature-slug>/`; bug drafts from `bug-investigation` publish through `po-work-item-publish`) |
-| Everyday utilities | `validate-workspace`, `quick-fix`, `commit-message`, `observability-review`, `sync-context`, `grill-me` |
+| Everyday utilities | `validate-workspace`, `quick-fix`, `commit-message`, `observability-review`, `sync-context`, `grill-me`, `kiosk-graph` (one graphify graph of the hub + app repo, no LLM) |
 | Methods (loaded by the flow) | `product-context`, `bdd-specification`, `quality-gates`, `qa-review`, `security-review`, `safe-refactoring`, `architecture-diagrams`, `drawio-diagram-generation` |
 | Lanes & code | `android-expert`, `ios-expert` (routing to the repo's docs and skills), `add-feature-flag` (one shared `FeatureFlagProvider`), `kiosk-translation` (Android ↔ iOS key parity, `docs/translations/`) |
 | Devices & design parity | `create-emulator` (tablet AVD + iPad simulator, personal rules such as a RAM cap), `figma-flow-parity` (Figma × Android × iPad PDF, fault proxy that keeps writes off STG) |
 | Hub upkeep | `refresh-hub-docs` (wiki, Figma, ace, translations, feature docs; proposal first), `sync-context` |
 
 Skill-owned scripts (standard library only) live in the skill folder: `speckit-design/scripts/pixel_diff.py`,
-`create-emulator/scripts/emulators.py` (+ `emulators.json`), `kiosk-translation/scripts/strings_tables.py`
+`create-emulator/scripts/emulators.py` (+ `emulators.json`), `kiosk-graph/scripts/build_graph.py` (runs on graphify's interpreter), `kiosk-translation/scripts/strings_tables.py`
 (+ `string-features.json`), `figma-flow-parity/scripts/{fault_proxy,kiosk_mock_url,parity_report}.py`.
 
 **Not taken from empower-hub on purpose:** `add-cross-platform-feature-flag` (the kiosk has one shared flag
@@ -191,6 +191,7 @@ Configured in `.claude/settings.json`; scripts in `.claude/hooks/`, resolved fro
 | `enforce-one-lane-per-session.sh` | `PreToolUse` (Edit/Write/MultiEdit) | Blocks a session that wrote in `composeApp/` from writing in `iosApp/` (and vice-versa); `shared/`, Mockoon and hub files are not gated; names the one-time override |
 | `run-repo-hooks.sh` | `PreToolUse` / `PostToolUse` | Runs the app repo's own `own_folders.py` guard and reminder hooks for hub sessions |
 | `check-upstream-updates.sh` | `SessionStart` | Fetches each repo's integration branch, reports how far behind it is and which branch is checked out. Never pulls |
+| `kiosk-graph-refresh.sh` | `SessionStart` | Rebuilds the kiosk graph (`graphify-out/graph.json`) in the background when the hub or the app repo changed; never blocks, no LLM |
 | `token-log-start.sh` / `token-log-stop.sh` | `UserPromptSubmit` / `Stop` | Local per-turn token log and daily budget in `.claude/token-usage/<user>.csv` (`CLAUDE_TOKEN_DAILY_LIMIT`) |
 
 **Permissions:** `settings.json` allows read-only `ls`/`find`/`grep`/`rg`/`git -C … status|log|diff`, simulator and
@@ -240,7 +241,7 @@ kiosk-hub/
 ├── .claude/
 │   ├── skills/               <name>/SKILL.md (+ scripts/, templates/, references/)
 │   ├── agents/               *.agent.md + agents.md
-│   ├── hooks/                lane lock, repo-hook forwarding, upstream check, token log
+│   ├── hooks/                lane lock, repo-hook forwarding, upstream check, kiosk graph refresh, token log
 │   └── settings.json         permissions + hooks (settings.local.json is yours)
 ├── .ai/                      repo.yaml, symbols.yaml
 └── VMS.Kiosk.Mobile/         the app repo (not part of the hub)

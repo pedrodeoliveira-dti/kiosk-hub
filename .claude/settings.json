@@ -60,6 +60,11 @@
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-upstream-updates.sh\"",
             "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/kiosk-graph-refresh.sh\"",
+            "timeout": 10
           }
         ]
       }
