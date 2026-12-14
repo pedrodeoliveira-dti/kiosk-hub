@@ -1,6 +1,6 @@
 # QuickCheck requirements screen
 
-> Functional documentation, grounded in `VMS.Kiosk.Mobile` @ `origin/native` (67df9af5), 2026-11-26.
+> Functional documentation, grounded in `VMS.Kiosk.Mobile` @ `origin/native` (b3b9fcaa), 2026-12-10.
 > **Status:** Partial — the screen, decision matrix, self-assignment and check-in are implemented on both platforms for the **current (legacy) QuickCheck module model**, tested in `shared`, and run only against the MOCK environment. The **WRK 2.0 redesign is not present** (no "Complete on this Kiosk" / "See Empower for More Details" split, no group-rule badges, no new module fields), and the company-blocking / lapsed-subscription states are not read.
 > Strings: [`docs/translations/quickcheck-requirements.xlsx`](../../translations/quickcheck-requirements.xlsx) (58 strings)
 
@@ -18,9 +18,9 @@ After the contractor is identified, this is the compliance screen of the site: i
 
 ## User journey
 
-1. The step opens with a visit id (from the gate, or after the Empower terms) or with employee + company (it then makes the walk-in call itself). It reads `GET /visits/{id}/quick-check` and, beside it until one succeeds, `GET /visits/{id}` for the header (photo or initials, name, ISN ID, company, visit date). The list waits for the header so the banner never appears without a name.
+1. The step opens with a visit id (from the gate, after the Empower terms, or from a Check-in visit whose requirements use QuickCheck). The navigation target can also carry employee + company (the screen then makes the walk-in call itself), but **no production screen opens it that way: only the iOS DevOptions launcher does** `^[code: iosApp/iosApp/DevOptions/Launcher/LauncherTargets.swift:116-120]`. It reads `GET /visits/{id}/quick-check` and, beside it until one succeeds, `GET /visits/{id}` for the header (photo or initials, name, ISN ID, company, visit date). The list waits for the header so the banner never appears without a name.
 2. The **banner** and, for three outcomes, a **modal** are chosen by the decision table (below). Check In is enabled only when the server's `checkInAllowed` is true **and** every custom requirement field validates.
-3. **Rows** the contractor can complete show a button: **Watch Here** (a mobile-enabled course at a location that allows trainings on the tablet), **Watch in Empower** (any other course, opens the course screen, which shows the QR), **View Document** (worker acknowledgement). Returning from those screens re-reads the QuickCheck, so the list picks up what was just finished.
+3. **Rows** the contractor can complete show a button: **Watch Here** (a mobile-enabled course at a location that allows trainings on the tablet; with no session location `allowTrainingsOnTablet` counts as **false** here `^[code: quickcheck/screen/QuickcheckScreenViewModel.kt:220]`), **Watch in Empower** (any other course, opens the course screen, which shows the QR), **View Document** (worker acknowledgement). Returning from those screens re-reads the QuickCheck, so the list picks up what was just finished.
 4. **Self-assignment** (outcome "not assigned, self-assignment available"): modal "Assign requirements?" — *Assign requirements* calls `POST …/quick-check/assignments`, then re-reads; *Decline* opens the Cancel Check In confirmation. If the re-read now owes trainings or acknowledgements, the screen is replaced by the **Empower terms** page, whose "I Agree" opens QuickCheck again. A `409 self_assignment_not_available` turns into the "Contact your ISN Admin" modal.
 5. **Check In** (`POST /visits/{id}/check-in` with the custom requirement values) → on 200 the flow is replaced by the check-in success screen, so Back can never return to this Check In.
 6. **Refresh** (button, pull to refresh, "Refresh Page" on the does-not-meet banner) re-reads the list.
@@ -48,7 +48,9 @@ Fallbacks `^[code]`: `green`/`green_waived` with `checkInAllowed` false is judge
 
 **Check-in failures** `^[code: QuickcheckScreenErrorRule.kt]`: `409 requirements_not_met` → re-read with "Your requirements changed. Review them and try again."; `409 contractor_is_suspended` → the suspended modal; `409 visit_already_checked_in` → notice, then Home after 3 s; `404` → notice, then Home; anything else → "Check in failed. Please try again." and Check In stays available. Any other error code, including `contractor_visibility_blocked` and `contractor_subscription_expired`, is the generic failure.
 
-**Timers**: a "cannot go on" message stays 3 s before the step leaves for Home (`RETURN_HOME_DELAY`, hardcoded `^[code]`); the cancel confirmation uses `policy.confirmationInactivitySeconds`; the screen is watched by the inactivity timer (90 s + 30 s) `^[code: session/inactivity/SessionInactivityTargets.kt]`.
+**Walk-in from this screen** (dev launcher only, see the journey) `^[code: QuickcheckScreenErrorRule.kt:17-22]`: `contact_information_required` → back to identity; `contractor_not_found` or a bare 404 → "Scan Again"; any other code **including `invalid_email`** → generic failure. The gate's own walk-in mapper treats `invalid_email` as a contact problem and reopens the form (`ContractorGateWalkInRule.kt:36`), so the two mappers disagree.
+
+**Timers**: a "cannot go on" message stays 3 s before the step leaves for Home (`RETURN_HOME_DELAY`, hardcoded `^[code]`); the cancel confirmation uses `policy.confirmationInactivitySeconds`; the screen is watched by the inactivity timer (warning and countdown from `policy`; the mock serves 90 s + 30 s, the app has no default) `^[code: session/inactivity/SessionInactivityTargets.kt]`.
 
 ## State, actions and effects
 
@@ -61,7 +63,7 @@ Fallbacks `^[code]`: `green`/`green_waived` with `checkInAllowed` false is judge
 
 | Call | Shared service | When | Mock lever |
 |---|---|---|---|
-| `POST /contractors/visits` | `ContractorsApiService.createContractorVisit` | only when opened with employee + company | see `contractor-check-in.md` |
+| `POST /contractors/visits` | `ContractorsApiService.createContractorVisit` | only when opened with employee + company (iOS DevOptions launcher only) | see `contractor-check-in.md` |
 | `GET /visits/{id}/quick-check` | `ContractorsApiService.getQuickCheck` | first load, every appearance, refresh | `66666666-…-7001/7004/7008/7009/7013/7014` green · `…7002` red with an OT not mobile-enabled + WACK · `…7003` suspended · `…7005` not assigned (self-assign) · `…7006` not assigned (ISN Admin) · `…7007` waived · `…7011` / `…7012` blocked, no modules |
 | `POST /visits/{id}/quick-check/assignments` | `ContractorsApiService.selfAssignQuickCheck` | Assign requirements | `…7005` → 204 and the next read becomes assigned with OT + WACK outstanding; `…7006` → 409 `self_assignment_not_available` |
 | `GET /visits/{id}` | `VisitsApiService.getVisit` | header | any contractor walk-in id |
@@ -107,3 +109,5 @@ String parity: only `quickcheck_screen_close` (Android only) differs — an acce
 6. **Host notification on abandon / cancel** (web 379651, 410343) is not sent from here: no call to `POST /visits/{id}/inactivity-timeouts` exists on `origin/native` (details in `contractor-check-in.md` gap 2).
 7. **Auto check-in** when the last requirement completes (web 379126, draft) does not apply here: the contractor always taps Check In `^[code]`.
 8. `isProjectAssignmentRequired` is ignored by the matrix; the web pipeline used it. Confirm the BFF folds it into `isAssigned`.
+9. **`allowTrainingsOnTablet` defaults disagree when the location is missing.** QuickCheck rows treat a missing location as "not allowed" and show **Watch in Empower**; the Course screen restricts only on an explicit `false` (`requirements/course/RequirementsCourseViewModel.kt:53-54`), so the same course would run on the tablet if opened. Pick one default (catalog `DEC-18` in [`../business-rules.md`](../business-rules.md)).
+10. **Walk-in entry is dev-only** and its error mapper disagrees with the gate's on `invalid_email` (see Business rules). Either wire it to a real entry and align the mapper, or remove it.

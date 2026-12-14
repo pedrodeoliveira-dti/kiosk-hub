@@ -1,6 +1,6 @@
 # Register a new visit
 
-> Functional documentation, grounded in `VMS.Kiosk.Mobile` @ `origin/native` (`67df9af5`), 2026-11-26.
+> Functional documentation, grounded in `VMS.Kiosk.Mobile` @ `origin/native` (`b3b9fcaa`), 2026-12-10.
 > **Status:** Implemented on both platforms, against the draft BFF contract and Mockoon only (the app has no real
 > kiosk BFF yet, `AGENTS.md`). All 7 screens exist in Compose and SwiftUI, the shared logic is covered by 373 tests;
 > the terms text is a placeholder (see Gaps).
@@ -46,15 +46,20 @@ ISN-ID" and the ISN-ID lookup's "register as visitor" (`presetContractor = true`
 1. **Terms.** "ISNetworld Visitor Management Terms & Conditions": checkbox "I have read and agree to the User
    Agreement and Privacy Policy." enables **I Agree**. Shown on every new registration; skipped for a pre-filled
    registration and for `presetContractor` `^[code: shared:type/RegisterTypeViewModel.kt:96]`
-   `^[feature: registration.feature "Agree to the terms first"]`.
+   `^[feature: registration.feature "Agree to the terms first"]`. A preset contractor goes straight to Purpose; if the
+   location has no Contractor type it sees the type cards instead, **also without the terms**
+   `^[code: shared:type/RegisterTypeViewModel.kt:100-111]`.
 2. **Visitor Type.** One card per visitor type of the location (contractor always last); **Next** needs a selection.
    - Contractor + location with contractor badging → leaves for the **ISN ID scan** (contractor lane).
    - Contractor without badging → **Purpose of Visit**. Any other type → **Visitor Info**.
    - "Are you an ISN Subscriber? Scan in Here" shortcut → ISN ID scan, shown only when badging is on
      `^[code: shared:type/RegisterTypeRoute.kt:17, shared:type/RegisterTypeViewModel.kt:45]`.
    - Empty location: "This location has no visitor types enabled."
+   - Choosing a type writes it to the draft and **drops any purpose picked earlier**
+     `^[code: shared:type/RegisterTypeViewModel.kt:155-162]`.
 3. **Purpose of Visit** (contractor path only). Cards from `GET /visit-purposes`; a `waiverRequired` purpose ("Waiver
-   required" badge) sends the contractor to the ISN ID scan instead of Info `^[code: shared:purpose/RegisterPurposeRule.kt:9]`.
+   required" badge) sends the contractor to the ISN ID scan instead of Info and is **not** saved to the draft; any
+   other purpose is saved `^[code: shared:purpose/RegisterPurposeRule.kt:9, shared:purpose/RegisterPurposeViewModel.kt:105-110]`.
 4. **Visitor Info.** Company (type to search, or free text), first name, last name, email, country code + mobile.
    **Next** shows every field's error on an invalid form; on a valid one it runs the duplicate lookup
    (`POST /visitors/searches`) and the result decides, first rule that applies wins
@@ -66,7 +71,8 @@ ISN-ID" and the ISN-ID lookup's "register as visitor" (`presetContractor = true`
    | Matches with a visit scheduled today | "Is This You?" listing every visit; **Yes, Check Me In** / **Not Me** | Requirements of that visit (draft cleared) |
    | Matches with no visit today | "Is This You?" listing records; **Yes, Continue** / **No, Continue as New Visitor** | Visit Details, with the record **locked** (name, company, masked contact) |
    | No usable match | nothing | Visit Details with the typed fields |
-   | `400` | field error pinned to the field | stays |
+   | `400 invalid_email` / `400 invalid_search_criteria` | error on Email, or on the name sent blank (banner when both names were filled); any other `400` → generic banner; the error stays until that field is edited `^[code: shared:info/RegisterInfoServerError.kt:16-27]` | stays |
+   | No session location | generic error, no call `^[code: shared:info/RegisterInfoViewModel.kt:348-351]` | stays |
    | Offline / 500 | "Something Went Wrong" banner, **Try Again**; offline retries once by itself on reconnect | stays, input kept |
 
    "No, Continue as New Visitor" re-runs the rule on the non-contractor matches, so a visit or record behind the
@@ -74,7 +80,8 @@ ISN-ID" and the ISN-ID lookup's "register as visitor" (`presetContractor = true`
    registration `^[code: shared:info/RegisterInfoViewModel.kt:39]`. A suspended visitor without an ISN block is never
    reused; a suspended ISN contractor still reaches the gate, which shows the suspended modal.
 5. **Visit Details.** Host (searchable, paged; the visitor type's default host pre-selected, for contractors the
-   location's contractor-badging default), optional description, read-only visit time ("Now · 9:18 AM CDT") and
+   location's contractor-badging default, but only if that host is in the rows already loaded
+   `^[code: shared:details/RegisterDetailsViewModel.kt:211]`), optional description, read-only visit time ("Now · 9:18 AM CDT") and
    location. **Next** needs a host `^[code: shared:details/RegisterDetailsState.kt:28]`.
 6. **Review & Submit.** *Visit Details* (visitor type, purpose if any, host, description if any) and *Visitor Info*
    (name, company, mobile, email; the last two hidden for a reused record). **Submit**:
@@ -95,28 +102,30 @@ stays. The confirmation closes itself after the policy's `confirmationInactivity
 
 | Rule | Source |
 |---|---|
-| Terms first on every new registration; not for pre-filled or preset-contractor paths | `^[code: shared:type/RegisterTypeViewModel.kt:96]` |
+| Terms first on every new registration; not for pre-filled or preset-contractor paths (including a preset contractor sent to the type cards because the location has no Contractor type) | `^[code: shared:type/RegisterTypeViewModel.kt:96-111]` |
+| Choosing a type drops a purpose picked earlier; a `waiverRequired` purpose is never saved to the draft | `^[code: shared:type/RegisterTypeViewModel.kt:155-162, shared:purpose/RegisterPurposeViewModel.kt:105-110]` |
 | Contractor with badging never registers here: the ISN ID scan comes first; without badging a contractor registers with a purpose | `^[code: shared:type/RegisterTypeRoute.kt:17]` `^[web: ace Kiosk rules §3.2]` |
 | Company search starts at **3** characters, debounce **500 ms**; free-text company allowed (sent as `companyName`) | `^[code: shared:info/RegisterInfoRules.kt:16]` `^[feature: registration.feature "A company not in the list can be typed"]` |
 | Names sent trimmed; email trimmed + lowercase, must match `x@y.z` | `^[code: shared:info/RegisterInfoRules.kt:40]` |
-| **Email and phone are both required** (web `VisitorInfoForm`); the contract only asks for one | `^[code: shared:info/RegisterInfoState.kt]` `^[feature: registration.feature "Email and phone are both required"]` |
+| **Company, first name, last name, email and phone are all required**; a value of only spaces counts as empty. Errors show once a field is left, or for every field on Next; Next stays tappable on an invalid form and sends nothing | `^[code: shared:info/RegisterInfoState.kt:56-70,103,115-116]` |
+| **Email and phone are both required** (code comment cites web `VisitorInfoForm`; `docs/product/web-kiosk-reference.md` says phone is optional on the web); the contract only asks for one | `^[code: shared:info/RegisterInfoState.kt]` `^[feature: registration.feature "Email and phone are both required"]` |
 | Phone keeps digits only; **+1 = exactly 10 digits**, any other code **3–12** (contract pattern); default code +1; shown as `(555) 555-0101` for +1 | `^[code: shared:info/RegisterInfoRules.kt:25,28,67,78]` |
 | Country picker offers **9** codes: +1 US, +52 MX, +44 GB, +33 FR, +34 ES, +49 DE, +55 BR, +61 AU, +91 IN | `^[code: shared:info/RegisterPhoneCountry.kt:12-20]` |
 | Phone goes out as `+<code>` + digits only when both parts are set | `^[code: shared:review/RegisterVisitRequestMapping.kt:32]` |
 | Reused record: all fields disabled and shown masked (mobile keeps ≤ 4 digits `(***) ***-0101`, email keeps 3 chars `cla*****…@example.com`); `POST /visits` sends only `visitorId`; "Clear Visitor Info" drops it; a reused record needs no phone/email | `^[code: shared:info/RegisterInfoMasking.kt:22,33]` `^[feature: returning-visitor.feature "Register a returning visitor with locked details (Q13)"]` |
 | Description: max **5000** characters ("Character count (n/5000)"), optional, **disabled for Contractor and Employee** types | `^[code: shared:details/RegisterDetailsRules.kt:12,24]` |
-| Host search starts at 3 characters, debounce 500 ms; default host = type's default, else (contractor) the location's contractor-badging default | `^[code: shared:details/RegisterDetailsRules.kt:15,31]` |
+| Host search starts at 3 characters, debounce 500 ms; default host = type's default, else (contractor) the location's contractor-badging default; offered once per type, pre-selected only if it is in the loaded rows, never re-imposed after the visitor clears it | `^[code: shared:details/RegisterDetailsRules.kt:15,31, shared:details/RegisterDetailsViewModel.kt:206-214]` |
 | Submit sends one visitor with `visitorTypeId`, optional `visitPurposeId`, `hostId`, trimmed description | `^[code: shared:review/RegisterVisitRequestMapping.kt:8]` |
 | Registration always ends checked in; non-green visit → requirements step; check-in failure → warning screen, not a success | `^[code: shared:review/RegisterReviewViewModel.kt:127]` `^[feature: registration.feature "Registration created but check-in failed" (@not-verified)]` |
 | Create errors: `400` → "Something is missing…"; `404 location_not_found` → "This location is no longer available…" + Location select; anything else → "Failed to submit registration. Please try again." (Submit can be retried) | `^[code: shared:review/RegisterReviewViewModel.kt:151]` |
 | Once the visit exists the submit always runs to `Completed` and the draft is finished: nothing can submit twice | `^[code: shared:review/RegisterReviewPhase.kt]` |
 | Success returns home after the policy's `confirmationInactivitySeconds` (30 s default when no policy), or on Done | `^[code: shared:success/RegisterSuccessViewModel.kt:57]` `^[web: 379119]` |
-| The draft is in memory only (no persistence reference in `register/`), `@Redacted` fields, cleared on cancel, timeout and finish | `^[code: shared:draft/RegisterDraftStore.kt:43,49]` |
+| The draft is in memory only (no persistence reference in `register/`), `@Redacted` fields, cleared on cancel, inactivity timeout, review finish, "Yes, Check Me In" on a scheduled visit and **sign-out**; **not** cleared when a contractor match's "Yes, Continue" leaves for the Contractor gate | `^[code: shared:draft/RegisterDraftStore.kt:43,49, shared:session/signout/SessionSignoutViewModel.kt:87, shared:info/RegisterInfoViewModel.kt:572-581]` |
 | Inactivity watcher runs on every Register step and not on Success; its timeout clears the Register draft and pops to Home | `^[code: shared:session/inactivity/SessionInactivityTargets.kt:15]` `^[web: 379123]` |
 
 ## State, actions and effects
 
-| ViewModel | State that matters | Actions (all `Breadcrumb` telemetry) | Effects / navigation |
+| ViewModel | State that matters | Actions (`Breadcrumb` telemetry, except typing, field focus, host query, description and screen-appear, which are `None`) | Effects / navigation |
 |---|---|---|---|
 | `RegisterTypeViewModel` | `phase`, `isAgreementChecked`, `options`, `selectedId`, `isScanShortcutVisible`, `isCancelConfirmVisible` | `ScreenAppeared`, `AgreementCheckedChanged`, `AgreeTapped`, `VisitorTypeTapped`, `NextTapped`, `ScanShortcutTapped`, `Back`, `Cancel*` | `TypeChosen`; `To(ContractorScan / RegisterPurpose / RegisterInfo)`; `PopTo(Home)` |
 | `RegisterPurposeViewModel` | `load` (Loading/Loaded/Failed), `purposes`, `selectedId` | select, `Next`, `Back`, `Cancel*`, refresh | `To(ContractorScan or RegisterInfo)` |
@@ -125,8 +134,10 @@ stays. The confirmation closes itself after the policy's `confirmationInactivity
 | `RegisterReviewViewModel` | `draft`, `phase` (Idle/Registering/CheckingIn/Completed), `error` | `SubmitTapped`, `BackTapped`, `StepTapped`, `Cancel*` | `To(RegisterSuccess(checkInFailed) or VisitRequirements, popUpTo Home)` |
 | `RegisterSuccessViewModel` | `tone`, `title`, `message`, `arrivalInstructions` | `DoneTapped` | `PopTo(Home)` |
 
-There are **no analytics events and no screen tracking** in `register/`: every action is a `Breadcrumb`, and no
-Register screen calls `TrackScreen`/`.trackScreen` `^[code: grep over android:ui/register, ios:Screens/Register: none]`.
+There are **no analytics events and no screen tracking** in `register/`: actions are breadcrumbs or `None` (typing in
+form fields, focus, host query, description and screen-appear are `None`
+`^[code: shared:register/info/RegisterInfoViewModel.kt:187-193, shared:register/details/RegisterDetailsViewModel.kt:78-83, shared:register/type/RegisterTypeViewModel.kt:60]`),
+and no Register screen calls `TrackScreen`/`.trackScreen` `^[code: grep over android:ui/register, ios:Screens/Register: none]`.
 
 ## Backend calls
 
@@ -146,7 +157,10 @@ Fail` / `FailCheckIn` can only be typed for types whose description is enabled (
 
 ## Tablet and kiosk behaviour
 
-- **Orientation:** Android manifest `sensorLandscape` `^[code: composeApp/src/main/AndroidManifest.xml:45]`; the iPad
+- **Orientation:** the Android manifest still declares `sensorLandscape`, but its comment notes it only applies to
+  windows narrower than 600 dp (targetSdk 36+ ignores it on wider ones), so on kiosk tablets landscape comes from
+  device management and every screen must work in portrait; commit `7965ca66` removed the runtime
+  `requestedOrientation` request from `MainActivity` `^[code: composeApp/src/main/AndroidManifest.xml:43-56]`; the iPad
   allows all four orientations so the window always fills the display, laid out against the window size, landscape
   first `^[code: ios:DesignSystem/Core/Layout/KioskOrientation.swift]` (the repo's `AGENTS.md` still says landscape only:
   `docs/engineering/sources-of-truth.md`, ADR-0002). Figma has only 1194 × 834 landscape frames.
@@ -155,7 +169,8 @@ Fail` / `FailCheckIn` can only be typed for types whose description is enabled (
   `^[code: android:ui/register/info/RegisterInfoScreen.kt:138-191, ios:Screens/Register/Info/Views/RegisterInfoPhoneField.swift:33]`.
   Description capitalises sentences; host search disables autocorrect and capitalisation.
 - **Visitor data lifetime:** the draft is a Koin single in memory; it is cleared on Cancel Visit, on the inactivity
-  timeout, and when review completes (before either next screen opens). Stored contact of a reused record is only
+  timeout, on sign-out, on "Yes, Check Me In" and when review completes (before either next screen opens). It is
+  **not** cleared on the contractor "Yes, Continue" exit to the Contractor gate (see Gaps). Stored contact of a reused record is only
   ever held masked. Contact rows are hidden on Review for a reused record.
 - **Idle:** all Register steps are watched (Success is not); a cancel confirmation left open closes itself after
   `confirmationInactivitySeconds`, and that closing is not counted as visitor activity.
@@ -226,9 +241,22 @@ table's 19 parity findings for this feature (17 Android only, 2 iOS only, 0 text
 9. **No analytics events and no `TrackScreen`** on any Register screen, against the repo's convention that screen
    views are tracked at view level (`AGENTS.md`).
 10. **Dead field:** `RegisterDraft.createdVisitId` ("a second Submit must reuse it") is declared and never read or
-    written; the submit sequence makes a second `POST /visits` impossible by other means.
+    written by app code (only one test writes it); the submit sequence makes a second `POST /visits` impossible by
+    other means.
 11. **Multiple visitors per visit:** the contract accepts a list; the app always sends one.
 12. **Android 16:10 layout and the iPad autofill suggestions** (Tablet section) are unverified without a device run.
+13. **Visitor data left in the draft on the contractor exit.** "Yes, Continue" on a contractor match writes the typed
+    name, email and phone to the draft and goes to the Contractor gate without clearing it; no contractor-lane code
+    touches `RegisterDraftStore`, so the data stays in memory until the next registration, a timeout or sign-out
+    `^[code: shared:info/RegisterInfoViewModel.kt:572-581]`.
+14. **`visitPurposeId` is never sent for Employee, Truck Driver or Custom** (purpose is only asked on the contractor
+    path), while the model says it is "required when the location has visit purposes"
+    `^[code: shared:services/KioskModels.kt:520]`. If the BFF enforces it, those registrations get a `400` ("missing
+    input") `^[inferred]`.
+15. **Possible loop for a non-ISN contractor:** a `waiverRequired` purpose sends them to the ISN ID scan, whose "I
+    Don't Have an ISN-ID" opens Register as a preset contractor, which forwards back to Purpose
+    `^[code: shared:purpose/RegisterPurposeRule.kt:13, shared:contractor/scan/ContractorScanViewModel.kt:114]`; the only
+    way out is another purpose or Cancel `^[inferred]`.
 
 **Unverified:** nothing here was run on a simulator; all behaviour comes from reading code, tests and the Mockoon
 contract. No real BFF exists yet, so server behaviour (host notification, default host, requirements status

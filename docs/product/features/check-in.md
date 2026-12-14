@@ -1,6 +1,6 @@
 # Check in
 
-> Functional documentation, grounded in `VMS.Kiosk.Mobile` @ `origin/native` (67df9af5), 2026-11-26.
+> Functional documentation, grounded in `VMS.Kiosk.Mobile` @ `origin/native` (b3b9fcaa), 2026-12-10.
 > **Status:** Implemented — search, requirements, review and success exist in `shared/`, Compose and SwiftUI and are
 > unit-tested; runs against the Mockoon kiosk mock only (the repo has no kiosk APIM/Auth0 path yet, `AGENTS.md`).
 > The contractor branch hands off to other features (`contractor-check-in`, `quickcheck-requirements`).
@@ -19,7 +19,7 @@ walk-ins to registration and ISN contractors to the badge flow, so one search se
 
 | Screen | Shared logic (`S/…`) | Android (`A/…`) | iPad (`I/…`) |
 |---|---|---|---|
-| Flow container (stepper *Search → Requirements → Review*, Back, Cancel, language) | `navigation/flow/CheckInFlow.kt`, `checkin/CheckinVisitStep.kt` | `checkin/flow/CheckinFlowHost.kt`, `CheckinFlowActions.kt`, `CheckinFlowCopy.kt` | `Checkin/Flow/CheckinFlowHost.swift`, `CheckinFlowChrome.swift`, `CheckinFlowLabels.swift` |
+| Flow container (stepper *Search → Requirements → Review*, Back, Cancel, language) | `navigation/flow/CheckInFlow.kt`, `checkin/CheckinVisitStep.kt` (used by Android only) | `checkin/flow/CheckinFlowHost.kt`, `CheckinFlowActions.kt`, `CheckinFlowCopy.kt` | `Checkin/Flow/CheckinFlowHost.swift`, `CheckinFlowChrome.swift`, `CheckinFlowLabels.swift`, `CheckinVisitModel.swift` (the iPad's own Swift copy of `CheckinVisitStep`) |
 | Search | `checkin/search/`, `checkin/routing/` | `checkin/search/CheckinSearchStep.kt`, `CheckinSearchContent.kt` | `Checkin/Search/CheckinSearchStep.swift`, `CheckinSearchView.swift` |
 | Requirements | `checkin/requirements/` | `checkin/requirements/CheckinRequirementsStep.kt`, `CheckinRequirementsContent.kt` | `Checkin/Requirements/CheckinRequirementsStep.swift`, `CheckinRequirementsView.swift` |
 | Review | `checkin/review/` | `checkin/review/CheckinReviewStep.kt`, `CheckinReviewContent.kt` | `Checkin/Review/CheckinReviewStep.swift`, `CheckinReviewView.swift` |
@@ -33,8 +33,10 @@ Back or a late Cancel can never return to a Submit button. ^[code: `S/checkin/re
 1. **Home → Check In.** The flow opens on the Search step; Registration opens it on the Requirements step once the
    visit exists. ^[code: `A/checkin/flow/CheckinFlowHost.kt` doc]
 2. **Search.** Nothing is listed until the visitor has typed **3 characters** (trimmed); under that the screen shows
-   "Search term must be at least 3 characters". A pause in typing, the keyboard's Search key or Refresh runs page 1 of
-   `GET /check-ins/candidates` for the session's location. A different term drops the selection (defect 359208).
+   "Search term must be at least 3 characters". A 500 ms pause in typing, the keyboard's Search key or Refresh runs page
+   1 of `GET /check-ins/candidates` for the session's location; with no session location the search shows the failed
+   state and makes no call. A different term drops the selection (defect 359208).
+   ^[code: `A/kit/searchlist/KioskSearchRules.kt:13`, `iosApp/iosApp/DesignSystem/SearchList/KioskSearchRules.swift:9`, `S/checkin/search/CheckinSearchViewModel.kt:124-131`]
 3. **Results**, grouped **Today's Visits** (tile shows "Visit Time: {time}" and an Outstanding / Complete / Waived
    pill) then **All Visitors** (row label "Select to register for today's visit", or "Check In as ISN Contractor").
    "Load more" pages the list. Failures: a failed first page replaces the list with "Failed to load, please refresh."
@@ -65,7 +67,10 @@ Back or a late Cancel can never return to a Submit button. ^[code: `S/checkin/re
    Requirements or No Data Available" with Refresh Page. **Next** is enabled when the server says the visit is met,
    or when custom fields are all that is left and each validates. ^[code: `S/checkin/requirements/CheckinRequirementsArrival.kt`, `CheckinRequirementsState.kt`]
 7. **Review.** Summary (visitor, company, location, host, visit time, purpose, requirements status, custom values)
-   read again on every appearance; **Check In** sends `POST /visits/{id}/check-in` with the custom values.
+   read again on every appearance; **Check In** sends `POST /visits/{id}/check-in` with the custom values (typed
+   values first, then the values the server already holds for any other custom requirement). Review does **not**
+   re-validate the custom values, and if the visit read fails it shows a banner but keeps **Check In** enabled: the
+   server decides. ^[code: `S/checkin/review/CheckinReviewState.kt:12-13,27`, `CheckinReviewCustomRequirements.kt:10-22`]
 8. **Success.** "You are now checked in" with "Your host has been notified of your arrival and will meet you
    shortly." and Name / Company / Checked in / Host / Location. **Done** or 30 s returns Home.
 
@@ -89,18 +94,22 @@ which re-reads the visit first). ^[code: `S/checkin/review/CheckinReviewViewMode
 - Routing is decided in one place, `CheckInRouting`, which also decides each tile's section and label, so a tile and
   Next cannot disagree. Unknown `kind` falls back on whether a `visit` exists; a contractor without a link opens the
   gate by ISN ID, or the scan screen. ^[code: `S/checkin/routing/CheckInRouting.kt`]
-- Requirements status is never computed on the device except custom fields (valid once their typed value validates,
-  regex allowlist from the contract). ^[code: `CheckinRequirementsState.kt`, `requirements/custom/CustomRequirementInputs.kt`]
+- Requirements status is never computed on the device except custom fields: a value is valid with **at least 2
+  characters** after trimming **and** a match for the location's allowlist regex (a blank or uncompilable pattern
+  applies no regex). There is no maximum length. ^[code: `S/requirements/custom/CustomRequirementField.kt:24-31`, `CustomRequirementAllowlist.kt:15-33`]
 - Auto check-in runs at most once per step, on arrival or after the last requirement completes; a failure leaves the
   rows on screen with Next to Review so the visitor retries there. ^[code: `CheckinRequirementsViewModel.kt`]
 - Timers: the cancel-confirmation modal closes itself after `confirmationInactivitySeconds` from the session
   `policy` ^[code: `CheckinSearchViewModel.kt` `showCancelConfirm`]; the success screen returns Home after a
   **hard-coded 30 s** (`HOME_DELAY`, "not the policy's confirmation timer"); Review's "Returning home" delay is a
   hard-coded 3 s. ^[code: `CheckinSuccessViewModel.kt`, `CheckinReviewViewModel.RETURN_HOME_DELAY`]
-- Visitor data lifetime: custom values live in memory in `CheckInCustomRequirementsStore` for one visit at a time and
-  are cleared on cancel, Home and success; `CheckinVisitStep` ends the earlier visit's ViewModel (running call, timer)
-  when another visit is chosen; the success/receipt relay is dropped when the session ends. State fields carrying
-  personal data are `@Redacted`. ^[code: `CheckInCustomRequirementsStore.kt`, `CheckinVisitStep.kt`, `CheckinSuccessRelay.kt`]
+- Visitor data lifetime: custom values live in memory in `CheckInCustomRequirementsStore` for one visit at a time.
+  They are cleared on Cancel (Requirements and Review), on Review's Return Home and on success, but **not** on
+  Requirements' Return Home, on the automatic check-in's 3 s auto-Home, on the inactivity timeout or on sign-out (the
+  store has no session-end hook): they stay until the next visit replaces them. `CheckinVisitStep` (Android) and its
+  Swift copy `CheckinVisitModel` (iPad) end the earlier visit's ViewModel (running call, timer) when another visit is
+  chosen; the success/receipt relay is dropped when the session ends. State fields carrying personal data are
+  `@Redacted`. ^[code: `S/checkin/requirements/CheckinRequirementsViewModel.kt:100,192`, `S/session/inactivity/SessionInactivityViewModel.kt:129-130`, `CheckInCustomRequirementsStore.kt`, `CheckinVisitStep.kt`, `CheckinSuccessRelay.kt`]
 - `platformOrigin` is set by the BFF, not sent by the app. ^[code: `S/services/VisitsApiService.kt` doc]
 - No feature flag is read by these ViewModels (constructor dependencies are API services, session, stores, telemetry).
 
@@ -188,6 +197,14 @@ seven explained above. ^[code: `docs/translations/check-in.xlsx`]
   (`requirements.md`, PR 65478), the app sends nothing.
 - **Directory visitor already checked in** (returning-visitor.feature, `@not-verified @ruling-needed`): routing has no
   case for it; only a *visit* already checked in is handled (banner + Return to Home).
+- **Automatic check-in that timed out, then a retry on Review.** The Requirements step does not remember that its
+  call may have landed (Review's `mayHaveLanded` is set only by Review's own generic failure). If the automatic
+  check-in times out but went through, Review's retry gets 409 `visit_already_checked_in` and shows "already checked
+  in, returning home" instead of Success. No test covers it. ^[code: `S/checkin/review/CheckinReviewViewModel.kt:52,151`]
+- **Custom values outlive the flow** on Return Home, inactivity and sign-out (see Business rules): a typed value such
+  as a licence plate stays in memory until the next visit. Visitor-data-lifetime finding.
+- **Cancel-modal timer with a policy value of 0:** Search, Requirements and Review start it with no `> 0` guard, so a 0
+  would close the modal at once ^[inferred]; Course and Register success do guard. ^[code: `CheckinSearchViewModel.kt:151`, `CheckinRequirementsViewModel.kt:110`, `CheckinReviewViewModel.kt:69`]
 - Not verified: behaviour against the real BFF, portrait layout, whether web "today's range in the location's time
   zone" is enforced by the BFF (the client trusts the candidates response).
 

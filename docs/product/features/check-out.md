@@ -1,6 +1,6 @@
 # Check out
 
-> Functional documentation, grounded in `VMS.Kiosk.Mobile` @ `origin/native` (67df9af5), 2026-11-26.
+> Functional documentation, grounded in `VMS.Kiosk.Mobile` @ `origin/native` (b3b9fcaa), 2026-12-10.
 > **Status:** Implemented — multi-select search, confirmation, check-out and receipt screen exist in `shared/`,
 > Compose and SwiftUI and are unit-tested; runs against the Mockoon kiosk mock only. **It checks out one visit per
 > call, not with the contract's batch `POST /check-outs`** (see Gaps).
@@ -28,8 +28,9 @@ back, and the iPad edge swipe) asks the cancel question. ^[code: `S/checkin/chec
 ## User journey
 
 1. **Home → Check Out.** Search field "Search by name or company"; nothing is listed until **3 characters**
-   (trimmed), with the prompt "Search term must be at least 3 characters". A pause, the keyboard's Search key or
-   Refresh runs page 1 of `GET /check-outs/candidates` for the session's location.
+   (trimmed), with the prompt "Search term must be at least 3 characters". A 500 ms pause in typing, the keyboard's
+   Search key or Refresh runs page 1 of `GET /check-outs/candidates` for the session's location; with no session
+   location the search shows the failed state and makes no call. ^[code: `A/kit/searchlist/KioskSearchRules.kt:13`, `S/checkin/checkout/CheckinCheckoutViewModel.kt:99-122`]
 2. **Results** are the visits checked in at this location. Each tile shows name, company, **masked** email and phone
    ("{email} · {phone}") and "Checked in {time}" (the BFF's `localizedCheckedInAt`, already in the location's time
    zone), so two visits of the same person can be told apart. "Load more" pages the list. Failures: first page "Failed
@@ -40,7 +41,8 @@ back, and the iPad edge swipe) asks the cancel question. ^[code: `S/checkin/chec
 4. **Check Out** (enabled with at least one tick) opens "Check Out?" — "Checking out ends the visit now for:" followed
    by the selected visitors — with **Check Out** / **Cancel**.
 5. Confirming shows the loader "Checking out" over everything; every input is ignored until the calls answer.
-6. The app sends **`POST /visits/{id}/check-out` once per ticked visit**, in order. If **all** succeed, the first
+6. The app sends **`POST /visits/{id}/check-out` once per ticked visit**, in list order, one after another, and
+   **sends every call even after an earlier one has failed** ^[code: `S/checkin/checkout/CheckinCheckoutViewModel.kt:150-153`]. If **all** succeed, the first
    visit's receipt is published and the screen is replaced by **Check Out Complete** (`To(CheckOutSuccess, popUpTo =
    Home)`): "Thank you for visiting. Have a nice day!", "Checked in {time}", "Checked out {time}". **Done** or 30 s
    returns Home. ^[code: `S/checkin/checkout/CheckinCheckoutViewModel.kt` `checkOut`]
@@ -98,8 +100,8 @@ Exits: `To(CheckOutSuccess, popUpTo = Home)`, `PopTo(Home)`. The iPad host holds
   (`CheckinCheckoutDialogPacer`, `KioskDialogPacing`).
 - Previews exist in landscape (1194×834) and portrait (834×1194, `.portrait`) for the confirmation dialog on both
   platforms; the whole screen's portrait behaviour is not otherwise evidenced here (ADR-0002).
-- Idle: whether the in-flow "Are you still there?" watcher covers this single screen belongs to `inactivity-timeout`;
-  not verified here.
+- Idle: Check Out **is** watched by the in-flow "Are you still there?" watcher (owned by `inactivity-timeout`); the
+  success screen is not. ^[code: `S/session/inactivity/SessionInactivityTargets.kt:23-24,31`]
 - Visitor data: the list shows other visitors' masked contact data on a shared screen by design of the BFF; nothing is
   persisted on the device.
 
@@ -128,7 +130,8 @@ Exits: `To(CheckOutSuccess, popUpTo = Home)`, `PopTo(Home)`. The iPad host holds
 - **Batch endpoint not used.** The kiosk contract and mock define `POST /check-outs { visitIds[] }`, all-or-nothing
   (error for the first failing visit, nothing changes), and `docs/kiosk-levers.md` says "Check Out sends one call with
   both ids". The app has no reference to `/check-outs` and sends one `POST /visits/{id}/check-out` per visit, so a
-  partial success is possible (earlier visits stay checked out). Decide which is right and align the app, the contract
+  partial success is possible: every call is sent even after a failure, so any mix of visits can end up checked out,
+  with no receipt shown. Decide which is right and align the app, the contract
   or the doc (`requirements.md` Q12 planned to "change the contract to `POST /check-outs`").
 - **Product overview is stale on selection.** `docs/product/product-overview.md` §4.6 and Figma say one person at a time; the
   code and the verified web behaviour are multi-select. (The web code also allows it: ace business rules §3.6.)

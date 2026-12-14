@@ -50,7 +50,6 @@ is the starting point for a design system. This spike does not design or build o
 
    Neither draws the Figma bottom action bar. Real drift:
    - the iPad step page and title live in the Register folder;
-   - the iPad `RequirementRow` has no content slot;
    - the iPad fields take no `required` or `enabled`;
    - the toasts use different mechanisms on each tablet;
    - the language label shows on Android's Register flow, Home and Location, but not on the iPad's;
@@ -227,7 +226,7 @@ Variants and parameters are the public API.
 | C1 | `CandidateTile` | Person or result tile in lists: name, subtitle, details, status pill (label + tone), selection mode, photo, `enabled` | 6 / 6 | Active / Active | Kiosk-specific | Paired | ISNContentItem | none |
 | C2 | `PersonCard` | Visitor card: name, lines, photo, Card-Medium shadow | 9 / 8 | Active / Active | Kiosk design `2761:14067` | Paired | ISNInfoBundle | none |
 | C3 | `HomeTile` | Home action tile 399×165, icon + label, `enabled` | 1 / 1 | Active / Active | Kiosk design `2763:14362` | Paired | ISNTile | none |
-| C4 | `RequirementRow` | Requirement card: title, description, status pill, action button. Android adds `actionEnabled`, `actionVariant` and a `content` slot | 4 / 4 | Active / Active | Kiosk design `2761:14067` | Drift: no content slot on iPad, so the custom requirement input is drawn outside the row (C7) | ISNContentItem | none |
+| C4 | `RequirementRow` | Requirement card: title, description, status pill, action button (`actionEnabled`, `actionVariant`), optional `content` slot | 4 / 4 | Active / Active | Kiosk design `2761:14067` | Paired: same API, and both use the slot only for the quickcheck module card. On both, the custom requirement input (C7) is drawn outside the row | ISNContentItem | none |
 | C5 | `KioskAvatar` | 48 initials / photo avatar | 0 / 0 | Internal / Internal | Kiosk design | Paired | none | none |
 | C6 | `kioskCardSurface` | iPad card surface (border, radius 4, shadow) as a modifier | — / 3 | — / Active | Kiosk design | iPad only. Android draws card surfaces inline in 7 files (gap G4) | none | none |
 | C7 | `CustomRequirementInputList` | Inputs of a custom requirement; used by requirements/custom, check-in requirements, quickcheck | 3 / 3 | Active / Active | Kiosk design (`design-notes.md` §3: "`RequirementRow` with an input under the title") | Paired | none | none |
@@ -296,6 +295,7 @@ Variants and parameters are the public API.
 ### Research corrections
 
 Recount at the same commit, against [research.md](research.md):
+- The iPad `RequirementRow` has the same `content` slot, `actionEnabled` and `actionVariant` as Android (rechecked 2026-12-11).
 - iPad `SemanticColors.` in `Shared/Views` is **158** occurrences, not 137.
 - Unused Android `ui/components` files are **34 of 41**, not about 20. The iPad figure (31 of 43, "about 30") holds.
 - `KioskTopBar` does not "draw menu and language on Android only". The Android kit *can* draw them, but no screen
@@ -425,7 +425,7 @@ portrait)
 | G6 | Modal sheet on Android | Register info (match, profile, scheduled visit), contractor gate (gate sheet, identity sheet), contractor lookup (matches) | Each screen opens `ModalBottomSheet`; the iPad has `KioskModalSheet` | An Android `KioskModalSheet` with the iPad API |
 | G7 | Language picker in the top bar | Every visitor step: the design's shared chrome shows `English ▾` (`design-reference.md`, Shared chrome) | A label with no action. Android: Check In, Contractor and Register flows, Home and Location. iPad: Check In and Contractor flows only (empty action) | Design and PO decision, tied to the ES/FR wave. Until then, show the label on the same screens on both tablets |
 | G8 | Hiring-client logo in the top bar | Every visitor step: "HC logo (left, when configured)" (`design-reference.md`) | No kit top bar takes one (no HC-logo parameter in either kit) | Add to `KioskTopBar` when the requirement is confirmed |
-| G9 | Custom requirement row with an input | Requirements custom, check-in requirements, quickcheck (`design-notes.md` §3) | Android `RequirementRow` has a `content` slot; iPad does not, so `CustomRequirementInputList` sits outside the row | Add the slot on iPad (C4) |
+| G9 | Custom requirement row with an input | Requirements custom, check-in requirements, quickcheck (`design-notes.md` §3) | Both `RequirementRow`s have a `content` slot, but on both tablets `CustomRequirementInputList` is drawn outside the row | Put the inputs in the row's slot on both (C4) |
 | G10 | Warning tone | Banners, pills and icons on check-in checkout, requirements and review; quickcheck; register info, purpose and success; session accounts and SSO (both tablets) | Colours assumed (#B45309 / #FFF7ED), no Figma variable | Design answers `design-notes.md` §4 Q4 |
 | G11 | Pass / fail orientation result | Check-in (`design-notes.md` §3, "parity wave") | No component | Out of scope until the wave |
 
@@ -458,7 +458,7 @@ Every entry follows the direction above: native controls with the kiosk look.
 | 2.4 | Base | Card surface (G4) | Android `kioskCardSurface`; adopt in the 7 Android and 3 iPad files | Medium | 1.1 |
 | 2.5 | Base | Buttons (DG2) | `KioskBackButton` `enabled` on iPad; one kit overlay icon button for the scanner | Low | — |
 | 2.6 | Base | Segmented control (DG17) | New kit component on M3 segmented button / SwiftUI segmented `Picker` | Medium | — |
-| 2.7 | Base | `RequirementRow` content slot (C4, G9) | iPad slot; move `CustomRequirementInputList` inside | Medium | — |
+| 2.7 | Base | Custom requirement inputs in `RequirementRow` (C4, G9) | Move `CustomRequirementInputList` into the row's existing slot, 3 screens per tablet | Medium | — |
 | 2.8 | Base | Previews (D5) | Provider for > 2 scenarios; tablet landscape and portrait where layout depends on width | Low (per component) | — |
 | 3.1 | Composite | Modal sheet + picker sheet (G5, G6, DG15) | Android `KioskModalSheet`; one kit picker sheet; move the 9 Android and 6 iPad sheet files | Medium | 2.4 |
 | 3.2 | Composite | Toast (DG10) | One kit toast per tablet | Medium | — |
@@ -478,7 +478,7 @@ Azure DevOps.
 | WI | Scope | Entries |
 |---|---|---|
 | **WI-1 (first)** | **Tokens and base controls**: one token layer documented and guarded; touch-target decision applied; text fields, clear button, buttons, option card and card surface standardized on both tablets on native controls | 1.1–1.6, 2.1–2.5, 2.8 for the touched components |
-| WI-2 | Selection and rows: segmented control, `RequirementRow` slot | 2.6, 2.7 |
+| WI-2 | Selection and rows: segmented control, custom requirement inputs in `RequirementRow` | 2.6, 2.7 |
 | WI-3 | Sheets, toasts and dialogs | 3.1, 3.2, 3.3, 3.9 |
 | WI-4 | Chrome and flow patterns | 3.4, 3.5, 3.6, 3.7, 3.8 |
 | WI-5 | Remove ISN.Mobile leftovers | 4.1, 4.2 |

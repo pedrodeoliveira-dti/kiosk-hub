@@ -19,7 +19,7 @@ project:
       platform: kmp
       lanes: [shared, android, ios, wrapper]
       integration_branch: native
-    - path: ../empower-hub/repos/Mockoon   # shared clone; kiosk files only (kioskScope)
+    - path: ../empower-hub/repo/Mockoon   # shared clone; kiosk files only (kioskScope)
       platform: mock-backend
       lanes: [mockoon]
   read_only_references:
