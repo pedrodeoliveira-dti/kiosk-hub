@@ -8,7 +8,7 @@ review and a draft PR. It follows the organization of `empower-hub`, adapted to 
 ```
 kiosk-hub/                     # you are here (the hub; not a git repository)
 ├── VMS.Kiosk.Mobile/          # app repo (GitHub): shared/ · composeApp/ (Android) · iosApp/ (iPad) · wrapper/ (legacy)
-└── ../empower-hub/repo/Mockoon/    # shared Mockoon clone (Azure DevOps); only the kiosk files are in scope
+└── ../empower-hub/repos/Mockoon/    # shared Mockoon clone (Azure DevOps); only the kiosk files are in scope
 ```
 
 This README is the practical guide. The rules live in [`CLAUDE.md`](CLAUDE.md) and [`constitution/`](constitution/).
