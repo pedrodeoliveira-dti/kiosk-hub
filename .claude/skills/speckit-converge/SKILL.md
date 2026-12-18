@@ -94,6 +94,10 @@ Never rewrite, renumber, reorder or delete existing tasks, and never touch the s
 - A finding in another lane (e.g. a Swift call site broken by `shared`): name it and point to that lane's run; never add it to this lane.
 - Converged: `/speckit-smoke-tests <lane>`.
 
+## Step 7 — Hub commit message
+
+The last thing this skill does: the [hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills). It asks whether you want a commit message for this run's hub changes and, on yes, invokes `commit-message hub` (title and description). Hub files only; never stages or commits.
+
 ## Rules
 
 - Read-only on the product repos. Writes only to `tasks.md`: one Approval Notes line per run, and the Convergence section only after the user says yes.

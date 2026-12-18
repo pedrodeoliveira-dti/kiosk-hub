@@ -127,6 +127,10 @@ Use [`templates/plan-template.md`](templates/plan-template.md). Keep section ord
 - Ask the user to review and approve `plan.md`. They edit the Approval block, or approve explicitly in chat.
 - Next step: `/speckit-checklist` (optional) **before** approving, so the plan is approved with the checklist in hand instead of reset to Pending afterwards; then `/speckit-tasks` once the plan is Approved.
 
+## Step 10 — Hub commit message
+
+The last thing this skill does: the [hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills). It asks whether you want a commit message for this run's hub changes and, on yes, invokes `commit-message hub` (title and description). Hub files only; never stages or commits.
+
 ## Rules
 
 - Writes only under `<refinementDir>/` (and, after the user agrees, one Proposed ADR plus its index row). Never edits product code, `spec.md` or `pbi.md`; never commits or pushes. Its only git write is the Mockoon branch, after confirmation.

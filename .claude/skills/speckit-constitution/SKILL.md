@@ -79,7 +79,11 @@ Then ask for explicit sign-off: who approves (the owner of the kiosk hub initiat
    - For a versioned document, update the version and dates (`**Version**`, `**Last amended**`) and prepend the Sync Impact Report as an HTML comment, including the approver and date.
    - Keep the ledger consistent in the same pass (§13).
 2. Update the dependent files marked **update**. Follow the [lean policy](../../../constitution/hub/hub-lean-artifact-policy.md#file-creation-limits): above 5 files, ask whether to continue or split into phases.
-3. Report what changed, file by file. The Sync Impact Report comment is the amendment's record; print a ready-to-paste hub commit message with `commit-message hub` and leave the commit to the user. If the amendment creates a new skill, agent, hook or workflow, add its `CHANGELOG.md` row too.
+3. Report what changed, file by file. The Sync Impact Report comment is the amendment's record; Step 6 offers the hub commit message and the user commits. If the amendment creates a new skill, agent, hook or workflow, add its `CHANGELOG.md` row too.
+
+## Step 6 — Hub commit message
+
+The last thing this skill does: the [hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills). It asks whether you want a commit message for this run's hub changes and, on yes, invokes `commit-message hub` (title and description). Hub files only; never stages or commits.
 
 ## Rules
 
@@ -94,5 +98,5 @@ Then ask for explicit sign-off: who approves (the owner of the kiosk hub initiat
 |---|---|---|
 | Stack profiles for `ios`, `android`, `mockoon`; an iOS stack constitution | Repo profiles for `kmp` and `mockoon`; no stack constitution today | One KMP repo with lanes |
 | Approver per §12 Open Question | Approver per §13 Open Question: the owner of the kiosk hub initiative, named in chat | Kiosk numbering (§12 is the tablet rules) |
-| Commit message for the hub at the end | Same: `commit-message hub`, the user commits; the Sync Impact Report stays the amendment's record | The hub is a git repository since 2026-12-18 |
+| Commit message for the hub at the end | Same, offered in Step 6 (`commit-message hub`), the user commits; the Sync Impact Report stays the amendment's record | The hub is a git repository since 2026-12-18 |
 | Dependent table for two apps and the one-repo hook | Adds the lane hook, `workspace.config.json`, tablet rules and the deny rules in `.claude/settings.json` | Lanes, tablets and the forwarded repo rules |

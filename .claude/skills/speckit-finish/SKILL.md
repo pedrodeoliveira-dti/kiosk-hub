@@ -184,6 +184,10 @@ The verdict heading uses the repo's name in `workspace.config.json` (`VMS.Kiosk.
 - **Not Ready:** list the blockers and stop. Re-run `/speckit-finish <app|mockoon>` after the fixes.
 - Remind the user to work through section A. When the other repo also changed, remind them it needs its own `/speckit-finish`.
 
+## Step 10 — Hub commit message
+
+The last thing this skill does: the [hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills). It asks whether you want a commit message for this run's hub changes and, on yes, invokes `commit-message hub` (title and description). Hub files only; never stages or commits.
+
 ## Rules
 
 - Writes only `<refinementDir>/finish.md`. Never edits code, `pbi.md` or `spec.md`, never writes to Azure DevOps, never commits or pushes, never opens the PR. The only working-tree change it can cause is the pre-flight lockfile regeneration, which is reported and left to the user.

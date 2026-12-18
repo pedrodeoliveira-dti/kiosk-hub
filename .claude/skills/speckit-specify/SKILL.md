@@ -108,6 +108,16 @@ Spec Kit skills stay repo-agnostic: every repo-specific rule, command, skill nam
 - **Native code is on `origin/native`.** When the app checkout is on another branch, read with `git -C <app path> show origin/native:<path>`.
 - **No stack constitution** exists for `kmp` or `mockoon` today (the app's `AGENTS.md` and `REVIEW.md` play that role). If one is added under `constitution/<stack>/` and named in the profile's `## Rule sources`, skills that check rules check its principles alongside `## Quality gates`.
 
+### Hub commit message (shared with the Spec Kit skills)
+
+Every `speckit-*` skill ends with this step, after its report and next-step line, so each run's artifacts stay organized as commits on the work item's hub branch. It covers **hub files only**: product repo commits happen in `/speckit-implement` (and `/speckit-addition`), phase by phase, when product files really change.
+
+1. **Anything to commit?** Run `git status --porcelain` at the hub root. If this run changed no hub file (e.g. `/speckit-analyze` with no edits applied, or a run that stopped before writing), skip the step without asking.
+2. **Hub branch.** `git branch --show-current` should be the work item's branch (the same name as the product branch). If it isn't, say so in the question: the commit would land on that other branch.
+3. **Ask** with `AskUserQuestion`: "Do you want a commit message for the hub changes of this run?", with **Yes** and **No**. On No, end the run.
+4. **On Yes,** invoke the `commit-message` skill with `hub` and the context: the skill just run, `ADO-<id>`, and what changed (e.g. `hub --context="/speckit-plan ADO-429062: plan.md, research.md, data-model.md"`). If the skill doesn't load, read [`../commit-message/SKILL.md`](../commit-message/SKILL.md) and follow it. It prints the **title** and **description** for the changes and the explicit paths to stage: the work item folder plus any other hub file this run changed (`[HUB]` docs, translation workbooks). Unrelated uncommitted hub changes are listed as excluded.
+5. Never stage, commit or push the hub. The user commits.
+
 ## Step 1 — Fetch the work item (Azure DevOps MCP, read-only)
 
 Use the `wit_work_item` tool of the hub's `azure-devops` MCP server (`.mcp.json`, pinned to `@azure-devops/mcp@2.11.0`; tool names change between package versions). If the server isn't connected, stop and tell the user to enable it with `/mcp`. Do not fall back to another channel ([hub constitution §8](../../../constitution/hub/hub-constitution.md#8-mcp-and-external-tooling-boundaries)).
@@ -321,6 +331,10 @@ Write the checklist below, then check the spec against each item:
 - Checklist result.
 - Counts copied into `pbi.md` (comments, revisions, redactions).
 - Next step: `/speckit-clarify`, always. Its scan covers the kiosk risk areas this skill doesn't ask about (idle and visitor data, portrait, parity, contract, flags, sensitive flows), and it ends in a few lines when nothing is worth asking.
+
+## Step 11 — Hub commit message
+
+The last thing this skill does: the [hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills). It asks whether you want a commit message for this run's hub changes and, on yes, invokes `commit-message hub` (title and description). Hub files only; never stages or commits.
 
 ## Rules
 

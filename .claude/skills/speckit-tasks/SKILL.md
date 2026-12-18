@@ -106,6 +106,10 @@ Use [`templates/tasks-template.md`](templates/tasks-template.md). Tasks must be 
   2. The user approves `tasks.md` (gate 2).
   3. `/speckit-implement <lane>`, in plan order (e.g. `mockoon`, then `shared+android` in this session and `ios` in a parallel session).
 
+## Step 5 — Hub commit message
+
+The last thing this skill does: the [hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills). It asks whether you want a commit message for this run's hub changes and, on yes, invokes `commit-message hub` (title and description). Hub files only; never stages or commits.
+
 ## Rules
 
 - Writes only `<refinementDir>/tasks.md`. Never edits product code; never commits or pushes.

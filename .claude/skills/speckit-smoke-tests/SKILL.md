@@ -183,6 +183,10 @@ Next step:
 - **The other UI lane is in scope and not done:** `/speckit-smoke-tests <other lane>` in its own session; it writes the Android vs iPad table.
 - **All passed:** `/speckit-finish app` (or `mockoon`).
 
+## Phase 6 — Hub commit message
+
+The last thing this skill does: the [hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills). It asks whether you want a commit message for this run's hub changes and, on yes, invokes `commit-message hub` (title and description). Hub files only; never stages or commits.
+
 ## File layout
 
 ```markdown

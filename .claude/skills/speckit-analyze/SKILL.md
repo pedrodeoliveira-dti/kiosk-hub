@@ -87,6 +87,10 @@ Ported from empower-hub's `speckit-analyze` (itself from `MyIsn.iOS`, spec-kit 0
 - **Lower severities only:** the user may proceed. Suggest the improvements.
 - **Last:** ask "Suggest concrete remediation edits for the top N issues?" Never apply them automatically.
 
+## Step 7 — Hub commit message
+
+The last thing this skill does: the [hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills). It asks whether you want a commit message for this run's hub changes and, on yes, invokes `commit-message hub` (title and description). Hub files only; never stages or commits.
+
 ## Rules
 
 - Never fabricates a finding; every finding cites the exact location. Deterministic: rerunning on the same files gives the same IDs and counts.

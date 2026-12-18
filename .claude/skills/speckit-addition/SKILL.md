@@ -55,6 +55,10 @@ Summarize what changed (files, behaviour now) and suggest the next step:
 - **More tweaks:** `/speckit-addition <lane>` again.
 - **Done:** `/speckit-finish app` (or `mockoon`).
 
+## Step 6 — Hub commit message
+
+The last thing this skill does: the [hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills). It asks whether you want a commit message for this run's hub changes and, on yes, invokes `commit-message hub` (title and description). Hub files only; never stages or commits.
+
 ## Rules
 
 - Check before coding; never silently change scope; never fabricate requirements or contradictions.

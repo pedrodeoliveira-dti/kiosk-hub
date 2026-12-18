@@ -66,7 +66,7 @@ Work in the order of `tasks.md`, this lane's section only (tasks tagged `[<lane>
 - **Test policy:** follow the profile's `## Test policy` (app: tests before the code they cover; Mockoon: the commands are the evidence).
 - **Strings, flags, timers:** user-facing text follows the profile's `## Localization` (same keys on both platforms); never hardcode it. Flags follow `## Feature flags`. Timers and limits come from the session `policy` or the spec, never invented ([ADR-0001](../../../constitution/hub/adr/hub-adr-0001-kiosk-timers-from-session-policy.md)).
 - **No hub references:** product code never references the hub: no comment, string, test name or repo doc pointing at `kiosk-hub`, `.claude`, `specs/`, a spec or a task (hub constitution §4).
-- **`[HUB]` tasks** run with the closing tasks (the Polish phase) of the last lane run in the plan's order: edit only the hub doc the task names (e.g. `docs/product/features/<slug>.md`, the Known drift table in `docs/engineering/sources-of-truth.md`), from the plan. They are not part of the product repo's commit message: they belong to the hub branch, and at the end of the run print a separate hub commit message with `commit-message hub` (the user commits).
+- **`[HUB]` tasks** run with the closing tasks (the Polish phase) of the last lane run in the plan's order: edit only the hub doc the task names (e.g. `docs/product/features/<slug>.md`, the Known drift table in `docs/engineering/sources-of-truth.md`), from the plan. They are not part of the product repo's commit message: they belong to the hub branch and are covered by the hub commit message offered in Step 7, with `tasks.md`.
 - **Evidence tasks** among the UI lane's closing tasks (tablet screenshots, `design-sensor` run, keyboard and idle-timer checks): leave them open with `→ /speckit-smoke-tests <lane>`; that skill ticks them when the evidence is recorded. Previews (`generate-previews`) and the lane's validation task are done here.
 - **Progress:** mark each task `[X]` in the hub's `tasks.md` once it is done and validated.
 - **Failures:** if a non-parallel task fails, stop and report. If a `[P]` task fails, continue with the others and report it.
@@ -90,6 +90,10 @@ Work in the order of `tasks.md`, this lane's section only (tasks tagged `[<lane>
 - Report: what was done, the test results as they actually ran, anything deferred.
 - Next steps: `/speckit-converge <lane>` to check the code against the spec, plan and tasks; then `/speckit-smoke-tests <lane>`. Other lanes still open: `/speckit-implement <lane>` for each, the other UI lane in its own session. Recommend them; don't invoke them.
 
+## Step 7 — Hub commit message
+
+The last thing this skill does: the [hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills). It asks whether you want a commit message for this run's hub changes and, on yes, invokes `commit-message hub` (title and description). Hub files only; never stages or commits.
+
 ## Rules
 
 - One lane run, in the lane's folders of one repo (plus `tasks.md` and `[HUB]` files in the hub). Never on a protected branch; never `git checkout native`. Never commit, push or deploy.
@@ -104,5 +108,5 @@ Work in the order of `tasks.md`, this lane's section only (tasks tagged `[<lane>
 | Branch must match the hub branch | Same name in the lane's repo and the hub; the repo branch must contain `origin/<integrationBranch>`; a missing one is proposed and created only after a yes | Mockoon's branch may come later |
 | Who runs builds comes from the profile (user on iOS) | The agent runs every lane's builds and tests | kmp and Mockoon profiles |
 | `figma-ui` repo skill for Figma views | `design.md` + baselines from `/speckit-design` | Kiosk design flow |
-| `[HUB]` files committed with the hub hand-off | Same: `[HUB]` docs edited on the hub branch, `commit-message hub` printed, the user commits | — |
+| `[HUB]` files committed with the hub hand-off | Same: `[HUB]` docs and `tasks.md` edited on the hub branch; Step 7 offers the hub commit message, the user commits | — |
 | — | Evidence tasks left for `/speckit-smoke-tests`; seams owned by other tasks, generated services, `project.pbxproj`, lockfiles and secrets never hand-edited | Former `/speckit.implement` rules |

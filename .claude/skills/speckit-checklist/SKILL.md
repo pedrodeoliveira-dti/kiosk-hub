@@ -107,6 +107,10 @@ Name the file after the focus, e.g. `tablet.md`, `kiosk-idle.md`, `visitor-data.
   3. `/speckit-tasks`.
 - `/speckit-implement` stops while any checklist has unchecked items, unless the user explicitly proceeds.
 
+## Step 5 — Hub commit message
+
+The last thing this skill does: the [hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills). It asks whether you want a commit message for this run's hub changes and, on yes, invokes `commit-message hub` (title and description). Hub files only; never stages or commits.
+
 ## Rules
 
 - Writes only under `<refinementDir>/checklists/`. Never edits the spec, plan or code.

@@ -84,7 +84,7 @@ One UI lane per session ([hub constitution §11](../../../constitution/hub/hub-c
 - `/speckit-finish [app|mockoon]` (gate 3, per repo);
 - `/speckit-pull-request [app|mockoon]`.
 
-The work item's hub files (spec, plan, tasks and later evidence) live on the hub branch `/speckit-specify` created, with the same name as the app branch. The user commits them (`commit-message hub` prints the message); no skill commits or pushes the hub.
+The work item's hub files (spec, plan, tasks and later evidence) live on the hub branch `/speckit-specify` created, with the same name as the app branch. Each `speckit-*` skill it runs ends by asking whether you want a hub commit message for that run's files ([hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills)), so each artifact can be its own commit; the user commits, and no skill commits or pushes the hub.
 
 ## Rules
 

@@ -75,12 +75,16 @@ Add the PR URL to `finish.md` under this repo's verdict.
 
 Remind the user:
 
-1. **Hub branch:** commit the work item's hub files (`pbi.md`, `spec.md`, the refinement folder, `[HUB]` docs) on the hub branch with the same name as the product branch; `commit-message hub` prints the message. Pushing it and any hub PR are the user's; this skill never commits or pushes the hub.
+1. **Hub branch:** the work item's hub files (`pbi.md`, `spec.md`, the refinement folder, `[HUB]` docs) are committed on the hub branch with the same name as the product branch; Step 7 offers the message for this run's change to `finish.md`. Pushing the hub branch and any hub PR are the user's; this skill never commits or pushes the hub.
 
 2. **Screenshots:** attach the Android vs iPad images to the PR by hand, using the cell → file map under section B in `finish.md` (files in `<refinementDir>/smoke-tests-screenshots/`).
 3. **Hub artifacts stay in the hub.** `pbi.md`, `spec.md`, the plan artifacts, `tasks.md`, `smoke-tests.md`, the screenshots and `finish.md` are never copied into or committed to a product repo (§4).
 4. **Section A** of `finish.md` (out-of-code changes) is done by hand.
 5. **The other repo**, when it also changed: `/speckit-finish` and `/speckit-pull-request` for it. When the app relies on new Mockoon routes or levers, the Mockoon PR merges first: the deployed mock follows `master`.
+
+## Step 7 — Hub commit message
+
+The last thing this skill does: the [hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills). It asks whether you want a commit message for this run's hub changes and, on yes, invokes `commit-message hub` (title and description). Hub files only; never stages or commits.
 
 ## Rules
 

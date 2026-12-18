@@ -73,6 +73,10 @@ How the baselines are used later: the `design-sensor` agent (run from `/speckit-
 
 Path, number of frames and section crops saved, scope source (Design Scope block or inferred), test ids proposed, unresolved items. Don't edit the spec or the plan; `/speckit-plan` links `design.md`.
 
+## Step 6 — Hub commit message
+
+The last thing this skill does: the [hub commit message hand-off](../speckit-specify/SKILL.md#hub-commit-message-shared-with-the-spec-kit-skills). It asks whether you want a commit message for this run's hub changes and, on yes, invokes `commit-message hub` (title and description). Hub files only; never stages or commits.
+
 ## Rules
 
 - Writes only `<refinementDir>/design.md` and `<refinementDir>/screenshots/`. Never edits product code, the spec or the plan; never commits or pushes; never writes to Figma.
