@@ -1,6 +1,6 @@
 # ADR-0002 — Tablet orientation: landscape only vs landscape first
 
-**Status:** Proposed
+**Status:** Accepted (2026-12-17, by the user in chat: option A)
 **Date:** 2026-11-26
 **Owners:** native kiosk team lead + design (to accept)
 **Lanes affected:** android, ios
@@ -30,9 +30,12 @@ iPad `KioskOrientation.supported(for:)` returns `.all` for the iPad idiom and on
 
 ## Decision
 
-Pending. The hub currently applies **B** (`docs/engineering/tablet-guidelines.md`, `tablet-ux-reviewer`) because it is the safer
-reading and matches the newer repo doc. Accepting this ADR means aligning `AGENTS.md` with native-ux §5 (or the
-reverse) in the repo.
+**A — landscape only.** The kiosk is reviewed and proved in landscape only: no portrait checks, previews,
+screenshots or smoke runs. Layouts still use the window size, because the reference tablets differ (16:10 Android,
+4:3 iPad). The OS-lock risk is accepted explicitly: on Android 16+ and iPadOS 26 at tablet sizes the app's lock may
+be ignored, so deployed tablets are kept in landscape by their stand or device management (option C stays open as
+device setup). Until 2026-12-17 the hub applied **B**; work items evidenced before that date keep their portrait
+evidence, which is no longer required.
 
 ## Consequences
 
@@ -45,5 +48,7 @@ Documentation alignment in the repo plus the hub checklist; no runtime flag.
 
 ## Open questions
 
-- Which reading does the native team intend?
+- Repo alignment (outside the hub): `native-ux.md` §5 still says portrait must fill, the iPad `Info.plist` lists
+  portrait orientations and `KioskOrientation.supported(for:)` returns `.all` for iPad. Align them with `AGENTS.md`
+  through a repo work item; the hub does not edit them.
 - Will deployed tablets be MDM-managed (option C)?

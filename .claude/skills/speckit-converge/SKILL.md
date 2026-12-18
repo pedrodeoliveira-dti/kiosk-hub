@@ -50,7 +50,7 @@ Read the code in scope and record a finding only where there is a gap:
   - **MEDIUM:** `partial` on a secondary requirement; `unrequested` work with unclear reason.
   - **LOW:** polish; low-risk `unrequested` work.
 - **Evidence:** each finding cites the file (and the area or lines) it is based on. Never report a gap you didn't see in the code, and never report one as fixed without reading it.
-- **Out of reach for reading:** behaviour only a tablet can show (layout in landscape and portrait, keyboard, idle timers on the device, scanner, animation) is not a gap here. Note it for `/speckit-smoke-tests <lane>`. Android vs iPad parity is not judged here (one lane per run): it is `/speckit-finish`'s `parity-reviewer`.
+- **Out of reach for reading:** behaviour only a tablet can show (layout on the tablet, keyboard, idle timers on the device, scanner, animation) is not a gap here. Note it for `/speckit-smoke-tests <lane>`. Android vs iPad parity is not judged here (one lane per run): it is `/speckit-finish`'s `parity-reviewer`.
 
 ## Step 4 — Report the findings (nothing written yet)
 

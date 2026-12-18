@@ -161,7 +161,7 @@ symbols:
     kind: skill
     path: .claude/skills/speckit-finish/SKILL.md
     user_invoked_only: true
-    description: "Close one repo of a VMS Kiosk work item (app = VMS.Kiosk.Mobile, every lane on its branch; or mockoon) and set the hub's third gate — work item alignment (live Azure DevOps vs pbi.md and spec.md), the repo's pre-flight / Mockoon checks, code review, tablet & parity review, QA traceability against the spec and smoke tests — then write refinement/finish.md with that repo's Ready for PR / Not Ready verdict, an out-of-code checklist and the PR description. Findings only; fixes become /speckit-addition prompts. User-invoked; run on the work item's branch after /speckit-smoke-tests."
+    description: "Close one repo of a VMS Kiosk work item (app = VMS.Kiosk.Mobile, every lane on its branch; or mockoon) and set the hub's third gate — work item alignment (live Azure DevOps vs pbi.md and spec.md), the repo's pre-flight / Mockoon checks, code review, tablet & parity review, QA traceability against the spec and smoke tests — then write refinement/finish.md with that repo's Ready for PR / Not Ready verdict, an out-of-code checklist and the PR description, plus a design review PDF of the screenshots when the verdict is Ready for PR and a UI lane changed. Findings only; fixes become /speckit-addition prompts. User-invoked; run on the work item's branch after /speckit-smoke-tests."
   - name: "speckit-implement"
     kind: skill
     path: .claude/skills/speckit-implement/SKILL.md

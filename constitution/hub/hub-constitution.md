@@ -289,10 +289,12 @@ lane.
 The app ships only to Android tablets (smallest width ≥ 600dp) and iPad
 (`TARGETED_DEVICE_FAMILY = 2`).
 
-- **Landscape first, portrait must fill.** iPadOS 26 and Android 16 ignore
-  an app's orientation lock on large screens, so a layout uses the window
-  size, never a fixed landscape frame (repo `native-ux.md` §5;
-  [ADR-0002](adr/hub-adr-0002-tablet-orientation.md)).
+- **Landscape only.** Screens are designed, reviewed and proved in
+  landscape; portrait is not checked. A layout still uses the window size,
+  never a fixed frame, because the tablets differ (16:10 Android, 4:3 iPad).
+  The OS may ignore the lock on large screens; the stand or device
+  management keeps tablets in landscape (repo `AGENTS.md`;
+  [ADR-0002](adr/hub-adr-0002-tablet-orientation.md), Accepted).
 - **No phone assumptions:** no phone-only previews, no phone simulators or
   emulators in validation, no compact-width layouts as the default.
 - **Unattended shared device.** Visitor data never outlives the visitor's
@@ -303,8 +305,8 @@ The app ships only to Android tablets (smallest width ≥ 600dp) and iPad
   difference is a platform convention (repo `native-ux.md` §1, §3). A
   non-convention difference is a review finding.
 - **Proof is side by side:** screenshots of every touched screen on an
-  Android tablet and an iPad, same step, same mock data, in landscape and
-  portrait (repo `native-ux.md` §6).
+  Android tablet and an iPad, same step, same mock data, in landscape
+  (repo `native-ux.md` §6; [ADR-0002](adr/hub-adr-0002-tablet-orientation.md)).
 
 Checklists: [`docs/engineering/tablet-guidelines.md`](../../docs/engineering/tablet-guidelines.md).
 

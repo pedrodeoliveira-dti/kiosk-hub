@@ -1,6 +1,6 @@
 ---
 name: speckit-clarify
-description: Find the ambiguities in one VMS Kiosk work item's spec that are worth asking about (copy, idle/timeout, portrait, visitor data, Android/iPad parity, contract, flags), settle what the repo's Gherkin, native-ux, the Mockoon contract or the web kiosk already answer, ask up to 5 targeted questions one at a time, and fold every answer back into description/spec.md. Offers a deeper /grill-me session at the end. User-invoked; run after /speckit-specify and before /speckit-plan.
+description: Find the ambiguities in one VMS Kiosk work item's spec that are worth asking about (copy, idle/timeout, keyboard, visitor data, Android/iPad parity, contract, flags), settle what the repo's Gherkin, native-ux, the Mockoon contract or the web kiosk already answer, ask up to 5 targeted questions one at a time, and fold every answer back into description/spec.md. Offers a deeper /grill-me session at the end. User-invoked; run after /speckit-specify and before /speckit-plan.
 argument-hint: "[optional focus, e.g. idle timeout]"
 disable-model-invocation: true
 ---
@@ -31,7 +31,7 @@ Mark each category **Clear**, **Partial** or **Missing**. Keep the map internal;
 | Copy & error messages | Exact visitor-facing text and error messages; where each comes from (repo Gherkin, Figma, web kiosk); new strings need translation (`kiosk-translation`) |
 | Idle & timeout | Which session `policy` timer applies, or a new timer the BFF must add — never a hardcoded number ([ADR-0001](../../../constitution/hub/adr/hub-adr-0001-kiosk-timers-from-session-policy.md)); what counts as activity; modals and courses in flight |
 | Visitor data | What is cleared when the flow ends, is cancelled or times out; what an unattended tablet may show |
-| Portrait & tablet layout | Portrait behaviour (Figma has no portrait frames); keyboard in both orientations; a value missing from the repo's `docs/design-system.md` |
+| Tablet layout | Landscape fill on 16:10 Android and 4:3 iPad (portrait is out, ADR-0002); keyboard in landscape; a value missing from the repo's `docs/design-system.md` |
 | UX flow & states | Critical journeys; loading, empty, offline, call failure, 401/403, camera permission denied |
 | Android / iPad parity | Same on both, or an accepted platform-convention difference (repo `native-ux.md` §1, §3) |
 | Web vs native | Keep the web kiosk's behaviour (cite its PBI), or a deliberate `@native-change`? |

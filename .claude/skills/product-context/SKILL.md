@@ -24,7 +24,7 @@ kiosk precedent: `docs/web-kiosk-reference.md`. Screens: `docs/design-reference.
 - **Visitor data lifetime** and what an unattended tablet may show.
 - **Other ISN apps**: does it touch QuickCheck status meaning, requirement types or the ISN ID barcode?
   If yes, flag it in the spec.
-- **Tablet**: landscape first, portrait fills, Android + iPad parity (`docs/tablet-guidelines.md`).
+- **Tablet**: landscape only, Android + iPad parity (`docs/tablet-guidelines.md`).
 - **Copy and translation**; **analytics/telemetry**; **feature flag** (default ON, kill switch).
 - **Tests** per lane and the evidence `/speckit.validate` will need.
 

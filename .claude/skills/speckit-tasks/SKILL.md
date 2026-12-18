@@ -74,8 +74,8 @@ Use [`templates/tasks-template.md`](templates/tasks-template.md). Tasks must be 
    - **Every lane:** its validation task, with the profile's exact commands for that lane (kmp `## Build, lint and test` → the lane's row, i.e. the repo's `pre-flight-check` steps for that lane; mockoon: JSON valid, merge check, the mock starts on port 3002 and answers each new or changed lever).
    - **Every UI lane** (`android`, `ios`) ends with:
      - a `design-sensor` run against the `design.md` baselines (iPad ≥ 98 %; Android pass/fail on the Figma-sized AVD, advisory on a 16:10 tablet);
-     - previews at tablet size, landscape + portrait (`generate-previews`);
-     - screenshots of every touched screen on the reference Android tablet and iPad (this lane's platform now; together they make the side-by-side table), same step and mock data, both orientations;
+     - previews at tablet size, landscape (`generate-previews`);
+     - screenshots of every touched screen on the reference Android tablet and iPad (this lane's platform now; together they make the side-by-side table), same step and mock data, in landscape;
      - a keyboard and idle-timer check (`+mock-fast-timers`) when the screen has inputs or sits inside a flow.
 
      Their evidence is recorded by `/speckit-smoke-tests <lane>` in `smoke-tests.md`, which ticks them; `/speckit-implement` leaves them open.

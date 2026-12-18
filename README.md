@@ -57,7 +57,7 @@ work branch from `origin/native` for you.
         ↓
 /speckit-implement <lane>                 mockoon | shared[+android|+ios] | android | ios — one UI lane per session
 /speckit-converge <lane>  ⇄ implement     recommended
-/speckit-smoke-tests <lane> ⇄ /speckit-addition   tablet evidence, landscape + portrait, design-sensor
+/speckit-smoke-tests <lane> ⇄ /speckit-addition   tablet evidence in landscape, design-sensor
         ↓
 /speckit-finish [app|mockoon]             ADO alignment → pre-flight → code review → tablet & parity → QA → finish.md
         ⏸ GATE 3 — "Ready for PR" for that repo
@@ -127,7 +127,7 @@ sources, quality gates, repo skills, conventions, smoke recipes) comes from the 
 | `/speckit-analyze` | Read-only consistency check | — |
 | `/speckit-implement <lane>` | Refuses unless tasks are Approved; one UI lane per session; repo skills first; phase by phase; the user commits | code in the repo; `[X]` in `tasks.md` |
 | `/speckit-converge <lane>` | Code vs spec/plan/tasks; gaps become a Convergence phase | `refinement/tasks.md` |
-| `/speckit-smoke-tests <lane>` | Batches from Mockoon levers to temporary `SMOKE-TEST-SETUP` code; tablet screenshots landscape + portrait, side by side; design-sensor | `refinement/smoke-tests.md`, `refinement/smoke-tests-screenshots/` |
+| `/speckit-smoke-tests <lane>` | Batches from Mockoon levers to temporary `SMOKE-TEST-SETUP` code; tablet screenshots in landscape, side by side; design-sensor | `refinement/smoke-tests.md`, `refinement/smoke-tests-screenshots/` |
 | `/speckit-addition "<change>"` | Small follow-up: spec-impact check, approved edits, focused implementation | `spec.md`, `tasks.md`, code |
 | `/speckit-finish [app\|mockoon]` | Gate 3: work item alignment, pre-flight, code review, tablet & parity, QA; verdict, out-of-code checklist, PR description | `refinement/finish.md` |
 | `/speckit-pull-request [app\|mockoon]` | Shows the draft, asks, then `gh pr create --draft --base native` or `az repos pr create`. Never pushes or merges | the draft PR |

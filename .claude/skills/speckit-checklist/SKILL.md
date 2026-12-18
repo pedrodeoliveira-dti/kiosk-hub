@@ -43,7 +43,7 @@ If the spec is code written in English, the checklist is its unit-test suite.
 
 | Domain | Requirements to check |
 |---|---|
-| `tablet` | Landscape and portrait for every screen in scope, keyboard in both orientations, touch targets, multi-window ([hub constitution §12](../../../constitution/hub/hub-constitution.md#12-tablet-only-product-rules), [`docs/engineering/tablet-guidelines.md`](../../../docs/engineering/tablet-guidelines.md)) |
+| `tablet` | Landscape for every screen in scope (16:10 Android, 4:3 iPad), keyboard in landscape, touch targets, multi-window ([hub constitution §12](../../../constitution/hub/hub-constitution.md#12-tablet-only-product-rules), [`docs/engineering/tablet-guidelines.md`](../../../docs/engineering/tablet-guidelines.md)) |
 | `kiosk-idle` | Which session `policy` timer applies, what counts as activity, behaviour of modals, courses and late responses ([ADR-0001](../../../constitution/hub/adr/hub-adr-0001-kiosk-timers-from-session-policy.md)) |
 | `visitor-data` | What is cleared on completion, cancel and timeout; what an unattended tablet may show; nothing visitor-specific logged or cached ([hub constitution §10](../../../constitution/hub/hub-constitution.md#10-security-and-privacy-rules)) |
 | `parity` | What must be identical on Android and iPad, and which differences are accepted platform conventions |
@@ -89,7 +89,7 @@ Name the file after the focus, e.g. `tablet.md`, `kiosk-idle.md`, `visitor-data.
 - **Forbidden.** Items that test behaviour: "Verify…", "Test…", "Confirm…", "Check that it renders/loads/taps", and anything naming frameworks, APIs or classes.
 
 **Kiosk examples:**
-- "Is the portrait layout specified for every screen in scope, given Figma has only landscape frames? [Gap, Spec §Tablet & Kiosk Behaviour]"
+- "Is the landscape layout specified for both the 16:10 Android tablet and the 4:3 iPad, given Figma has only 1194 × 834 frames? [Gap, Spec §Tablet & Kiosk Behaviour]"
 - "Is it defined what the next visitor sees if the previous one walks away mid-flow? [Coverage, Spec §Tablet & Kiosk Behaviour]"
 - "Does every timer in the spec cite the session `policy` instead of a number? [Clarity]"
 - "Are the accepted Android / iPad differences listed, and is everything else required to match? [Consistency, Spec §Android / iPad Parity Notes]"

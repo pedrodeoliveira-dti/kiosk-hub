@@ -46,7 +46,7 @@ the checkout is on `master`, read with `git -C <repo> show origin/native:<path>`
 |---|---|
 | New BFF call (service, models, Mockoon route check) | `add-api-call` (run before the screen) |
 | New screen (shared MVI + Compose + SwiftUI + nav + strings + analytics) | `create-feature-screen` |
-| Previews | `generate-previews` (tablet size, landscape + portrait) |
+| Previews | `generate-previews` (tablet size, landscape) |
 | Full local gate | `pre-flight-check` |
 | PR | `create-pr` (pass the base `native` explicitly; its default is `master`) |
 | Insets, IME, system bars (edge-to-edge is enforced on `targetSdk` 37) | `edge-to-edge` (vendored, Google) |
@@ -60,8 +60,8 @@ Repo agents worth reading for a review: `.claude/agents/KMP-Developer.md`, `Code
 ## Tablet rules for this lane
 
 - `MainActivity` declares `sensorLandscape`, but Android 16+ ignores orientation requests at ≥ 600 dp, so the
-  device rotation decides. Layouts use the window size; check portrait too (native-ux §5; `AGENTS.md` still says
-  "landscape only" — follow native-ux and report the drift).
+  device rotation decides; the stand keeps it landscape. Landscape only ([ADR-0002](../../../constitution/hub/adr/hub-adr-0002-tablet-orientation.md)):
+  layouts use the window size; portrait is not checked.
 - Keyboard: `imePadding()` + bring-into-view on focus (native-ux §4).
 - Validate on a tablet AVD only; lock rotation on an emulator with
   `adb shell settings put system accelerometer_rotation 0` and `user_rotation 0`.

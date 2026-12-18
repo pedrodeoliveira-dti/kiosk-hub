@@ -24,7 +24,7 @@
 **Packages / folders touched**: [real paths, per lane]
 **Dependencies touched**: [none — or what, needing the user's confirmation]
 **Testing**: [frameworks and commands per lane; the agent runs them — from the profile]
-**Constraints**: [tablet only, landscape first and portrait fills; timers from the session policy; installed builds on the old contract; locales]
+**Constraints**: [tablet only, landscape only; timers from the session policy; installed builds on the old contract; locales]
 
 ## Rules Check
 
@@ -86,7 +86,7 @@ Package `com.isn.vms.kiosk.<group>/<screen>/`: State / Action / Effect / ViewMod
 
 ### android
 
-`composeApp/.../ui/<group>/<screen>/` host + screen, `strings_<group>_<screen>.xml`, route table, previews (tablet, landscape + portrait); repo skill to use (`create-feature-screen`, `generate-previews`); design.md sections implemented.
+`composeApp/.../ui/<group>/<screen>/` host + screen, `strings_<group>_<screen>.xml`, route table, previews (tablet, landscape); repo skill to use (`create-feature-screen`, `generate-previews`); design.md sections implemented.
 
 ### ios
 
@@ -94,7 +94,7 @@ Package `com.isn.vms.kiosk.<group>/<screen>/`: State / Action / Effect / ViewMod
 
 ## Tablet & Kiosk
 
-[How each item in the spec's Tablet & Kiosk Behaviour is met: window-size layout and portrait, keyboard in both orientations, idle timers from the session `policy`, visitor data cleared on exit, camera/scanner.]
+[How each item in the spec's Tablet & Kiosk Behaviour is met: window-size layout in landscape, keyboard in landscape, idle timers from the session `policy`, visitor data cleared on exit, camera/scanner.]
 
 ## Contract & Mock
 

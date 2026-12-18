@@ -47,7 +47,7 @@ The project uses file-system synchronized groups: a new file under `iosApp/iosAp
 |---|---|
 | New screen (shared MVI + SwiftUI + Router + strings) | `create-feature-screen` |
 | New BFF call | `add-api-call` |
-| `#Preview`s | `generate-previews` (iPad, landscape + portrait) |
+| `#Preview`s | `generate-previews` (iPad, landscape) |
 | Full local gate | `pre-flight-check` |
 | Swift 6 concurrency errors (`Sendable`, actor isolation, SKIE async/Flow bridging) | `swift-concurrency` (vendored, AvdLee) |
 | Slow `linkDebug*` / shared framework build | `kotlin-tooling-native-build-performance` (vendored, JetBrains) |
@@ -59,8 +59,8 @@ Repo agents: `.claude/agents/iOS-Developer.md`, `Code-Reviewer.md`, `Security-Re
 ## iPad rules for this lane
 
 - iPad only (`TARGETED_DEVICE_FAMILY = 2`), `UIRequiresFullScreen`, `OrientationLock.mask = .landscape` per
-  `AGENTS.md`; native-ux §5 still asks every screen to fill portrait because iPadOS 26 ignores the lock. Follow
-  native-ux and report the drift.
+  `AGENTS.md`. Landscape only ([ADR-0002](../../../constitution/hub/adr/hub-adr-0002-tablet-orientation.md)); portrait
+  is not checked even though native-ux §5 still asks for it (repo drift, awaiting a repo work item).
 - Keyboard: `ScrollView` + `.scrollDismissesKeyboard(.interactively)` + `@FocusState` (native-ux §4).
 - MOCK base URL on the simulator is `http://localhost:3002/v1`.
 - Validate on an iPad simulator only (`xcrun simctl list devices available | grep iPad`). System-alert buttons often

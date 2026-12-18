@@ -83,13 +83,16 @@ and [`.claude/hooks/enforce-one-lane-per-session.sh`](../../.claude/hooks/enforc
 
 ## Tablet Rules
 
-- Landscape first, portrait must fill; no phone layouts or devices; visitor
-  data never outlives the flow; timers from the session `policy`; evidence
-  side by side, Android tablet + iPad, both orientations.
+- Landscape only (ADR-0002, Accepted 2026-12-17); no phone layouts or
+  devices; visitor data never outlives the flow; timers from the session
+  `policy`; evidence side by side, Android tablet + iPad, in landscape.
+- Search Picker is a centred modal on both tablets (ADR-0003, Accepted
+  2026-12-18): Android dialog 596 dp, iPad `.form` sheet ~580 pt.
 
 See [`hub-constitution.md#12-tablet-only-product-rules`](hub-constitution.md#12-tablet-only-product-rules),
 [ADR-0001](adr/hub-adr-0001-kiosk-timers-from-session-policy.md),
-[ADR-0002](adr/hub-adr-0002-tablet-orientation.md).
+[ADR-0002](adr/hub-adr-0002-tablet-orientation.md),
+[ADR-0003](adr/hub-adr-0003-search-picker-centred-modal.md).
 
 ## Compatibility, Security, and Decisions
 
@@ -147,5 +150,6 @@ See [`CHANGELOG.md`](../../CHANGELOG.md).
 
 - Owner / approver for amending the constitution and accepting ADRs
   (constitution §13).
-- Orientation rule: repo `AGENTS.md` (landscape only) vs `native-ux.md` §5
-  (portrait must fill) — ADR-0002 is Proposed.
+- Repo orientation drift: ADR-0002 settled landscape only for the hub; the
+  repo's `native-ux.md` §5, iPad `Info.plist` and `KioskOrientation` still
+  allow portrait and need a repo work item.

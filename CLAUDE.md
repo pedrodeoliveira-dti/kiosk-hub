@@ -37,7 +37,7 @@ row to `CHANGELOG.md` in the same change (Date, Functionality, Created By, Docum
 - **The hub is not a git repository.** Skills locate the work item from the app repo's branch (or an explicit
   `#<id>`); there is no hub branch and no hub commit.
 - **Tablet only.** Every UI change is judged against `docs/engineering/tablet-guidelines.md`: landscape first,
-  portrait must fill, no phone layouts, side-by-side Android + iPad evidence in both orientations.
+  landscape only (ADR-0002), no phone layouts, side-by-side Android + iPad evidence in landscape.
 - **The repo is the source of truth for code facts.** `VMS.Kiosk.Mobile/AGENTS.md`, `.claude/architecture.md`,
   `docs/design-system.md`, `docs/plans/kiosk-native-rewrite/` win over anything in this hub. The hub links to them;
   it never copies them. Map and known drift: `docs/engineering/sources-of-truth.md`.
@@ -77,7 +77,7 @@ with `po-work-item-publish` first.
         ⏸ **Gate 2** — approve `tasks.md`
 6. `/speckit-implement <lane>` — one UI lane per session (`shared` may go with the first UI lane); the user commits
    - `/speckit-converge <lane>` (recommended)
-7. `/speckit-smoke-tests <lane>` — tablet evidence, both orientations, design-sensor; `/speckit-addition` for fixes
+7. `/speckit-smoke-tests <lane>` — tablet evidence in landscape, design-sensor; `/speckit-addition` for fixes
 8. `/speckit-finish [app|mockoon]` — work item alignment, pre-flight, code review, tablet & parity, QA → `finish.md`
         ⏸ **Gate 3** — `Ready for PR` for that repo
 9. `/speckit-pull-request [app|mockoon]` — draft PR (`--base native`) after confirmation
@@ -112,7 +112,10 @@ graph**: one graphify graph of the hub docs and the app repo (code, Markdown, Gh
 with no LLM at `graphify-out/graph.json`, also reachable as `VMS.Kiosk.Mobile/graphify-out/graph.json`, and refreshed
 in the background at session start. Use `graphify query "<symbol or heading>"`, `graphify explain "<Symbol>"` or
 `graphify path "A" "B"`, then read only the lines it points to. It reflects the checked-out branch, so confirm
-native facts on `origin/native`. Details: `kiosk-graph` skill. A hub session does not load the MCP servers
+native facts on `origin/native`. **Enforced:** the `graphify-first.py` hook denies the first grep / rg / find / Grep / Glob on
+`VMS.Kiosk.Mobile` of each request (and of each subagent) until a `graphify query|explain|path` has run; hub
+artifacts, logs and the scratchpad are not gated. The graph refreshes in the background at session start and at the
+end of every turn (`kiosk-graph-refresh.sh`, only when something changed). Details: `kiosk-graph` skill. A hub session does not load the MCP servers
 the repo registers (Serena, `isn-agent-bridge`); they are not registered here by design (constitution §8).
 
 ## Available Agents
@@ -134,4 +137,4 @@ See `.claude/agents/agents.md`. The one to know first: **kiosk-impact-analyzer**
 | `.ai/` | LLM navigation index (`repo.yaml`, `symbols.yaml`) |
 | `.claude/skills/` | Every slash command (the `speckit-*` flow, orchestration, utilities) and the method, lane and device skills; skill-owned scripts live in `<skill>/scripts/`. There is no `.claude/commands/` |
 | `.claude/agents/` | Read-only analysis and review lenses (`*.agent.md`, catalog `agents.md`) |
-| `.claude/hooks/` | lane lock, repo-hook forwarding, upstream check, kiosk graph refresh, token usage log |
+| `.claude/hooks/` | lane lock, repo-hook forwarding, upstream check, kiosk graph refresh and graph-first gate, token usage log |

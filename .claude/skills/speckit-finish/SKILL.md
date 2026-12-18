@@ -1,6 +1,6 @@
 ---
 name: speckit-finish
-description: Close one repo of a VMS Kiosk work item (app = VMS.Kiosk.Mobile, every lane on its branch; or mockoon) and set the hub's third gate — work item alignment (live Azure DevOps vs pbi.md and spec.md), the repo's pre-flight / Mockoon checks, code review, tablet & parity review, QA traceability against the spec and smoke tests — then write refinement/finish.md with that repo's Ready for PR / Not Ready verdict, an out-of-code checklist and the PR description. Findings only; fixes become /speckit-addition prompts. User-invoked; run on the work item's branch after /speckit-smoke-tests.
+description: Close one repo of a VMS Kiosk work item (app = VMS.Kiosk.Mobile, every lane on its branch; or mockoon) and set the hub's third gate — work item alignment (live Azure DevOps vs pbi.md and spec.md), the repo's pre-flight / Mockoon checks, code review, tablet & parity review, QA traceability against the spec and smoke tests — then write refinement/finish.md with that repo's Ready for PR / Not Ready verdict, an out-of-code checklist and the PR description, plus a design review PDF of the screenshots when the verdict is Ready for PR and a UI lane changed. Findings only; fixes become /speckit-addition prompts. User-invoked; run on the work item's branch after /speckit-smoke-tests.
 argument-hint: "[app | mockoon] [optional: narrow the scope, e.g. 'skip code review']"
 disable-model-invocation: true
 ---
@@ -89,12 +89,12 @@ Results are `Passed`, `Failed`, `Skipped` or `Not run`; never claim one that did
 
 - **[`qa-reviewer`](../../agents/qa-reviewer.agent.md) agent**, with the [`qa-review`](../qa-review/SKILL.md) method: give it the work item folder, the repo path and the diff range.
   - Trace every acceptance scenario (reused repo Gherkin and new) and buildable SC to real evidence: Stage 1 tests or `smoke-tests.md`. Check every Evidence Matrix row.
-  - UI lanes: both orientations, Android tablet and iPad, real taps; agent-bridge actions aren't proof of a tap.
+  - UI lanes: landscape, Android tablet and iPad, real taps; agent-bridge actions aren't proof of a tap.
   - Verify each item of the spec's Security & Privacy Considerations with the `security-review` lens, and flag undocumented drift from the spec.
 - **Process checklist**, written in `finish.md`:
 
   ```
-  [ ] scope  [ ] ACs  [ ] tasks  [ ] evidence (landscape + portrait, both platforms)  [ ] observability  [ ] repo docs  [ ] risks
+  [ ] scope  [ ] ACs  [ ] tasks  [ ] evidence (landscape, both platforms)  [ ] observability  [ ] repo docs  [ ] risks
   ```
 
   - **tasks:** every task of this repo's lanes ticked or deferred;
@@ -109,7 +109,7 @@ Results are `Passed`, `Failed`, `Skipped` or `Not run`; never claim one that did
 - Stage 0 ran against the live work item and every requirement is `covered` or `excluded`, or the user accepted each gap on record;
 - Stage 1 passed with real results, and no blocking `Skipped` step is left unaccepted;
 - no 🔴 Must Fix in Stages 1–3;
-- every acceptance scenario has evidence or a recorded risk acceptance, with both orientations on both platforms for the UI lanes that changed;
+- every acceptance scenario has evidence or a recorded risk acceptance, in landscape on both platforms for the UI lanes that changed;
 - no open smoke-test failure;
 - every task of this repo's lanes is done or explicitly deferred;
 - checklists are complete, or the user proceeded past them on record.
@@ -172,7 +172,7 @@ The verdict heading uses the repo's name in `workspace.config.json` (`VMS.Kiosk.
   - **Links:** the work-item URL; a Figma link only if one appears in the artifacts.
   - **Testing Steps:** from the acceptance scenarios, grouped by story, with the mock lever each needs.
   - **Shared Components:** only when the diff touches the shared component paths `create-pr` names, with their consumers; never "verified" without evidence.
-  - **Screenshots and Recordings** (UI only): an Android vs iPad table, landscape and portrait rows, cells left for the author to attach images. Under the body block in `finish.md` (outside the PR text), map each cell to its file in `smoke-tests-screenshots/`.
+  - **Screenshots and Recordings** (UI only): an Android vs iPad table, one row per screen and state, cells left for the author to attach images. Under the body block in `finish.md` (outside the PR text), map each cell to its file in `smoke-tests-screenshots/`.
   - **Design-system deviations:** one line each from Stage 2, in `create-pr`'s format; omit the section when there are none.
   - **Checklist:** copied verbatim from the template, boxes unticked (`create-pr`); note beside it in `finish.md` which items the evidence supports.
 - **Mockoon** (no template): title `<type>: <description>` per its profile's `## Commit messages` (convention not documented: say so); Description, Testing Steps (the `curl` per lever) and the work item, linked with `--work-items <id>`.
@@ -180,13 +180,14 @@ The verdict heading uses the repo's name in `workspace.config.json` (`VMS.Kiosk.
 ## Step 9 — Fixes and wrap-up
 
 - For each 🔴 and 🟡 finding (Stage 0 gaps first), give a ready-to-paste `/speckit-addition <lane> "<what to change and where>"` prompt. Recommend only; don't invoke it.
+- **Design review PDF** (app, **Ready for PR** only, when `android` or `ios` changed and `refinement/smoke-tests-screenshots/` has images): run `python3 -I .claude/skills/speckit-finish/scripts/design_review_pdf.py <work item folder>` and give the user the path it prints (`refinement/design-review-ADO-<id>.pdf`), to send to design review. It holds the cover (title, verdict, head), one Android vs iPad page per row of the §B screenshot map, the Figma baselines and the other landscape evidence (no portrait, `finding-*` or STG captures). The hub's `.gitignore` ignores `*.pdf`: never commit or attach it to the PR. If the script fails (e.g. no `sips` off macOS), say so and go on; the verdict does not depend on it.
 - **Ready for PR:** say exactly "All stages passed. You can now run `/speckit-pull-request <app|mockoon>`."
 - **Not Ready:** list the blockers and stop. Re-run `/speckit-finish <app|mockoon>` after the fixes.
 - Remind the user to work through section A. When the other repo also changed, remind them it needs its own `/speckit-finish`.
 
 ## Rules
 
-- Writes only `<refinementDir>/finish.md`. Never edits code, `pbi.md` or `spec.md`, never writes to Azure DevOps, never commits or pushes, never opens the PR. The only working-tree change it can cause is the pre-flight lockfile regeneration, which is reported and left to the user.
+- Writes only `<refinementDir>/finish.md` and, when Ready for PR with a UI lane, the gitignored `<refinementDir>/design-review-ADO-<id>.pdf`. Never edits code, `pbi.md` or `spec.md`, never writes to Azure DevOps, never commits or pushes, never opens the PR. The only working-tree change it can cause is the pre-flight lockfile regeneration, which is reported and left to the user.
 - Never fabricates a result, an ID, a link or a commit. Never runs an automated security scanner (§5). One repo per run.
 
 ## Differences from empower-hub's skill

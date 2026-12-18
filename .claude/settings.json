@@ -84,6 +84,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Bash|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/graphify-first.py\" pre",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -104,6 +114,11 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/token-log-start.sh\" 2>/dev/null || true"
+          },
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/graphify-first.py\" prompt",
+            "timeout": 5
           }
         ]
       }
@@ -114,6 +129,11 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/token-log-stop.sh\" 2>/dev/null || true"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/kiosk-graph-refresh.sh\" stop",
+            "timeout": 10
           }
         ]
       }
