@@ -79,7 +79,7 @@ Then ask for explicit sign-off: who approves (the owner of the kiosk hub initiat
    - For a versioned document, update the version and dates (`**Version**`, `**Last amended**`) and prepend the Sync Impact Report as an HTML comment, including the approver and date.
    - Keep the ledger consistent in the same pass (§13).
 2. Update the dependent files marked **update**. Follow the [lean policy](../../../constitution/hub/hub-lean-artifact-policy.md#file-creation-limits): above 5 files, ask whether to continue or split into phases.
-3. Report what changed, file by file. The hub is not a git repository: the Sync Impact Report comment is the amendment's record, so say so; there is no commit to hand off. If the amendment creates a new skill, agent, hook or workflow, add its `CHANGELOG.md` row too.
+3. Report what changed, file by file. The Sync Impact Report comment is the amendment's record; print a ready-to-paste hub commit message with `commit-message hub` and leave the commit to the user. If the amendment creates a new skill, agent, hook or workflow, add its `CHANGELOG.md` row too.
 
 ## Rules
 
@@ -94,5 +94,5 @@ Then ask for explicit sign-off: who approves (the owner of the kiosk hub initiat
 |---|---|---|
 | Stack profiles for `ios`, `android`, `mockoon`; an iOS stack constitution | Repo profiles for `kmp` and `mockoon`; no stack constitution today | One KMP repo with lanes |
 | Approver per §12 Open Question | Approver per §13 Open Question: the owner of the kiosk hub initiative, named in chat | Kiosk numbering (§12 is the tablet rules) |
-| Commit message for the hub at the end | No commit: the Sync Impact Report is the record | The hub is not a git repository |
+| Commit message for the hub at the end | Same: `commit-message hub`, the user commits; the Sync Impact Report stays the amendment's record | The hub is a git repository since 2026-12-18 |
 | Dependent table for two apps and the one-repo hook | Adds the lane hook, `workspace.config.json`, tablet rules and the deny rules in `.claude/settings.json` | Lanes, tablets and the forwarded repo rules |

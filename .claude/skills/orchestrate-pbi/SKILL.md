@@ -84,7 +84,7 @@ One UI lane per session ([hub constitution §11](../../../constitution/hub/hub-c
 - `/speckit-finish [app|mockoon]` (gate 3, per repo);
 - `/speckit-pull-request [app|mockoon]`.
 
-The hub is not a git repository: there is no hub commit hand-off.
+The work item's hub files (spec, plan, tasks and later evidence) live on the hub branch `/speckit-specify` created, with the same name as the app branch. The user commits them (`commit-message hub` prints the message); no skill commits or pushes the hub.
 
 ## Rules
 

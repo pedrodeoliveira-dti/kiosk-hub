@@ -45,7 +45,7 @@ mapping of files and `strings.xml` / `General.xcstrings` prefixes to features is
 
 - After any PR that adds, changes or removes a string: run the script (`--check` writes nothing and says if a file is
   stale) and review the parity findings it reports for the feature. The script rewrites hub files: say so before
-  running it without `--check`, since the hub is not a git repository
+  running it without `--check`, and suggest committing the hub first so git can undo it
   ([lean policy](../../../constitution/hub/hub-lean-artifact-policy.md#rules)).
 - Translators only type in the language columns. English changes in the app, never in the workbooks. A re-run keeps
   what was typed (matched by feature + Screen + ID), also when the file was saved by Excel or LibreOffice.

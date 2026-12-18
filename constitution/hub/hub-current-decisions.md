@@ -20,8 +20,11 @@ file. Other docs link here instead of restating a rule. Keep it concise.
   unscheduled; since 2026-12-10). There is no stack level: one product repo
   with lanes. PO
   drafts made before a work item exists live in `docs/po/<feature-slug>/`.
-- The hub is **not a git repository**. A work item is located by the app
-  repo's branch (`feature|bugfix/ADO-<id>-<slug>`) or an explicit `#<id>`.
+- The hub is a **git repository** (default branch `main`). Each work item's
+  hub files live on a hub branch with the same name as its product branch
+  (`feature|bugfix/ADO-<id>-<slug>`), created by `/speckit-specify` (since
+  2026-12-18). A work item is located by the app repo's branch or an explicit
+  `#<id>`. No skill commits or pushes the hub.
 - Governance lives in `constitution/`: hub-wide in `constitution/hub/`, per
   repo in `constitution/<stack>/` (`kmp`, `mockoon`), files named
   `<scope>-<name>.md`.

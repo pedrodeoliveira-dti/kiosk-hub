@@ -6,7 +6,7 @@ and turns an Azure DevOps work item into a spec, a per-lane plan, tasks, an impl
 review and a draft PR. It follows the organization of `empower-hub`, adapted to one repo with lanes.
 
 ```
-kiosk-hub/                     # you are here (the hub; not a git repository)
+kiosk-hub/                     # you are here (the hub; git repository, default branch main)
 ├── VMS.Kiosk.Mobile/          # app repo (GitHub): shared/ · composeApp/ (Android) · iosApp/ (iPad) · wrapper/ (legacy)
 └── ../empower-hub/repos/Mockoon/    # shared Mockoon clone (Azure DevOps); only the kiosk files are in scope
 ```
@@ -294,8 +294,9 @@ to another sprint keeps its folder, and skills find it in any sprint folder. Roo
 | Changed a governance rule | `/speckit-constitution`; edit the owning file only and keep the ledger consistent |
 | No tablet emulator | `create-emulator` |
 
-The hub is not a git repository: keep a backup before a bulk change (e.g. `tar -czf kiosk-hub.backup.tar.gz
---exclude=VMS.Kiosk.Mobile kiosk-hub`).
+The hub is a git repository: each work item's Spec Kit files live on a hub branch with the same name as the app
+branch, created by `/speckit-specify`. Skills never commit or push the hub; commit before a bulk change so it can be
+undone with git.
 
 ---
 

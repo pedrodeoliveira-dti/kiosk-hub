@@ -78,7 +78,7 @@ Reply with the finding numbers to apply (e.g. "1, 3") or "all".
 Only after approval, and only the approved findings:
 
 - Respect the lean limits: more than 2 files → show the file list and confirm; more than 5 → ask to split into phases.
-- The hub is not a git repository, so there is no history to undo from ([hub constitution §3](../../../constitution/hub/hub-constitution.md#3-what-the-hub-owns)): show each change as old → new text before writing it.
+- Show each change as old → new text before writing it. Hub history is in git ([hub constitution §3](../../../constitution/hub/hub-constitution.md#3-what-the-hub-owns)): uncommitted hub changes have no undo, so before a bulk fix suggest the user commit first; never commit for them.
 - Fix the **owning** file; replace duplicates with a link.
 - Never rewrite `constitution/` (hub rules, ADRs, profiles) or past `CHANGELOG.md` rows automatically: report them and propose wording only. A constitution change goes through `/speckit-constitution`; ADRs are superseded, never edited.
 - Documentation Update Rule applies: touch a global file only if its trigger fired.

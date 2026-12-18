@@ -71,14 +71,16 @@ az repos pr create --org https://dev.azure.com/isnsoftware/ --project ISN --repo
 
 Add the PR URL to `finish.md` under this repo's verdict.
 
-## Step 6 — Hand-off (nothing to commit in the hub)
+## Step 6 — Hand-off
 
-The hub is not a git repository, so there is no hub commit or branch to hand off. Remind the user:
+Remind the user:
 
-1. **Screenshots:** attach the Android vs iPad images to the PR by hand, using the cell → file map under section B in `finish.md` (files in `<refinementDir>/smoke-tests-screenshots/`).
-2. **Hub artifacts stay in the hub.** `pbi.md`, `spec.md`, the plan artifacts, `tasks.md`, `smoke-tests.md`, the screenshots and `finish.md` are never copied into or committed to a product repo (§4).
-3. **Section A** of `finish.md` (out-of-code changes) is done by hand.
-4. **The other repo**, when it also changed: `/speckit-finish` and `/speckit-pull-request` for it. When the app relies on new Mockoon routes or levers, the Mockoon PR merges first: the deployed mock follows `master`.
+1. **Hub branch:** commit the work item's hub files (`pbi.md`, `spec.md`, the refinement folder, `[HUB]` docs) on the hub branch with the same name as the product branch; `commit-message hub` prints the message. Pushing it and any hub PR are the user's; this skill never commits or pushes the hub.
+
+2. **Screenshots:** attach the Android vs iPad images to the PR by hand, using the cell → file map under section B in `finish.md` (files in `<refinementDir>/smoke-tests-screenshots/`).
+3. **Hub artifacts stay in the hub.** `pbi.md`, `spec.md`, the plan artifacts, `tasks.md`, `smoke-tests.md`, the screenshots and `finish.md` are never copied into or committed to a product repo (§4).
+4. **Section A** of `finish.md` (out-of-code changes) is done by hand.
+5. **The other repo**, when it also changed: `/speckit-finish` and `/speckit-pull-request` for it. When the app relies on new Mockoon routes or levers, the Mockoon PR merges first: the deployed mock follows `master`.
 
 ## Rules
 
@@ -93,4 +95,4 @@ The hub is not a git repository, so there is no hub commit or branch to hand off
 | No argument: the work item's stack repo | `app` or `mockoon`; reads that repo's `## Verdict — <repo>` | Gate 3 is per repo ([§6](../../../constitution/hub/hub-constitution.md#6-formal-human-gates)) |
 | Branch pushed? via `ls-remote` | Upstream via `rev-parse … @{u}` and unpushed commits via `rev-list`; stop with the push command | Former `/speckit.pull-request` |
 | Base = the profile's default branch | Base always explicit: `native` (app), `master` (Mockoon) | The app's `create-pr` defaults to `master` |
-| Hub hand-off: commit the work item files on the hub branch | Reminders only: screenshots attached by hand, hub artifacts stay in the hub | The hub is not a git repository |
+| Hub hand-off: commit the work item files on the hub branch | Same, as a reminder (the user commits), plus screenshots attached by hand; hub artifacts never go into a product repo | No skill commits ([§4](../../../constitution/hub/hub-constitution.md#4-repository-boundary)) |

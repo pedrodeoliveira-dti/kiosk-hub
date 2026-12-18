@@ -104,5 +104,5 @@ policy applies hub-wide by default.
 - Do not duplicate this policy's content into other files — link to it.
 - Do not rewrite a file just to make its wording identical to another file;
   update only what actually changed.
-- The hub is not a git repository: before a bulk rewrite of hub files, say
-  so and offer a backup.
+- Before a bulk rewrite of hub files, say so and suggest committing the
+  hub first, so git can undo it. Never commit for the user.

@@ -1,12 +1,12 @@
 ---
 name: commit-message
-description: Print a ready-to-paste commit message for the current changes in one VMS Kiosk product repo — VMS.Kiosk.Mobile (kmp profile convention - one Conventional Commits line of at most 100 characters, no body, no work-item number, no AI trailer) or the kiosk Mockoon files (mockoon profile) — with the explicit paths to stage. Never stages or commits. Called by /speckit-implement after each approved phase; also usable directly ("commit message for the iOS changes", "/commit-message mockoon").
-argument-hint: "[app | mockoon | <lane>] [--type=<type>] [--scope=<scope>] [--context=\"<why>\"]"
+description: Print a ready-to-paste commit message for the current changes in one VMS Kiosk repo — VMS.Kiosk.Mobile (kmp profile convention - one Conventional Commits line of at most 100 characters, no body, no work-item number, no AI trailer), the kiosk Mockoon files (mockoon profile) or the hub itself (a work item's Spec Kit files on its hub branch) — with the explicit paths to stage. Never stages or commits. Called by /speckit-implement after each approved phase; also usable directly ("commit message for the iOS changes", "/commit-message mockoon").
+argument-hint: "[app | mockoon | hub | <lane>] [--type=<type>] [--scope=<scope>] [--context=\"<why>\"]"
 ---
 
 # commit-message
 
-Ported from empower-hub's skill of the same name. It only prints a message; the user always commits. Product repos only: the hub is not a git repository ([hub constitution §3](../../../constitution/hub/hub-constitution.md#3-what-the-hub-owns)), so there is no hub target.
+Ported from empower-hub's skill of the same name. It only prints a message; the user always commits. The hub is a target too ([hub constitution §3](../../../constitution/hub/hub-constitution.md#3-what-the-hub-owns)): its work item files live on a hub branch with the same name as the product branch.
 
 ## Step 1 — Pick the repo and its convention
 
@@ -16,10 +16,11 @@ Ported from empower-hub's skill of the same name. It only prints a message; the 
    - the only repo with uncommitted changes, checking each repo in `workspace.config.json`;
    - otherwise ask, listing the repos that have changes.
 
-   `hub` or "the hub's files": say the hub is not a git repository and has nothing to commit, then stop. Resolve the repo's path from `workspace.config.json` and confirm it with `ls`.
+   `hub` or "the hub's files": the hub root (`.`). Resolve any other repo's path from `workspace.config.json` and confirm it with `ls`.
 2. **Convention:** the repo profile's `## Commit messages`, which owns it:
    - **VMS.Kiosk.Mobile:** [kmp profile](../../../constitution/kmp/kmp-speckit-profile.md#commit-messages), taken from the app's `AGENTS.md` § Commit Convention, which overrides any default or harness commit formatting.
    - **Mockoon:** [mockoon profile](../../../constitution/mockoon/mockoon-speckit-profile.md#commit-messages). The repo documents no convention: use what the profile says and state in the output that it is undocumented.
+   - **Hub:** no documented convention; its history uses Conventional Commits (`feat(kiosk-graph): …`, `chore(workspace): …`). Use `<type>(<scope>): <description>` with the work item as scope for its Spec Kit files (`docs(ADO-<id>): spec and plan`), and say the convention is taken from history. The "never mention the hub" rule of Step 3 does not apply here.
 
 ## Step 2 — Read the changes
 

@@ -1,6 +1,6 @@
 ---
 name: speckit-specify
-description: Start the Spec Kit flow for ONE Azure DevOps work item of the VMS Kiosk — fetch it through the Azure DevOps MCP, classify the lanes it touches (mockoon / shared / android / ios), create the work item branch in VMS.Kiosk.Mobile from origin/native (and in Mockoon when the mockoon lane is in scope), archive a verbatim copy of the work item, and write spec.md reusing the repo's Gherkin and the web kiosk precedent. User-invoked only; run from the hub root.
+description: Start the Spec Kit flow for ONE Azure DevOps work item of the VMS Kiosk — fetch it through the Azure DevOps MCP, classify the lanes it touches (mockoon / shared / android / ios), create the work item branch in VMS.Kiosk.Mobile from origin/native (and in Mockoon when the mockoon lane is in scope), create the same branch in the hub to hold the Spec Kit files, archive a verbatim copy of the work item, and write spec.md reusing the repo's Gherkin and the web kiosk precedent. User-invoked only; run from the hub root.
 argument-hint: "#<work-item-id>"
 disable-model-invocation: true
 ---
@@ -59,9 +59,9 @@ Below, `<pbiRoot>`, `<bugRoot>`, `<descriptionDir>` and `<refinementDir>` mean t
 
 Sprint folders exist only for sprints that have a started work item: never create one ahead of time or for another sprint. The sprint is fixed when the folder is created: a work item that moves to another sprint keeps its folder, because the locator below finds it in any sprint folder. Moving it by hand is safe, since no skill depends on the sprint name.
 
-There is no stack level (one product repo with lanes), no hub branch (the hub is not a git repository) and no "active feature" state file. Optional files exist only when they have content ([lean exceptions](../../../constitution/hub/hub-current-decisions.md#lean-artifacts)). Hub artifacts are never committed to a product repo ([hub constitution §4](../../../constitution/hub/hub-constitution.md#4-repository-boundary)).
+There is no stack level (one product repo with lanes) and no "active feature" state file. The hub is a git repository: its Spec Kit files for the work item live on a hub branch with the same name as the product branch (Step 5). Optional files exist only when they have content ([lean exceptions](../../../constitution/hub/hub-current-decisions.md#lean-artifacts)). Hub artifacts are never committed to a product repo ([hub constitution §4](../../../constitution/hub/hub-constitution.md#4-repository-boundary)).
 
-The work item branch lives in the product repos: `<prefix>/ADO-<id>-<slug>`, the same name in `<app>` and, when it has one, `<mock>`. Every later Spec Kit skill locates its work item the same way:
+The work item branch is `<prefix>/ADO-<id>-<slug>`, the same name in `<app>`, in `<mock>` when it has one, and in the hub (`<hub>`, the hub root `.`, based on its default branch `origin/HEAD`, today `origin/main`). Every later Spec Kit skill locates its work item the same way:
 
 1. **Work item id.** Take `#<id>` if the skill got one. Otherwise read `git -C <app path> branch --show-current` and match `^(feature|bugfix)/ADO-([0-9]+)-[a-z0-9-]+$`; if that fails, try `<mock path>`'s current branch with the same regex. If both fail, refuse and point to `/speckit-specify #<id>` (or ask the user for `#<id>`). When a given `#<id>` differs from the id on the app branch, warn: code read from the repo belongs to another work item.
 2. **Folder.** Glob `<pbiRoot>/*/ADO-<id>-*/` and `<bugRoot>/*/ADO-<id>-*/` (any sprint folder). Exactly one folder must match across both roots; otherwise refuse and list what was found.
@@ -165,7 +165,8 @@ Repos involved: `<app>` when any of `shared`, `android`, `ios`, `wrapper` is in 
 5. **Names.**
    - Branch: `<prefix>/ADO-<id>-<slug>`, identical in every repo involved. It must match `^(feature|bugfix)/ADO-[0-9]+-[a-z0-9-]+$`.
    - Folder: `<root>/<sprint>/ADO-<id>-<slug>/`, with `<sprint>` from the [sprint folder rule](#folder-contract-shared-with-the-later-spec-kit-skills).
-6. **Collisions.** Stop and ask if the branch exists locally (`git rev-parse --verify --quiet refs/heads/<branch>`) or remotely (`refs/remotes/origin/<branch>`) in any repo involved, or if any folder `<pbiRoot>/*/ADO-<id>-*/` or `<bugRoot>/*/ADO-<id>-*/` already exists (an existing spec is updated with `/speckit-clarify`, not re-created).
+6. **Hub.** Resolve the hub's base with `git symbolic-ref --short refs/remotes/origin/HEAD` (`origin/main`) and run `git fetch origin`. Uncommitted hub changes carry over to the new hub branch, so when the hub is not on its default branch or `git status --porcelain` is not empty, show the branch and the changed paths at the pause point and ask before switching: they may belong to another work item. Never stash, reset or clean them.
+7. **Collisions.** Stop and ask if the branch exists locally (`git rev-parse --verify --quiet refs/heads/<branch>`) or remotely (`refs/remotes/origin/<branch>`) in any repo involved or in the hub, or if any folder `<pbiRoot>/*/ADO-<id>-*/` or `<bugRoot>/*/ADO-<id>-*/` already exists (an existing spec is updated with `/speckit-clarify`, not re-created).
 
 ## Step 4 — Pause point (mandatory)
 
@@ -178,7 +179,8 @@ State: <state>                     Area: <area> (<stream>)
 Lanes: <lanes in scope> [mockoon: to confirm] (from <title prefix | tags | description | child tasks | impact analysis | user>)
 Comments: <n>   Revisions: <n>   Related items: <n>
 Branch: <branch>
-  VMS.Kiosk.Mobile from origin/native   [Mockoon from origin/master]
+  VMS.Kiosk.Mobile from origin/native   [Mockoon from origin/master]   kiosk-hub from origin/main
+  Hub now on: <branch> [uncommitted: <n> paths — carried to the new branch]
 Folder: <root>/<sprint>/ADO-<id>-<slug>/   (sprint from <System.IterationPath>)
 ```
 
@@ -186,16 +188,18 @@ Offer three options: **Continue**, **Review data** (show every fetched field, th
 
 ## Step 5 — Create the branches (before any file)
 
-One repo at a time, the app first:
+One repo at a time, the app first, the hub last:
 
 ```bash
 git -C <app path> switch --no-track -c <branch> origin/<app integrationBranch>     # origin/native
 git -C <mock path> switch --no-track -c <branch> origin/<mock integrationBranch>   # origin/master — only when mockoon is in scope
+git switch --no-track -c <branch> origin/<hub default branch>                      # hub root, origin/main — always
 ```
 
-- `--no-track` keeps the new branch from tracking the integration branch. When `mockoon` is the only lane in scope, only Mockoon gets a branch.
+- `--no-track` keeps the new branch from tracking the base branch. When `mockoon` is the only lane in scope, only Mockoon and the hub get a branch.
+- The hub branch always gets the same name as the product branch, and every file of Steps 6–9 (and of the later Spec Kit skills) is written on it. If git refuses the hub switch because uncommitted hub changes conflict with the base, report it and stop before writing any file; the product branches stay.
 - Never `git checkout native`; never push, commit or stage.
-- If the second command fails, report it and leave the first branch alone. Offer to delete it (`git -C <app path> switch -` then `git -C <app path> branch -d <branch>`), but only with approval.
+- If a later command fails, report it and leave the branches already created alone. Offer to delete them (`git -C <app path> switch -` then `git -C <app path> branch -d <branch>`), but only with approval.
 - A Mockoon lane confirmed later gets its branch from `/speckit-plan` or `/speckit-implement mockoon`, created only after the user confirms.
 
 ## Step 6 — Write `<descriptionDir>/pbi.md` (verbatim copy)
@@ -310,7 +314,7 @@ Write the checklist below, then check the spec against each item:
 
 ## Step 10 — Report
 
-- Branches created: repo, name and base (`origin/native`, `origin/master`).
+- Branches created: repo, name and base (`origin/native`, `origin/master`, hub `origin/main`).
 - The three file paths, and the sprint folder: existing or created.
 - Lanes in scope and where each came from; any lane left "to confirm".
 - Scenarios reused from the repo and web kiosk rules reused (counts), and whether `dti-vms-ace` was searched.
@@ -320,7 +324,7 @@ Write the checklist below, then check the spec against each item:
 
 ## Rules
 
-- Never commit, push, stage or open a PR. In the product repos this skill only creates the branch; it writes no files there.
+- Never commit, push, stage or open a PR, in the product repos or the hub; the user commits the hub files. In the product repos this skill only creates the branch; it writes no files there.
 - Create nothing before **Continue** at the pause point, and create the branches before any folder or file.
 - Never invent a work item field, lane, ID, copy, timer or answer. A gap is an Open Question.
 - One work item per run; all its lanes in one spec.
@@ -332,7 +336,7 @@ Write the checklist below, then check the spec against each item:
 |---|---|---|
 | Asked for type and ID; accepted a Feature | Exactly one `#<id>`, fetched through the MCP; Feature/Epic refused | Every run is tied to one work item small enough for one spec |
 | `specs/<pbis\|features\|bugs>/<id>-<slug>/spec.md`; a bug was a single file | `<root>/<sprint>/ADO-<id>-<slug>/` with `description/` and `refinement/` | One folder contract for every later skill; grouped by sprint since 2026-12-10 |
-| No branch; `/speckit.implement` proposed `task/<id>-<slug>` | Creates `feature\|bugfix/ADO-<id>-<slug>` from `origin/native` (and Mockoon `origin/master` when in scope) | The app's `create-pr` accepts only these types; the branch locates the work item because the hub is not git |
+| No branch; `/speckit.implement` proposed `task/<id>-<slug>` | Creates `feature\|bugfix/ADO-<id>-<slug>` from `origin/native` (and Mockoon `origin/master` when in scope), and the same branch in the hub from `origin/main` | The app's `create-pr` accepts only these types; the branch locates the work item; since 2026-12-18 the hub is git and its Spec Kit files sit on the matching hub branch |
 | `pbi.md` archived by `/orchestrate-pbi` via `az boards` | Verbatim `pbi.md` with comments and history, via the hub MCP | Hub constitution §8; history required |
 | Lanes from the Impact Matrix or asked | Classified from title, tags, description, child tasks and impact analysis; confirmed when they span lanes | Same signals, recorded with their source |
 | Next: `/speckit.clarify` only with Open Questions | `/speckit-clarify` always | Its scan covers the kiosk risk areas |

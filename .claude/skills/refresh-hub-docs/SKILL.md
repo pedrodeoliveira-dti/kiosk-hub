@@ -45,11 +45,11 @@ change what the source changed. Mark anything inferred. More than 2 files → th
 
 ## Step 3 — Apply on approval
 
-1. **Backup first.** The hub is not a git repository
+1. **Clean start first.** Hub history is in git
    ([hub constitution §3](../../../constitution/hub/hub-constitution.md#3-what-the-hub-owns),
-   [lean policy](../../../constitution/hub/hub-lean-artifact-policy.md#rules)): there is no undo. Say so,
-   then offer to copy the files about to change (docs and PNGs) to the session scratchpad before writing; copy them
-   if the user accepts.
+   [lean policy](../../../constitution/hub/hub-lean-artifact-policy.md#rules)): if `git status --porcelain` shows
+   uncommitted changes in the files about to change (docs and PNGs), they have no undo. Say so and suggest the user
+   commit first, or offer to copy those files to the session scratchpad; never commit for them.
 2. Write only the approved docs (and replace only the approved PNGs in `docs/product/figma/`). Update each header
    date.
 3. If the change adds a capability, add a [`CHANGELOG.md`](../../../CHANGELOG.md) row when the lean policy's
@@ -61,4 +61,4 @@ change what the source changed. Mark anything inferred. More than 2 files → th
 - Never rewrite a repo doc; a disagreement becomes a drift row in `docs/engineering/sources-of-truth.md`.
 - No secrets, tokens or visitor PII in docs or screenshots
   ([hub constitution §7](../../../constitution/hub/hub-constitution.md#7-third-party-contracts-observability-and-security)).
-- Never write a hub file without the backup offer of Step 3.
+- Never write a hub file without the clean-start check of Step 3.

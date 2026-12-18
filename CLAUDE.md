@@ -6,7 +6,7 @@ into a spec, a per-lane plan, tasks, an implementation, tablet evidence, a revie
 organization of `empower-hub`, adapted to one repo with lanes.
 
 ```
-kiosk-hub/                     # you are here (not a git repository)
+kiosk-hub/                     # you are here (git repository, default branch main)
 ├── VMS.Kiosk.Mobile/          # KMP monorepo (GitHub): shared/ + composeApp/ (Android) + iosApp/ (iPad) + wrapper/ (legacy)
 └── ../empower-hub/repos/Mockoon/    # shared Mockoon clone; the kiosk touches only its kiosk files
 ```
@@ -34,8 +34,10 @@ row to `CHANGELOG.md` in the same change (Date, Functionality, Created By, Docum
 - **Integration branch is `native`, not `master`.** `master` ships the legacy wrapper. Work branches
   (`feature/ADO-<id>-<slug>`, `bugfix/ADO-<id>-<slug>`) start from `origin/native`; PRs target `native` on GitHub,
   linked with `AB#<id>`. Never `git checkout native`.
-- **The hub is not a git repository.** Skills locate the work item from the app repo's branch (or an explicit
-  `#<id>`); there is no hub branch and no hub commit.
+- **The hub has a branch per work item.** `/speckit-specify` creates `feature|bugfix/ADO-<id>-<slug>` in the hub
+  (from `origin/main`) with the same name as the app branch, and the work item's Spec Kit files live on it. Skills
+  still locate the work item from the app repo's branch (or an explicit `#<id>`). No skill commits or pushes the hub:
+  the user does.
 - **Tablet only.** Every UI change is judged against `docs/engineering/tablet-guidelines.md`: landscape first,
   portrait must fill, no phone layouts, side-by-side Android + iPad evidence in both orientations.
 - **The repo is the source of truth for code facts.** `VMS.Kiosk.Mobile/AGENTS.md`, `.claude/architecture.md`,

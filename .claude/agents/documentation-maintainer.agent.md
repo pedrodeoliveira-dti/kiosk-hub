@@ -46,5 +46,5 @@ Needs a human decision: <items touching governance, below>
 - ADRs under `constitution/hub/adr/` are superseded, never edited ([`hub-adr-process.md`](../../constitution/hub/adr/hub-adr-process.md)).
 - Do not restate rule text in a proposed fix; link to the owning file.
 - Respect the lean limits when sizing the proposal: group fixes so the caller can see how many files each choice touches.
-- The hub is not a git repository: say when a proposal rewrites a hub file in bulk, so the caller can offer a backup.
+- Say when a proposal rewrites a hub file in bulk, so the caller can suggest committing the hub first (git is the hub's undo).
 - Never invent evidence. Read-only on `VMS.Kiosk.Mobile`, Mockoon and `dti-vms-ace`. No commit or push.

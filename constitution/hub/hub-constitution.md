@@ -1,6 +1,24 @@
 <!--
   SYNC IMPACT REPORT
   ==================
+  Version: 1.0.0 → 1.1.0 (MINOR: the hub is now a git repository)
+  Requested by: Wagner Duarte, in chat, 2026-12-18
+  Modified sections:
+    - §3: "not a git repository" → git repository (default branch main);
+      one hub branch per work item, same name as the product branch,
+      created by /speckit-specify; the user commits and pushes, no skill does
+  Removed: none
+  Dependent files:
+    ✅ hub-current-decisions.md, hub-lean-artifact-policy.md
+    ✅ skills speckit-specify, speckit-implement, speckit-pull-request,
+       orchestrate-pbi, commit-message, speckit-constitution, sync-context,
+       refresh-hub-docs, kiosk-translation; agent documentation-maintainer
+    ✅ CLAUDE.md, README.md, CHANGELOG.md, .ai/symbols.yaml
+  Deferred TODOs: RATIFICATION_DATE
+-->
+<!--
+  SYNC IMPACT REPORT
+  ==================
   Version: unversioned → 1.0.0 (first version line; restructured to the
     empower-hub layout, which is the reference model for ISN hubs)
   Requested by: Pedro de Oliveira, in chat, 2026-12-04
@@ -82,9 +100,11 @@ signing, infrastructure, release approval, or a repository's own
 code-review process. `/speckit-finish` checks an implementation against the
 spec, plan and tasks; it does not replace the repository's review.
 
-The hub is **not a git repository**: its artifacts have no history beyond
-the user's own backups. A skill that rewrites a hub file in bulk says so
-before writing.
+The hub is a **git repository** (default branch `main`). Each work item's
+hub artifacts live on a hub branch with the same name as its product branch
+(`feature|bugfix/ADO-<id>-<slug>`), created by `/speckit-specify`. The user
+commits and pushes hub changes; no skill does. A skill that rewrites a hub
+file in bulk says so before writing.
 
 ## 4. Repository Boundary
 
@@ -337,4 +357,4 @@ Proposed by the hub, accepted by a person, never edited after the fact
 > governing document needs explicit sign-off from whoever owns the kiosk hub
 > initiative.
 
-**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE) | **Last amended**: 2026-12-04
+**Version**: 1.1.0 | **Ratified**: TODO(RATIFICATION_DATE) | **Last amended**: 2026-12-18
