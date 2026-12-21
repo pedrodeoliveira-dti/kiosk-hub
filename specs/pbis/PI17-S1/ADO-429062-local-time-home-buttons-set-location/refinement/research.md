@@ -115,14 +115,24 @@ Phase 0 of `/speckit-plan`, 2026-12-18. Refs: VMS.Kiosk.Mobile `origin/native` `
   - `allOf` of both: makes the setup required, same STG problem.
 - **Source**: user, 2026-12-18 (plan question "Contract": Optional); Clarification 2026-12-17 and 2026-12-18; web precedent VMS `GET /locations` (`report.md:59`).
 
-## R2 — Generated services: a separate catch-up regeneration first (FR-008)
+## R2 — Generated services: the catch-up regeneration is done here, first, in its own commit (FR-008)
 
-- **Decision**: Before this work item's `shared` lane, a **separate work item** regenerates `S/services/` from the then-current Mockoon contract and adapts check-out and contractor code. ADO-429062 then regenerates with only the R1 diff. Its `shared` lane is blocked until that PR is merged into `native`.
-- **Rationale**: The generated code is four spec commits behind. Regenerating here would bring a new check-out request shape and a contractor model rename into a work item that specifies neither, and both are high-risk flows (`quality-gates`).
+- **Decision (2026-12-21, reverses the 2026-12-18 choice)**: This work item's `shared` lane regenerates `S/services/` twice, each in its own commit:
+  1. **Catch-up**, from the Mockoon `master` spec (`git show origin/master:specs/VMS-Kiosk/VmsKiosk_v1.yaml` into a scratch file). No behaviour change: the new check-out and contractor fields are not adopted.
+  2. **R1**, from this branch's spec: the `LocationSummary` diff only.
+- **Measured before deciding** (scratch copy of the services tree, generator run against `master` `222bf43`; nothing written to the repo):
+  - 14 generated files change beyond the header hash (about 2,650 changed lines, tests included).
+  - No type, enum or endpoint is removed.
+  - Added: `CheckOutsRequest`, `ContractorCompany`, `postCheckOuts`, `postVisitInactivityTimeouts`, `suspendedUntil` on the contractor employee, `valueAllowlistRegexFlags` on two classes, and the error codes `CONTRACTOR_SUBSCRIPTION_EXPIRED` and `CONTRACTOR_VISIBILITY_BLOCKED`.
+  - Changed: `ContractorSearchResult.company` goes from `Company` to `ContractorCompany` (adds `isBlocked`, `isSubscriptionExpired` and more). Hand-written code reads only `company.id` and `company.name`, which both types have.
+  - The error-code `when` read (`QuickcheckScreenErrorRule`) has an `else`; nothing implements the service interfaces by hand; check-out still calls `visits.checkOut` once per visit. The real compile in the first regeneration task is the proof.
+- **Rationale**: The user chose to keep the work in one work item rather than wait for another. The risk the 2026-12-18 decision avoided (a new check-out request shape and a contractor model change in flows this work item doesn't specify) stays contained because nothing adopts the new fields: `ContractorGateProfile` keeps reading blocked and expired as false, exactly as today, and check-out keeps its per-visit call.
 - **Alternatives considered**:
+  - A separate catch-up work item merged into `native` first (the 2026-12-18 decision): independent review, but it stalled the Set Location work on another team.
+  - One regeneration from the branch spec: a single diff mixing the catch-up with `LocationSummary`, hard to review.
   - Scoped regeneration from the October spec plus R1: the header hash would match no real contract version, and the next person still faces the catch-up.
-  - Full regeneration in this branch: scope and QA spill into check-out and contractor.
-- **Source**: user, 2026-12-18 (plan question "Codegen", after the explanation).
+  - Also adopting the new fields and the batch check-out: changes high-risk flows; needs spec requirements and acceptance scenarios first. A later change.
+- **Source**: user, 2026-12-18 (first decision, "Separate catch-up first"); user, 2026-12-21 ("This work item does not need to be created. Lets do it here"), with adoption out of scope as proposed and confirmed with "yes".
 
 ## R3 — Set Location uses the listed location; no request, no failure toasts (FR-006–FR-008, SC-004)
 
@@ -211,7 +221,7 @@ Phase 0 of `/speckit-plan`, 2026-12-18. Refs: VMS.Kiosk.Mobile `origin/native` `
 | Unknown | Resolution |
 |---|---|
 | How list items get the setup | R1 |
-| How to regenerate without unrelated changes | R2: separate work item first (External Dependency) |
+| How to regenerate without unrelated changes | R2: two commits in this work item, catch-up from the Mockoon `master` spec first, then `LocationSummary` (decided 2026-12-21) |
 | Where to format the clock so both platforms match | R5 |
 | Log level that reaches production | R6 (`error`) |
 | Kit gap for dark-grey and 64-tall outline buttons | R7 |

@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **Catch-up regeneration merged into `native`** (research R2) and this branch rebased on it. Without that merge the `shared` lane cannot start.
+- **No external prerequisite.** The catch-up regeneration of the generated services is done in this branch, as its own commit before the `LocationSummary` one (research R2).
 - Kiosk Mockoon from the work item branch (`../empower-hub/repos/Mockoon`, `feature/ADO-429062-local-time-home-buttons-set-location`):
   `npx --yes @mockoon/cli start --data mockoon-configs/kiosk/vms-kiosk.json --port 3002`. Android emulator `http://10.0.2.2:3002/v1`; iPad simulator `http://localhost:3002/v1`. The deployed dev mock follows Mockoon `master`, so it doesn't have this change until merge.
 - An Android tablet AVD and an iPad simulator (`create-emulator`), both in **landscape**: the app is never used in portrait (user, 2026-12-21), so there is no portrait evidence. Variants: Android `internalDebug`, iOS `Debug`, both on MOCK.
@@ -57,7 +57,7 @@ The generator needs PyYAML; macOS's Ruby fallback can't parse the spec. A venv i
 
 ## Evidence Matrix
 
-High-risk triggers: BFF contract and Mockoon lever change; shared infrastructure (`KioskSession` input, design kit); contractor identity and QuickCheck (ISN Contractor now reachable at badging-off locations).
+High-risk triggers: BFF contract and Mockoon lever change; shared infrastructure (`KioskSession` input, design kit); contractor identity and QuickCheck (ISN Contractor now reachable at badging-off locations); a service regeneration that touches the contractor and check-out models (R2).
 
 | # | Acceptance scenario / risk | Lane | Evidence type | How to run | Pass signal | Who runs |
 |---|---|---|---|---|---|---|
@@ -83,5 +83,6 @@ High-risk triggers: BFF contract and Mockoon lever change; shared infrastructure
 | 20 | Mock mirrors the contract | mockoon | Mockoon-backed check | the commands above, plus every list item checked against `LocationSummary` | gates 1–6 pass | agent |
 | 21 | Kit change keeps the other buttons | android, ios | tablet smoke | kit demo (`KitDemoButtons`), Check Out success, any `OutlinedWide` caller | existing variants unchanged (before/after captures, design-system §5) | agent |
 | 22 | STG end to end | android, ios | not automatable | — | needs the BFF or proxy with setup and real zones (External Dependencies) | — |
+| 23 | Contractor and Check Out unchanged after the catch-up regeneration | shared, android, ios | automated test + tablet smoke | the existing contractor identity, gate and check-out test classes, untouched; on a tablet, an ISN Contractor lookup and a Check Out against the default Mockoon | tests pass without edits; both flows give the same outcomes and screens as before; no new field is read or shown | agent |
 
 Timers are not involved: Location select and Home aren't watched by the inactivity timer, so `+mock-fast-timers` is not needed.

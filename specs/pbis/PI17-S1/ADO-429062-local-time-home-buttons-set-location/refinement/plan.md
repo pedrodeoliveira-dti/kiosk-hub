@@ -9,7 +9,8 @@
   - **UI kit seam** (T5/T7): "Extend KioskButton". The kit gains a secondary filled tone, a 64-tall outline look, a token and a dimension (R7).
   - **Contract**: the new list fields are "Optional", an additive change (R1).
   - **Mockoon**: "Create branch + 3rd location". Branch created from `origin/master` `269ee14`; location `…0003` with zone "UTC" (R9).
-  - **Generated services** (T2 seam): "Separate catch-up first". A separate work item regenerates from the current contract; this work item's list mapping waits for it (R2).
+  - **Generated services** (T2 seam): "Separate catch-up first". A separate work item regenerates from the current contract; this work item's list mapping waits for it (R2). **Superseded 2026-12-21, see the next-but-one note.**
+- 2026-12-21 — User decision, reverses the "Separate catch-up first" choice (R2): "This work item does not need to be created. Lets do it here". The catch-up regeneration is done in this work item, in the `shared` lane, as the first of two commits: regenerate from the Mockoon `master` spec, then from this branch's spec (the `LocationSummary` change only). Adopting the new check-out and contractor fields (`ContractorCompany.isBlocked` and `isSubscriptionExpired`, `postCheckOuts`, the new error codes) stays out of scope; behaviour of those flows does not change. Measured before the decision (scratch copy, generator output against `master` `222bf43`): 14 generated files change beyond the header hash, nothing is removed, `ContractorSearchResult.company` changes type from `Company` to `ContractorCompany`. The PR must say it includes a service regeneration that touches contractor and check-out models. Re-approved in chat ("yes"); no Phase 0 work item and no rebase wait.
 - 2026-12-21 — User decision: the app is always used in landscape, never in portrait. Portrait layouts, previews and evidence were removed from this plan. This deviates from hub constitution §12 (see Complexity Tracking). The plan was Pending, so the status is unchanged.
 - 2026-12-21 — `/speckit-analyze` wording fix (F2): the android lane updates `SessionLocationFailureToastTest` instead of removing it, as tasks T058 does. Not material; status unchanged.
 - No dependency or lockfile change. No breaking contract change. `KioskSession`'s API, navigation tables and DevOptions are untouched.
@@ -26,7 +27,7 @@ Home becomes the CheckPoint App Figma column of four text buttons, with ISN Cont
 
 Set Location takes the picked location's full setup from the location list, so it opens Home with no server call. The iPad keeps a single Set Location at the bottom right. For this, the kiosk contract and Mockoon add the setup to each list item as optional fields (additive), with real zones and a third location whose zone ("UTC") the app can't resolve.
 
-The app's generated services are four contract commits stale. A **separate catch-up regeneration** must land on `native` before the list mapping can be built (research R2).
+The app's generated services are four contract commits stale. This work item **regenerates them in two commits** before the list mapping is built: first from the Mockoon `master` spec (the catch-up, no behaviour change), then from this branch's spec (the `LocationSummary` change). Research R2.
 
 ## Technical Context
 
@@ -151,7 +152,7 @@ ios      iosApp/iosAppTests/…                                          # modif
 
 | Repo | Branch | Base | Status |
 |---|---|---|---|
-| VMS.Kiosk.Mobile | `feature/ADO-429062-local-time-home-buttons-set-location` | `origin/native` | created by /speckit-specify; **rebase on `native` after the catch-up PR merges** |
+| VMS.Kiosk.Mobile | `feature/ADO-429062-local-time-home-buttons-set-location` | `origin/native` | created by /speckit-specify; no rebase wait, the catch-up regeneration is in this branch (R2) |
 | Mockoon | `feature/ADO-429062-local-time-home-buttons-set-location` | `origin/master` (`269ee14`) | created 2026-12-18 by /speckit-plan, after the user's confirmation |
 | kiosk-hub | `feature/ADO-429062-local-time-home-buttons-set-location` | `origin/main` | created by /speckit-specify |
 
@@ -170,7 +171,7 @@ ios      iosApp/iosAppTests/…                                          # modif
 
 ### shared
 
-Two phases, because of R2.
+Two phases: 2a needs nothing, 2b starts with the two regenerations (R2).
 
 **Phase 2a, can start now:**
 - Clock (R5, R6): device-zone fallback for display; a new shared clock text; the unresolved-zone log once per location id.
@@ -180,8 +181,9 @@ Two phases, because of R2.
 - Tests first: formatter, DST, fallback and log, tiles.
 - `RegisterVisitTime` keeps the fixed-offset path, with a regression test.
 
-**Phase 2b, after the catch-up PR is on `native`:**
-- Regenerate services from the Mockoon branch spec (`generate_services.py`, then `--check`).
+**Phase 2b, starts now (no external prerequisite):**
+- Catch-up: regenerate services from the Mockoon `master` spec (`generate_services.py`, then `--check`) and commit it alone. Expected: no removed type or endpoint, `ContractorSearchResult.company` becomes `ContractorCompany`; hand-written code reads only `company.id` and `company.name`. No adoption of the new fields.
+- Then regenerate from the Mockoon branch spec (`generate_services.py`, then `--check`): the `LocationSummary` diff only.
 - `LocationSummary.toKioskLocation()` with defaults (data-model.md).
 - `SessionLocationOption` carries `KioskLocation`.
 - Synchronous Set Location; Set Location no longer posts `SetLocationFailed` (the re-check rejection keeps posting `InvalidLocation`).
@@ -264,10 +266,10 @@ None.
 
 | Phase | Lane | What | Requirements |
 |---|---|---|---|
-| 0 | (separate work item) | Catch-up regeneration of `S/services/` from the current contract, on `native` | prerequisite of FR-008, FR-008a |
+| 0 | shared (this work item, first commit of 2b) | Catch-up regeneration of `S/services/` from the Mockoon `master` spec; no behaviour change | prerequisite of FR-008, FR-008a |
 | 1 | mockoon | Contract (additive), copy, mock list + detail zones + `…0003`, levers doc | FR-005, FR-005a, FR-008a |
 | 2a | shared | Clock zone and fallback, shared clock text, log; ISN Contractor always; no account name; kit values; tests | FR-001–FR-005a, FR-009, FR-013, SC-001–SC-003 |
-| 2b | shared | Regenerate (after 0 and 1); list mapper; sync Set Location; tests; acceptance features; design-system doc | FR-006–FR-008a, SC-004 |
+| 2b | shared | Regenerate from the branch spec (after 0 and 1); list mapper; sync Set Location; tests; acceptance features; design-system doc | FR-006–FR-008a, SC-004 |
 | 3 | android (session A) | Kit buttons; Home column; clock text; Set Location placement; strings; previews | FR-003, FR-004, FR-006, FR-010–FR-015, SC-002, SC-003, SC-005 |
 | 3 | ios (session B) | Kit buttons; Home column; clock text; single Set Location; Swift call sites; strings; previews | FR-003, FR-004, FR-006, FR-010–FR-015, SC-002–SC-005 |
 
@@ -277,7 +279,6 @@ Phases 1 and 2a can run in parallel now. Phase 3 can begin on the 2a surface, bu
 
 | Who | What it needs | Why | Work item |
 |---|---|---|---|
-| Native team (same repo, separate work item) | Regenerate `S/services/` from the current Mockoon contract; adapt check-out (`CheckOutsRequest`) and contractor (`ContractorCompany`, new fields) code | Generated code is four spec commits stale; folding it in here would change high-risk flows this work item doesn't specify (R2) | to create |
 | Kiosk BFF team | `GET /locations` returns each location's setup; `timeZone.name` sent as the Windows zone id the contract defines, mapped from VMS's `timeZoneId` / `ianaIdentifier` (VMS `name` is a display label) | Without it, real environments show the tablet's time and the flows after Home lack the setup | to create |
 | STG dev proxy owner (app branch `chore/stg-apis-temporary-proxy`, dev tool) | Optionally pass the setup through and map zones like the BFF | Lets STG exercise the change before the BFF | optional; no work item needed |
 
@@ -285,7 +286,7 @@ Phases 1 and 2a can run in parallel now. Phase 3 can begin on the 2a surface, bu
 
 | Risk / open question | Impact | Mitigation or owner |
 |---|---|---|
-| Phase 0 isn't created or merged | Phase 2b and the iPad and Android Location select work stall | User / native lead create the work item now; 2a and mockoon proceed meanwhile |
+| The catch-up regeneration changes check-out or contractor behaviour (R2, decided 2026-12-21 to do it here) | Both are high-risk flows this work item doesn't specify | Two separate commits (catch-up, then `LocationSummary`); no adoption of the new fields, so hand-written code is unchanged except a compile fix if one is needed (reported); the existing contractor and check-out tests plus the Android and iOS builds must pass; one smoke-test row for both flows; the PR says so |
 | The BFF sends VMS display labels (or IANA ids) in `timeZone.name` | Every real location falls back to device time | BFF work item states the Windows id; FR-005a logs make it visible. A contract change to send IANA would be a later decision (possible ADR) |
 | VMS zone id 9 is `America/Chihuahua`; the app maps "Mountain Standard Time (Mexico)" to `America/Mazatlan` | Possible hour difference for Chihuahua sites in some periods | Flag to the BFF work item; app list unchanged (spec FR-005) |
 | Register Details' visit time still uses the fixed offset + abbreviation (`RegisterVisitTime.kt:18-24`) | On STG it shows "UTC"-based times; differs from the Home rule | Out of scope; propose a follow-up work item to PO |
