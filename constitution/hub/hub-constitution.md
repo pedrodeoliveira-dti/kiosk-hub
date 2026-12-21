@@ -49,7 +49,7 @@ Nothing here is generic engineering advice: every rule exists to make a
 | Repository | Lanes | Git host | Integration branch |
 |---|---|---|---|
 | `VMS.Kiosk.Mobile` | `shared` (`shared/`), `android` (`composeApp/`), `ios` (`iosApp/`), `wrapper` (`wrapper/`) | GitHub | `native` |
-| `Mockoon` | `mockoon` (kiosk files only: `workspace.config.json` → `kioskScope`) | Azure DevOps | `master` |
+| `Mockoon` | `mockoon` (kiosk files only: `workspace.config.json` → `kioskScope`) | GitHub | `master` |
 
 Paths, lanes, profiles, integration and protected branches come from
 `workspace.config.json`; never hardcode a path. Whether a repo is cloned is
@@ -155,7 +155,7 @@ Any skill **must refuse to proceed**, and say what is missing, when:
   approved plan saying so
 - it would commit, push, deploy or create a PR as a side effect —
   `/speckit-pull-request` shows the draft and asks before it runs
-  `gh pr create` or `az repos pr create`
+  `gh pr create`
 - it would run, invoke or simulate an automated security scanner — security
   review is manual
 - hub content would be written in a language other than English (`pbi.md`
@@ -213,9 +213,9 @@ silently.
   invokes them, and write to Azure DevOps only after explicit confirmation.
 - `pull-sprint-pbis`, `kiosk-metrics` and `bug-investigation`'s duplicate
   search query Azure DevOps with the `az boards` CLI.
-- `/speckit-pull-request` creates PRs with `gh pr create` (app, GitHub) or
-  `az repos pr create` (Mockoon), after explicit confirmation — never
-  through an MCP server.
+- `/speckit-pull-request` creates PRs with `gh pr create` (app and Mockoon,
+  both on GitHub), after explicit confirmation — never through an MCP
+  server.
 - The app repo registers Serena and the `isn-agent-bridge` MCP in its own
   `.mcp.json`; the hub does not register them. The Figma MCP (claude.ai
   connector) is used by `/speckit-design`, `figma-flow-parity` and

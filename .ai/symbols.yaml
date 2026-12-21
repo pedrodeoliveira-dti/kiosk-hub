@@ -88,7 +88,7 @@ symbols:
   - name: "pr-comments"
     kind: skill
     path: .claude/skills/pr-comments/SKILL.md
-    description: "Fetch the review comments on a kiosk PR — VMS.Kiosk.Mobile on GitHub or Mockoon on Azure DevOps — classify open vs resolved, group by file and produce an action list. Resolves threads only on explicit request. Triggers - \"PR comments\", \"what did reviewers ask\", \"pending comments on my PR\", \"analise os comentários do PR\", \"o que falta resolver no PR\"."
+    description: "Fetch the review comments on a kiosk PR — VMS.Kiosk.Mobile or Mockoon, both on GitHub — classify open vs resolved, group by file and produce an action list. Resolves threads only on explicit request. Triggers - \"PR comments\", \"what did reviewers ask\", \"pending comments on my PR\", \"analise os comentários do PR\", \"o que falta resolver no PR\"."
   - name: "product-context"
     kind: skill
     path: .claude/skills/product-context/SKILL.md
@@ -176,7 +176,7 @@ symbols:
     kind: skill
     path: .claude/skills/speckit-pull-request/SKILL.md
     user_invoked_only: true
-    description: "Open the draft pull request for one repo of a VMS Kiosk work item from its finish.md — app (VMS.Kiosk.Mobile on GitHub, base native, AB# link) or mockoon (Azure Repos, base master) — after checking that repo's Ready for PR verdict (gate 3), showing the exact title, body and command, and getting explicit confirmation. Never pushes, merges, completes or marks ready. User-invoked; run on the work item's branch after /speckit-finish."
+    description: "Open the draft pull request for one repo of a VMS Kiosk work item from its finish.md — app (VMS.Kiosk.Mobile on GitHub, base native, AB# link) or mockoon (GitHub, base master, AB# link) — after checking that repo's Ready for PR verdict (gate 3), showing the exact title, body and command, and getting explicit confirmation. Never pushes, merges, completes or marks ready. User-invoked; run on the work item's branch after /speckit-finish."
   - name: "speckit-smoke-tests"
     kind: skill
     path: .claude/skills/speckit-smoke-tests/SKILL.md

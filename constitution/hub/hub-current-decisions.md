@@ -115,8 +115,8 @@ See [`hub-constitution.md`](hub-constitution.md) §7, §9, §10 and
   Azure DevOps only after explicit confirmation; `pull-sprint-pbis`,
   `kiosk-metrics` and `bug-investigation`'s duplicate search use the
   `az boards` CLI.
-- PRs: `gh pr create --draft --base native` (app) or `az repos pr create`
-  (Mockoon), after explicit confirmation, never through an MCP server.
+- PRs: `gh pr create --draft --base native` (app) or `--base master`
+  (Mockoon, on GitHub), after explicit confirmation, never through an MCP server.
 
 See [`hub-constitution.md#8-mcp-and-external-tooling-boundaries`](hub-constitution.md#8-mcp-and-external-tooling-boundaries).
 

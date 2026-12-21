@@ -8,7 +8,7 @@ review and a draft PR. It follows the organization of `empower-hub`, adapted to 
 ```
 kiosk-hub/                     # you are here (the hub; not a git repository)
 ├── VMS.Kiosk.Mobile/          # app repo (GitHub): shared/ · composeApp/ (Android) · iosApp/ (iPad) · wrapper/ (legacy)
-└── ../empower-hub/repo/Mockoon/    # shared Mockoon clone (Azure DevOps); only the kiosk files are in scope
+└── ../empower-hub/repo/Mockoon/    # shared Mockoon clone (GitHub); only the kiosk files are in scope
 ```
 
 This README is the practical guide. The rules live in [`CLAUDE.md`](CLAUDE.md) and [`constitution/`](constitution/).
@@ -130,7 +130,7 @@ sources, quality gates, repo skills, conventions, smoke recipes) comes from the 
 | `/speckit-smoke-tests <lane>` | Batches from Mockoon levers to temporary `SMOKE-TEST-SETUP` code; tablet screenshots in landscape, side by side; design-sensor | `refinement/smoke-tests.md`, `refinement/smoke-tests-screenshots/` |
 | `/speckit-addition "<change>"` | Small follow-up: spec-impact check, approved edits, focused implementation | `spec.md`, `tasks.md`, code |
 | `/speckit-finish [app\|mockoon]` | Gate 3: work item alignment, pre-flight, code review, tablet & parity, QA; verdict, out-of-code checklist, PR description | `refinement/finish.md` |
-| `/speckit-pull-request [app\|mockoon]` | Shows the draft, asks, then `gh pr create --draft --base native` or `az repos pr create`. Never pushes or merges | the draft PR |
+| `/speckit-pull-request [app\|mockoon]` | Shows the draft, asks, then `gh pr create --draft` (`--base native` for the app, `master` for Mockoon). Never pushes or merges | the draft PR |
 | `/speckit-constitution` | Proposes a governance amendment (semver + Sync Impact Report), applied only after sign-off | `constitution/` files |
 
 ---
