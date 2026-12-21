@@ -7,9 +7,9 @@ Source file per the spec's Clarification of 2026-12-17: the CheckPoint App file,
 ## Extraction Scope
 
 Extracted fully: nothing new (every element is `modified`).
-Modified (delta): Home clock, welcome block, the four action buttons; Location selection clock and Set Location (placement, disabled and enabled states). The Select and its option list were captured only to place Set Location.
+Modified (delta): Home clock, welcome block, the four action buttons; Location select clock and Set Location (placement, disabled and enabled states). The Select and its option list were captured only to place Set Location.
 Excluded: top bar (menu, "English ▾", ISN mark), the Select component itself, sign-out menu. Out of scope per the spec.
-Source: the spec's Design Scope blocks (Home, Location selection).
+Source: the spec's Design Scope blocks (Home, Location select).
 
 ## Screenshots
 
@@ -21,11 +21,11 @@ Baselines are **1×** (1194 × 834). The Figma MCP returned the node's natural s
 | 1:19151 | Home | Informational group — clock (time over date) | ![](screenshots/1-19151-figma.png) | [open](https://www.figma.com/design/8cgZA3fPtQo9b2EsF10fMx/CheckPoint-App?node-id=1-19151&m=dev) |
 | 1:19155 | Home | Informational group — welcome block (no account name) | ![](screenshots/1-19155-figma.png) | [open](https://www.figma.com/design/8cgZA3fPtQo9b2EsF10fMx/CheckPoint-App?node-id=1-19155&m=dev) |
 | 1:19158 | Home | Action target — four-button column | ![](screenshots/1-19158-figma.png) | [open](https://www.figma.com/design/8cgZA3fPtQo9b2EsF10fMx/CheckPoint-App?node-id=1-19158&m=dev) |
-| 1:19111 | Location selection, nothing picked | Full Frame | ![](screenshots/1-19111-figma.png) | [open](https://www.figma.com/design/8cgZA3fPtQo9b2EsF10fMx/CheckPoint-App?node-id=1-19111&m=dev) |
-| 1:19120 | Location selection, nothing picked | Action target — Set Location disabled, bottom right | ![](screenshots/1-19120-figma.png) | [open](https://www.figma.com/design/8cgZA3fPtQo9b2EsF10fMx/CheckPoint-App?node-id=1-19120&m=dev) |
-| 1:19123 | Location selection, list open | Full Frame (data surface: option list) | ![](screenshots/1-19123-figma.png) | [open](https://www.figma.com/design/8cgZA3fPtQo9b2EsF10fMx/CheckPoint-App?node-id=1-19123&m=dev) |
-| 1:19136 | Location selection, location picked | Full Frame | ![](screenshots/1-19136-figma.png) | [open](https://www.figma.com/design/8cgZA3fPtQo9b2EsF10fMx/CheckPoint-App?node-id=1-19136&m=dev) |
-| 1:19145 | Location selection, location picked | Action target — Set Location enabled, bottom right | ![](screenshots/1-19145-figma.png) | [open](https://www.figma.com/design/8cgZA3fPtQo9b2EsF10fMx/CheckPoint-App?node-id=1-19145&m=dev) |
+| 1:19111 | Location select, nothing picked | Full Frame | ![](screenshots/1-19111-figma.png) | [open](https://www.figma.com/design/8cgZA3fPtQo9b2EsF10fMx/CheckPoint-App?node-id=1-19111&m=dev) |
+| 1:19120 | Location select, nothing picked | Action target — Set Location disabled, bottom right | ![](screenshots/1-19120-figma.png) | [open](https://www.figma.com/design/8cgZA3fPtQo9b2EsF10fMx/CheckPoint-App?node-id=1-19120&m=dev) |
+| 1:19123 | Location select, list open | Full Frame (data surface: option list) | ![](screenshots/1-19123-figma.png) | [open](https://www.figma.com/design/8cgZA3fPtQo9b2EsF10fMx/CheckPoint-App?node-id=1-19123&m=dev) |
+| 1:19136 | Location select, location picked | Full Frame | ![](screenshots/1-19136-figma.png) | [open](https://www.figma.com/design/8cgZA3fPtQo9b2EsF10fMx/CheckPoint-App?node-id=1-19136&m=dev) |
+| 1:19145 | Location select, location picked | Action target — Set Location enabled, bottom right | ![](screenshots/1-19145-figma.png) | [open](https://www.figma.com/design/8cgZA3fPtQo9b2EsF10fMx/CheckPoint-App?node-id=1-19145&m=dev) |
 
 The full frames contain sample data ("9:18 AM", "Tuesday, April 19", "McKinney Enterprises' Dallas Headquarters", "Dallas Headquarters"). A device capture shows the real time and mock names, so full-frame diffs are advisory. The section crops of the button column (`1:19158`) and of Set Location (`1:19120`, `1:19145`) are the reliable targets.
 
@@ -41,14 +41,14 @@ The full frames contain sample data ("9:18 AM", "Tuesday, April 19", "McKinney E
   - Button column `1:19158`: **500 wide**, gap **32**, four buttons of 500 × 64, radius 4, inner padding 12 horizontal / 9 vertical, label centred.
 - `1:19163` (empty 352-tall frame) is a Figma spacer; it has no counterpart in code.
 
-**Location selection (`1:19138`)**: vertical `justify-between` with three children.
+**Location select (`1:19138`)**: vertical `justify-between` with three children.
 - Clock block at the top left (same as Home).
 - Form `1:19142` vertically centred between the clock and the button row: title, then gap 32, then the Select (648 wide, 40 tall). The option list (`1:19132`) drops 2 below the Select, 648 wide.
 - Button row `1:19145`: full width, **trailing** (`justify-end`), at the **bottom** of the content. Set Location is 64 tall, padding 32 / 16; the kit's `Large` minimum of 207 matches its width in Figma.
 
 **Orientation: landscape only.** The app is never used in portrait (user, 2026-12-21; spec Clarification), so no portrait layout is derived and there is no portrait baseline. Landscape windows still differ from the 1194 × 834 canvas (Android tablets are often 16:10, and iPad sizes vary):
 - Home keeps the same order and gaps. The button column is centred and at most 500 wide; extra height goes below it.
-- Location selection keeps the clock at the top left, the form centred and Set Location at the bottom right of the window. The Select keeps its 648 cap.
+- Location select keeps the clock at the top left, the form centred and Set Location at the bottom right of the window. The Select keeps its 648 cap.
 
 ## 2. Colours & tokens
 
@@ -135,7 +135,7 @@ Mockoon kiosk environment on port 3002 from the work item branch (`quickstart.md
 
 | Frame | How to reach it |
 |---|---|
-| `1:19111` Location selection, nothing picked | Sign in on MOCK with no saved location (fresh install or after Sign Out): the Main flow lands on Location selection |
+| `1:19111` Location select, nothing picked | Sign in on MOCK with no saved location (fresh install or after Sign Out): the Main flow lands on Location select |
 | `1:19123` list open | Same, then tap the Select |
 | `1:19136` / `1:19145` location picked | Same, then pick "North Gate" |
 | `1:19148` Home | Pick a location and tap Set Location. Deep link `isnkiosk://open?target=<home target>&location=northGate` (internal builds; 🔵 target name to read from DevOptions → Open screen) is faster but uses `FakeKioskSession`, whose zones don't change with this work item |
@@ -144,7 +144,7 @@ Mockoon kiosk environment on port 3002 from the work item branch (`quickstart.md
 ## 10. Implementation notes
 
 - Prefer kit components and tokens to raw values: every **Flag** in §2 goes under *Design-system deviations* in the PR.
-- Keep Figma's top-down spacing on Home (clock, 45, welcome, 48, buttons). Today's iPad uses flexible spacers and Android a 40 gap, and they differ from each other (`SessionHomeView.swift:17-25`, `SessionHomeScreen.kt:46-57`).
+- Keep Figma's top-down spacing on Home exactly (clock, 45, welcome, 48, buttons). 45 has no spacing token, so the kit gets a `KioskDimens` entry for it, read by both platforms (user, 2026-12-21); 48 is `KioskSpacing.xxxl`. Today's iPad uses flexible spacers and Android a 40 gap, and they differ from each other (`SessionHomeView.swift:17-25`, `SessionHomeScreen.kt:46-57`).
 - Set Location moves to the **bottom right of the screen** on both platforms. Today Android draws it at the trailing edge right under the picker (`SessionLocationScreen.kt:145-152`), and so does the iPad form (`SessionLocationForm.swift:46-52`), which has a second one in the navigation bar.
 - The 500 width is a Figma measurement with no `KioskDimens` entry: add one in the kit (`shared/.../ui/design/KioskDimens.kt`). 32 is `KioskSpacing.xl`.
-- 🟡 The Location selection navbar in Figma has no menu glyph while Home has one. The app keeps Sign Out on both screens; out of scope.
+- 🟡 The Location select navbar in Figma has no menu glyph while Home has one. The app keeps Sign Out on both screens; out of scope.

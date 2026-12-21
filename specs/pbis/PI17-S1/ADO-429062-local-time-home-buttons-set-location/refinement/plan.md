@@ -11,6 +11,7 @@
   - **Mockoon**: "Create branch + 3rd location". Branch created from `origin/master` `269ee14`; location `…0003` with zone "UTC" (R9).
   - **Generated services** (T2 seam): "Separate catch-up first". A separate work item regenerates from the current contract; this work item's list mapping waits for it (R2).
 - 2026-12-21 — User decision: the app is always used in landscape, never in portrait. Portrait layouts, previews and evidence were removed from this plan. This deviates from hub constitution §12 (see Complexity Tracking). The plan was Pending, so the status is unchanged.
+- 2026-12-21 — `/speckit-analyze` wording fix (F2): the android lane updates `SessionLocationFailureToastTest` instead of removing it, as tasks T058 does. Not material; status unchanged.
 - No dependency or lockfile change. No breaking contract change. `KioskSession`'s API, navigation tables and DevOptions are untouched.
 
 **Work Item**: [ADO-429062](https://dev.azure.com/isnsoftware/ISN/_workitems/edit/429062) · **Lanes**: mockoon, shared, android, ios · **Branch**: `feature/ADO-429062-local-time-home-buttons-set-location`
@@ -207,7 +208,7 @@ Location select:
 - no Set Location loader; the "could not be set" toast and Try again go ("Invalid location" stays for the re-check);
 - the clock shows the shared text.
 
-Also: remove dead strings (design.md §7); previews at tablet size in landscape (`generate-previews`); `SessionHomeClockFormatTest` and `SessionLocationClockFormatTest` reworked or removed; `SessionLocationFailureToastTest` removed. Implements design.md §1–§4, §7, §8.
+Also: remove dead strings (design.md §7); previews at tablet size in landscape (`generate-previews`); `SessionHomeClockFormatTest` and `SessionLocationClockFormatTest` reworked or removed; `SessionLocationFailureToastTest` updated (the `Failed` case gives no toast; "Invalid location" keeps its toast). Implements design.md §1–§4, §7, §8.
 
 ### ios
 
