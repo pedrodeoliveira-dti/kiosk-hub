@@ -20,6 +20,10 @@
 - Q: Who makes the real zone and the full location setup available for testing, given the BFF isn't ready? → A: Mockoon. This work item updates the kiosk Mockoon location list to carry each location's full setup with real zones; the BFF and the STG proxy are not awaited. (user)
 - Q: Is the load time of a location list carrying every location's setup acceptable, or must the list be limited? → A: One call with identification and setup for every location, as the web kiosk does, whatever the list size or load time; the contract can change later if needed. (user)
 
+### Session 2026-12-21
+
+- Q: Must Location selection and Home support portrait? → A: No. The app is always used in landscape, never in portrait: no portrait layout, preview or evidence. ADO-429062's description still says "in landscape and portrait"; the PO is told, and the work item is not edited from here. (user)
+
 ## Summary
 
 Spike 429071 found that the CheckPoint App's Location selection and Home screens still differ from the web kiosk: the clock shows UTC (or a 24-hour, day-first clock on iPad) with a time zone label, Home shows three icon tiles plus the account name, ISN Contractor disappears at locations with contractor scanning off, Set Location waits for an extra server call, and the iPad shows Set Location twice. This work item makes both tablets show the site's local time in one fixed format, lays Home out as the web kiosk's single centered column of four text buttons, always offers ISN Contractor, and lets Set Location go straight to Home. [Source: ADO-429062 — Description]
@@ -64,7 +68,7 @@ A visitor arriving at the kiosk sees "Welcome to" and the site name, then four c
 
 **Why this priority**: Home is the entry to every flow; the layout must match the web kiosk visitors already know and make the entry points easy to tell apart. [Source: ADO-429062 — Description, Scenario]
 
-**Independent Test**: On each tablet, set a location and check the welcome block, button order, styles and widths in landscape and portrait; tap each button and check the flow it opens.
+**Independent Test**: On each tablet, set a location and check the welcome block, button order, styles and widths in landscape; tap each button and check the flow it opens.
 
 **Acceptance Scenarios**:
 
@@ -153,7 +157,7 @@ The guard picks the site and taps the only Set Location button, at the bottom ri
 - **FR-012**: Each button MUST be 500 wide and 64 tall (pt / dp), 32 apart. [Source: ADO-429062 — General Rules, Action buttons]
 - **FR-013**: "ISN Contractor" MUST be shown at every location, whatever the location's contractor scanning setting; that setting only affects QuickCheck later in the flow. [Source: ADO-429062 — General Rules, Action buttons; Rev 18]
 - **FR-014**: Each button MUST open the same flow as today (Register a New Visit, Check In, contractor scan, Check Out). [Source: ADO-429062 — Acceptance Criteria, Scenario 11]
-- **FR-015**: The column MUST stay centered in landscape and portrait. [Source: ADO-429062 — General Rules, Action buttons]
+- **FR-015**: The column MUST stay centered on screen in landscape. The app is used in landscape only; portrait is not supported. [Source: ADO-429062 — General Rules, Action buttons; landscape only: Clarification 2026-12-21, user]
 
 ### Key Entities
 
@@ -189,7 +193,7 @@ The guard picks the site and taps the only Set Location button, at the bottom ri
 
 ## Tablet & Kiosk Behaviour *(mandatory)*
 
-- **Orientation**: landscape first, as in Figma. In portrait the button column stays centered at its fixed width and the clock keeps its place; Figma has no portrait frame, so portrait follows ADR-0002 and `docs/engineering/tablet-guidelines.md` §1. [Source: ADO-429062 — General Rules, Action buttons]
+- **Orientation**: landscape only, as in Figma; the app is never used in portrait, so neither screen gets a portrait layout. This departs from the hub's "portrait must fill" rule (hub constitution §12, ADR-0002 Proposed) by the user's decision. [Source: Clarification 2026-12-21, user]
 - **Keyboard**: unchanged; only the Location selection filter field opens it.
 - **Idle / timeout**: Location selection and Home are not watched by the inactivity timer; Home is where a flow returns after a timeout. No change. [Source: `docs/product/features/inactivity-timeout.md`]
 - **Visitor data**: none on these screens. Removing the account name reduces what an unattended Home shows.
@@ -224,6 +228,7 @@ The guard picks the site and taps the only Set Location button, at the bottom ri
 - The web kiosk, the wrapper and other ISN apps.
 - The kiosk BFF and the STG proxy changes (full setup in the list, real zones): a separate work item for the BFF team. [Source: Clarification 2026-12-18, user]
 - Limiting, paging or measuring the size of the location list. [Source: Clarification 2026-12-18, user]
+- Portrait orientation: the app is used in landscape only. [Source: Clarification 2026-12-21, user]
 
 ## Open Questions
 

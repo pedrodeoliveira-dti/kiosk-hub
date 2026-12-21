@@ -25,6 +25,7 @@
 - Passed on the first round after the one clarification (FR-005, zone list kept) was answered by the user on 2026-12-17.
 - Endpoints appear only in Contract Impact, to identify them.
 - `acceptance/home-and-chrome.feature` — "ISN Contractor is hidden when contractor badging is off" (`@D34`) contradicts FR-013 and is superseded; `/speckit-plan` should include rewriting it.
+- 2026-12-21: landscape only (user). FR-015, Tablet & Kiosk Behaviour and Out of Scope updated; ADO-429062's description still says "in landscape and portrait" (PO to align the work item).
 - `dti-vms-ace` is not present at `../dti-vms-ace`; the web precedent comes from the spike findings in the work item and `docs/product/web-kiosk-reference.md`.
-- FR-012 (500 × 64, 32 apart) and FR-015 (portrait) map to User Story 2 scenario 2 and its Independent Test; they are checked in `/speckit-smoke-tests` and the design sensor.
+- FR-012 (500 × 64, 32 apart) and FR-015 (centred in landscape) map to User Story 2 scenario 2 and its Independent Test; they are checked in `/speckit-smoke-tests` and the design sensor.
 - Five Open Questions remain (zone fallback, source of the rest of the location setup, removed location, STG zone data, Figma for four buttons); `/speckit-clarify` should take them up.
