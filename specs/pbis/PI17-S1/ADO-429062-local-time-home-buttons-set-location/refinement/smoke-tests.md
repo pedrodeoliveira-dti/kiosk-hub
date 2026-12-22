@@ -231,17 +231,19 @@ removed and the only one moved bottom right, overlay loader and `failed` toast r
 - Build: iOS `Debug` from the branch HEAD: `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64`, then
   `scripts/review-pr-ios-install.sh <udid>` from the app checkout. App base URL `http://localhost:3002/v1`
   (DevOptions → environment MOCK).
-- Working tree: `iosApp/iosApp/Screens/Session/Home/SessionHomeView.swift` carries an uncommitted deletion of two
-  `#Preview` blocks that predates this run (no marker). The user chose to build with it as is (2026-12-22); previews are
-  `DEBUG`-only and don't change the running app.
+- Working tree: clean at the drive (2026-12-22, HEAD `5337764a`); the earlier uncommitted `#Preview` deletion in
+  `SessionHomeView.swift` is no longer there. `iosApp` and `shared` are identical to the planned `c0916dc0`.
 - Mock: the same Mockoon CLI as the Android run (`f20b211`, port 3002); reused if already running, never a second
   instance. Request evidence from the CLI log (`~/.mockoon-cli/logs/`). Before each test that hits `…0003`, check
   `git -C ../empower-hub/repos/Mockoon status --porcelain` is clean: the Android Batch M must not be in effect.
 - Locations: as in the Android section (North Gate Central badging off, Refinery Pacific, Harbor Office "UTC").
-- **Taps: the user.** The repo has no XCUITest target (`iosApp/` holds only `iosAppTests`). The agent builds, installs,
-  launches (incl. launch arguments), relaunches, reads the Mockoon and app logs, and takes screenshots
-  (`xcrun simctl io <udid> screenshot`). Agent-bridge actions only set up state. Never `simctl openurl` on iOS
-  (repo `docs/agent-bridge.md`).
+- **Taps: the agent, by the user's decision (2026-12-22: "Do the tests yourself").** The repo has no XCUITest target
+  (`iosApp/` holds only `iosAppTests`), so in place of the skill's "XCUITest or the user" the agent sent real HID
+  touches and keys to the simulator with AXe 2.1.1 (`axe tap`, `axe type`), finding elements with `axe describe-ui`.
+  These are touch events on the device, not agent-bridge actions. The agent also builds, installs, launches,
+  relaunches, reads the Mockoon and app logs and takes screenshots (`xcrun simctl io <udid> screenshot`). Never
+  `simctl openurl` on iOS (repo `docs/agent-bridge.md`). Xcode 27 has no Simulator.app; the window is `DeviceHub.app`
+  (orientation and software keyboard from its Device menu).
 - Idle timers: not applicable (as Android).
 
 ### Tests
@@ -268,19 +270,43 @@ removed and the only one moved bottom right, overlay loader and `failed` toast r
 **Manual steps:** boot the iPad in landscape; build and install `Debug`; reuse or start Mockoon on 3002; start the app log
 stream to the scratchpad; user: environment MOCK, no custom header, sign in, account Acme Refining.
 **Tests (in order):**
-- [ ] IOS-01 · IOS-02 → 📸 SNAP-01
-- [ ] IOS-03 → 📸 SNAP-02 (list open), SNAP-03 (North Gate picked)
-- [ ] IOS-04 → 📸 SNAP-04
-- [ ] IOS-05 (Mockoon log excerpt)
-- [ ] IOS-06 → 📸 SNAP-06
-- [ ] IOS-07 · IOS-08 (outcomes noted)
-- [ ] IOS-09 → 📸 SNAP-13
-- [ ] IOS-10 → 📸 SNAP-14 + app log excerpt
-- [ ] IOS-11 (Mockoon log excerpt)
-- [ ] IOS-12 → 📸 SNAP-15 (Location select), SNAP-16 (Home); then relaunch without the arguments
+- [X] IOS-01 · IOS-02 → 📸 SNAP-01
+- [X] IOS-03 → 📸 SNAP-02 (list open), SNAP-03 (North Gate picked)
+- [X] IOS-04 → 📸 SNAP-04
+- [X] IOS-05 (Mockoon log excerpt)
+- [X] IOS-06 → 📸 SNAP-06
+- [X] IOS-07 · IOS-08 (outcomes noted)
+- [X] IOS-09 → 📸 SNAP-13
+- [X] IOS-10 → 📸 SNAP-14 + app log excerpt
+- [X] IOS-11 (Mockoon log excerpt)
+- [X] IOS-12 → 📸 SNAP-15 (Location select), SNAP-16 (Home); then relaunch without the arguments
 **Revert:** relaunch without launch arguments (or region back to United States, 12-hour). No repo change.
 **Approval:** n/a (no source edit).
-**Result:** _pending_.
+**Result:** see *Result — Batch A (iPad)* below: 12 of 12 tests pass.
+
+### Result — Batch A (iPad) (driven 2026-12-22, agent taps via AXe, observed by the agent)
+
+**Pre-existing, not this PBI (as Android):** the first sign-in after a launch lands on Home at North Gate
+(`FakeKioskSession`); Location select was reached through Menu → Sign Out → Sign Out → sign in again (mock sheet
+"Log In", account "Acme Refining, Jane Smith", Continue).
+
+- [X] IOS-01 · Location select, nothing picked: clock "7:00 PM" / "Tuesday, December 22" at host 19:00 −03 = device time; no zone label → 📸 SNAP-01
+- [X] IOS-02 · one "Set Location", bottom right (pt 925..1132 × 688..752), **disabled**; the bar holds only Menu (no ISN mark, no Set Location) → 📸 SNAP-01
+- [X] IOS-03 · the dropdown opens a sheet "Select a Visitor Location" with Close, "Filter locations" and North Gate, Refinery Main Entrance, Harbor Office; after picking North Gate "Set Location" is **enabled**, still one, and the clock switches to Central ("4:05 PM" at 19:05 −03; `TZ=America/Chicago` 04:05 PM) → 📸 SNAP-02, SNAP-03
+- [X] IOS-04 · only the filter field opens the keyboard; the sheet moves above it; "Har" leaves Harbor Office; the keyboard key hides it (the field keeps "Har"), a tap on the field brings it back; Clear text → three rows; North Gate picked with the keyboard up. The software keyboard needed DeviceHub → Device → Keyboard → Toggle Software Keyboard (a hardware keyboard was attached) → 📸 SNAP-04
+- [X] IOS-05 · tap Set Location → Home for North Gate already up 0.4 s later, no loader; Mockoon log lines after the pick and the tap: **0** (no `GET /v1/locations/…0001`)
+- [X] IOS-06 · "Welcome to" + "North Gate", no account name; four text buttons, no icons, order New Visitor / Prescheduled or Returning Visitor / ISN Contractor / Check Out; blue, blue, dark grey, outline. Measured (`axe describe-ui`, pt): each 500 × 64, x 340..840 (centred on 1180), tops 405 / 501 / 597 / 693 → gaps 32. ISN Contractor third (North Gate badging off). No zone label → 📸 SNAP-06
+- [X] IOS-07 · New Visitor → "New Visitor" register flow (Visitor Type step, Terms); Prescheduled or Returning Visitor → "Check In" (Search step); ISN Contractor → camera permission (allowed) → "Scan ISN-ID Barcode" ("The camera is not available. Enter your ISN-ID below."); Check Out → Check Out search. Each returned Home through its Cancel dialog ("Cancel Visit" / "Cancel Check In")
+- [X] IOS-08 · ISN Contractor → Input ISN-ID Manually `00000001` → Search → `POST /v1/contractors/searches` 200 → "Is This You?" Marcus Lee ISN-00000001 Knox Construction → Yes, Continue → `POST /v1/contractors/visits` 200, `GET …/quick-check` 200 → "Knox Construction meets the requirements for this site.", OT / Site Orientation Complete; no crash. Check Out: search "Tom" → Tom Baker → Check Out → "Check Out?" → `POST /v1/visits/…0003/check-out` 200 → "Check Out Complete" (Tom Baker, as Android AND-13, in place of Jane Doe, who isn't checked in)
+- [X] IOS-09 · Refinery Main Entrance → Home "2:08 PM" at 19:08 −03; `TZ=America/Los_Angeles date` = 2:08 PM; no request after Set Location; no zone label → 📸 SNAP-13 (taken at 2:09 PM)
+- [X] IOS-10 · Harbor Office → Home "7:09 PM" = device time, same format; app log: one `E VMSKiosk … (ISNMobile) [Clock] Location zone unresolved: zone=UTC location=11111111-0000-4000-8000-000000000003` (no name); still 1 line at 19:12 after three minute ticks → 📸 SNAP-14
+- [X] IOS-11 · `simctl launch --terminate-running-process` → sign-in screen → sign in → Home for Harbor Office; Mockoon: `GET /v1/accounts` 200, `GET /v1/sessions/current` 200, `GET /v1/locations/…0003` 200; not dropped
+- [X] IOS-12 · relaunched with `-AppleLanguages (pt-BR) -AppleLocale pt_BR -AppleICUForce24HourTime YES` **and** the simulator's global defaults set to the same (`simctl spawn … defaults write -g`): Location select "7:15 PM" / "Tuesday, December 22"; Home at Refinery "2:15 PM" / "Tuesday, December 22" at 19:15 −03. The status bar kept "Tue 22 Dec" (SpringBoard not restarted), so it is not evidence of the app's locale; the arguments set the app's locale → 📸 SNAP-15, SNAP-16
+
+**Revert:** simulator defaults restored (`AppleLocale en_BR`, `AppleLanguages (en-BR, pt-BR)`,
+`AppleICUForce24HourTime` deleted, as read before); app relaunched without arguments; the per-device
+`ConnectHardwareKeyboard` entry the agent added to `~/Library/Preferences/com.apple.iphonesimulator.plist` removed.
+No repo change; app tree clean, no `SMOKE-TEST-SETUP` marker. Mockoon: only the pre-existing final-newline change.
 
 ### Screenshots (landscape only)
 
@@ -315,7 +341,54 @@ flow opened from Home, kit demo buttons, and the Mockoon 404 batch.
 | EM-22 STG end to end | Needs the BFF or proxy with setup and real zones (spec External Dependencies) |
 | Portrait | Landscape only (user, 2026-12-21) |
 
-### Evidence — ios — _pending_
+### Evidence — ios — 2026-12-22
+
+**Device**: iPad (A16), iOS 27.3 (`41BFBEE5-…`), 1180 × 820 pt landscape, zone America/Sao_Paulo, region en_BR · **Build**: iOS `Debug` (MOCK) @ `5337764a` · **Mock**: Mockoon `feature/ADO-429062-local-time-home-buttons-set-location` @ `f20b211`, port 3002 (`localhost`) · **Levers**: the branch mock's three locations; contractor `ISN-00000001`; check-out search "Tom"; launch arguments + global defaults for pt-BR / 24 h
+
+| Check | Result | Evidence |
+|---|---|---|
+| Framework link | Pass | `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64` (JDK 17) → `BUILD SUCCESSFUL in 3s` |
+| iOS app build | Pass | `pre-flight-check` step 5 from `iosApp/` (`-sdk iphonesimulator ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO`) → `** BUILD SUCCEEDED **` |
+| SwiftLint | Pass | `cd iosApp && swiftlint lint` → `Found 0 violations, 0 serious in 663 files.` |
+| Swift tests (Swift Testing) | Pass (628), 1 flaky | `xcodebuild test -scheme iosApp -destination 'platform=iOS Simulator,id=41BFBEE5-…'`. Run 1: `✘ Test run with 628 tests in 108 suites failed … with 1 issue` = `SessionTeardownTests.aSessionEndClearsHoldsThatNeverReportBack` (`SessionTeardownTests.swift:27` `teardown.holds == 0`); the suite alone passes 3 / 3 (`-only-testing:iosAppTests/SessionTeardownTests`), run 2 `✔ Test run with 628 tests in 108 suites passed`. Timing-sensitive under load, file untouched since project setup (`0593f161`), not in this diff. `KioskButtonVariantTests`, `KioskButtonPlacementRuleTests` pass |
+| Swift tests (XCTest) | **Fail** (1 of 257) | Both full runs: `Executed 257 tests, with 2 failures` = `RequirementsCustomHostTests.testTheRefineryLicencePlateHoldsDoneUntilItMatches`, `RequirementsCustomHostTests.swift:96` and `:97` `XCTAssertFalse failed`. **Caused by this diff:** `shared/…/session/core/FakeKioskSession.kt` changed the Refinery licence-plate `valueAllowlistRegex` from `^[A-Z0-9-]{2,10}$` to `^(?!.*[\p{Extended_Pictographic}]).{1,10}$`, so "abc" is now valid and Done turns on; the iOS host test (unchanged, `c1cc3a55`) still expects "abc" to hold Done. `xcodebuild test` exits 65 |
+| Screenshots landscape | Captured 9 of 9 required | `smoke-tests-screenshots/snap01, 02, 03, 04, 06, 13, 14, 15, 16-ipad-…-landscape.png` |
+| Screenshots portrait | Not applicable | Landscape only (user, 2026-12-21) |
+| Keyboard | Pass | IOS-04 (software keyboard toggled on in DeviceHub) |
+| Idle timers | Not applicable | Neither screen is watched (spec, quickstart) |
+| Acceptance scenarios | US1-AS1 ✅ US1-AS2 ✅ US1-AS3 ✅ (device half) US1-AS4 ✅ US1-AS5 ✅ · US2-AS1 ✅ US2-AS2 ✅ US2-AS3 ✅ · US3-AS1 ✅ · US4-AS1 ✅ US4-AS2 ✅ US4-AS3 ✅ | Agent, real HID taps with AXe on the iPad simulator (user's decision), Mockoon and app logs |
+| SC | SC-001 ✅ (to the minute, no DST crossing) · SC-002 ✅ (see table below) · SC-003 ✅ · SC-004 ✅ (iPad half) · SC-005 ✅ | as above |
+| Design conformance | 3 / 3 crops ≥ 98 % on iPad | `1:19158` 98.42 %, `1:19120` 99.97 %, `1:19145` 99.52 %; full frames advisory (see *Design conformance — 2026-12-22 (iPad)*) |
+
+#### Findings (for `/speckit-addition`)
+
+- **F-IOS-1 (test, caused by this diff):** `RequirementsCustomHostTests.testTheRefineryLicencePlateHoldsDoneUntilItMatches` fails against the new `FakeKioskSession` licence-plate allowlist. Either the test's invalid value must be one the new rule rejects (e.g. an emoji, or more than 10 characters) or the fake's rule must change; decide which the spec and mock contract want. Check whether an Android / shared test has the same assumption.
+
+#### Observations (not failures)
+
+- Location select's bar has no ISN mark (Home has it; Figma and Android have it on Location select too). design-sensor also notes the ISN mark on Home sits 10 pt from the right edge (looks clipped near the rounded corner) and that Home content is ~5 pt taller than the screen and scrolls slightly. For `parity-reviewer` / `tablet-ux-reviewer`.
+- Location picker 624 pt wide vs Figma 648 (design-sensor).
+
+#### Manual follow-ups
+
+- Re-run `xcodebuild test` after the F-IOS-1 fix; keep an eye on the `SessionTeardownTests` flake.
+
+## Android vs iPad — 2026-12-22
+
+Landscape only (user, 2026-12-21): the portrait columns are not applicable. Same mock (`f20b211`), same account (Acme Refining), same device zone (America/Sao_Paulo).
+
+| Step | Lever / mock data | Android landscape | iPad landscape | Same? |
+|---|---|---|---|---|
+| Location select, nothing picked | default list | SNAP-01: device time, one disabled Set Location bottom right | SNAP-01: device time, one disabled Set Location bottom right; bar without ISN mark | Yes (bar: see Observations) |
+| Location list open | default list | SNAP-02: bottom sheet, filter + 3 rows | SNAP-02: form sheet, Close + filter + 3 rows | Yes (platform sheet convention) |
+| North Gate picked | North Gate | SNAP-03: Set Location enabled; Central clock | SNAP-03: Set Location enabled; Central clock | Yes |
+| Filter with keyboard | "har" | SNAP-04: Harbor Office only, sheet above keyboard | SNAP-04: Harbor Office only, sheet above keyboard | Yes |
+| Set Location → Home, no request | North Gate | AND-05: no request | IOS-05: no request, no loader | Yes |
+| Home at North Gate | North Gate, badging off | SNAP-06: 4 buttons 500 × 64 dp, gaps 32, ISN Contractor third | SNAP-06: 4 buttons 500 × 64 pt, gaps 32, ISN Contractor third | Yes |
+| Home at Refinery | Refinery (Pacific) | SNAP-13: Pacific time to the minute | SNAP-13: Pacific time to the minute | Yes |
+| Home at Harbor Office | Harbor Office ("UTC") | SNAP-14: device time + one `[Clock] Location zone unresolved` line | SNAP-14: device time + one `[Clock] Location zone unresolved` line | Yes |
+| pt-BR + 24 h, Location select | device locale pt-BR, 24 h | SNAP-15: "5:54 PM" / "Tuesday, December 22" | SNAP-15: "7:15 PM" / "Tuesday, December 22" | Yes: same format "h:mm AM/PM" + "Weekday, Month d", English (captured at different times) |
+| pt-BR + 24 h, Home at Refinery | same | SNAP-16: "12:55 PM" / "Tuesday, December 22" (17:55 BRT) | SNAP-16: "2:15 PM" / "Tuesday, December 22" (19:15 BRT) | Yes: both = Pacific time at capture, same format (SC-002) |
 
 ## Design conformance — 2026-12-22
 
@@ -334,3 +407,23 @@ Android only (this run). Device: emulator-5554, AVD `Kiosk_Tablet_Figma_API37`, 
 | `1:19123` list open | Not run | Not run (not a T070 target) | — | The app opens a bottom sheet ("Select a Visitor Location", filter field, list) instead of Figma's dropdown list under the Select; a pixel diff is meaningless (24% for reference only). Not forced |
 
 Font rendering and live / mock data keep otherwise correct full frames at 88–97%; none of those gaps is a layout regression. The crops that carry no sample text (`1:19120`, `1:19145`) pass; `1:19158` misses 98% only on glyph anti-aliasing. One real, small deviation: H1 / H2 text lines render 0.5–3.5 dp taller than Figma's line heights on Android, which pushes the Home column 7 dp down. A pass here never replaces the `tablet-ux-reviewer` and `parity-reviewer` reviews.
+
+## Design conformance — 2026-12-22 (iPad)
+
+iPad only (this run). Device: iPad (A16) simulator, iOS 27.3, 2360 × 1640 px (1180 × 820 pt, aspect 1.439 vs the 1.432 canvas, within the 2% tolerance), landscape, locale en_BR, 12-hour, device zone America/Sao_Paulo. App `com.isn.vms.kiosk` Debug @ `5337764a` on MOCK (kiosk Mockoon :3002), account Acme Refining, location North Gate. Manifest: `refinement/design-validation.json`; captures and diffs: `refinement/design-sensor/<slug>/ios/` (disposable). Section regions use the element's rendered frame from `axe describe-ui` (× 2), so they measure the section itself: clock `96,268,732,144`, welcome `83,512,2194,192` (centred), buttons `680,810,1000,704`, Set Location `70,1376,2194,128` (right-aligned to the button). The full frames have the canvas aspect, so `pixel_diff.py` prints `fail` for them; they are advisory per the manifest (Figma sample copy).
+
+| Target | iPad % | Verdict | Android | Main deviations |
+|---|---|---|---|---|
+| `1:19148` Home, full frame | 89.06% | Advisory | See Android table above | Figma sample copy vs live time and "North Gate". Navbar: system bar (32 pt status + 54 pt toolbar, no divider) vs Figma's 77-pt bar; menu is an iOS 26 glass circle; no English picker (out of scope). Content sits 7 pt lower relative to the bar (see clock / welcome). Order, alignment, gaps 45 / 24 / 48 / 32 and the 500-pt column match. Home content is about 5 pt taller than the viewport, so it scrolls slightly (a11y reports "2 pages"; a swipe moves it 5 pt) |
+| `1:19151` Home clock | 87.28% | Advisory | | Content only: live time / date vs "9:18 AM / Tuesday, April 19". Block 77 pt tall vs 72: time line 44 pt vs 40, date 33 vs 32 (text line height above Figma's, same pattern as Android) |
+| `1:19155` Home welcome | 92.96% | Advisory | | Content only: "North Gate" vs the Figma name. "Welcome to" overlays; gap 24 pt matches; block 101 pt vs 96 (location line 44 vs 40) |
+| `1:19158` Home button column | 98.42% | Pass | | 500 × 352 pt, four 500 × 64 buttons, 32 pt gaps, fills and Check Out outline match. Residual is glyph anti-aliasing and the 1-px ISN Contractor edge |
+| `1:19111` Location select, nothing picked, full frame | 97.71% | Advisory | | Sample time vs 7:32 PM (device zone before a pick). No English picker and no ISN mark on the bar (Figma has both; Android shows them). Select is 624 pt wide vs Figma's 648. Set Location is 68 pt above the screen bottom vs 48 (home-indicator safe area, correct per design.md §1), so it reads 20 pt high in the full-frame overlay |
+| `1:19120` Set Location disabled | 99.97% | Pass | | Trailing, 207 × 64 pt, 48 pt right inset, disabled colours match |
+| `1:19136` Location select, North Gate picked, full frame | 97.67% | Advisory | | "North Gate" vs "Dallas Headquarters"; clock switches to the location zone (4:32 PM) once picked. Same bar, Select width and safe-area notes as `1:19111` |
+| `1:19145` Set Location enabled | 99.52% | Pass | | Enabled blue fill, white label, bottom right. Residual is label anti-aliasing |
+| `1:19123` list open | Not run | Not run (not a pixel target) | | The app opens a sheet, not Figma's dropdown; skipped in the manifest |
+
+ISN mark on Home (reported as clipped): not clipped by the layout. The trailing toolbar item is 36 × 32 pt at x 1134–1170, which matches the `ISNLogo.pdf` media box (180 × 162) at the 32-pt kit height, and the hexagon, "ISN" and "®" all render inside it. Two things make it look cut: the artwork fills the frame edge to edge with the N's right leg spilling white past the hexagon (Figma's mark does the same), and it sits 10 pt from the screen's right edge, close to the rounded display corner, against about 50 pt in Figma, where the English picker sits to its left. The real deviation is the trailing inset, not clipping.
+
+Font rendering and live or mock data keep otherwise correct full frames at 87–98%; none of those gaps is a layout regression. All three crops without sample text pass (`1:19158`, `1:19120`, `1:19145`). Real, small deviations on iPad: H1 / H2 text lines 1–4 pt taller than Figma's line heights (Home column 7 pt lower; the same on Android), a 5-pt Home overflow that scrolls, a 624-pt Select vs 648, and no ISN mark or language picker on the Location bar. A pass here never replaces the `tablet-ux-reviewer` and `parity-reviewer` reviews.
