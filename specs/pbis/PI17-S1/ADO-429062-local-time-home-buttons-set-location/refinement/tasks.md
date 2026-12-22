@@ -30,6 +30,7 @@
 - 2026-12-22 — converge shared: Convergence 1 added, 5 tasks at 41a51309 (approved in chat; includes the S1 repo docs outside the plan's "Repo docs" line and the T111 regeneration that follows M1)
 - 2026-12-22 — converge android: Convergence 1 added, 2 tasks at 41a51309 (approved in chat)
 - 2026-12-22 — converge ios: Convergence 1 added, 2 tasks at 41a51309 (approved in chat)
+- 2026-12-22 — converge mockoon: converged at f20b211
 
 **Plan**: [plan.md](plan.md) (Approved 2026-12-21) · **Design**: [design.md](design.md) · **Lanes**: mockoon, shared, android, ios · **Branch**: `feature/ADO-429062-local-time-home-buttons-set-location` (app, Mockoon, hub)
 
@@ -1157,7 +1158,7 @@ Done in the hub, not the app repo.
 
 > From `/speckit-converge` (all four lanes run in parallel, 2026-12-22), Mockoon at `fc3feb4`. One LOW finding (M1). T111 (shared) regenerates the services after these two, because the spec hash changes.
 
-- [ ] T105 [mockoon] `GET /locations/{locationId}` description: add Harbor Office `…0003` to the mock-lever sentence, as `docs/kiosk-levers.md:81` has it (plan Levers, T003) (partial) — `specs/VMS-Kiosk/VmsKiosk_v1.yaml` (`:432-433`)
+- [X] T105 [mockoon] `GET /locations/{locationId}` description: add Harbor Office `…0003` to the mock-lever sentence, as `docs/kiosk-levers.md:81` has it (plan Levers, T003) (partial) — `specs/VMS-Kiosk/VmsKiosk_v1.yaml` (`:432-433`)
   ```yaml
   # before
           Mock levers (`locationId`): `11111111-0000-4000-8000-000000000001` North Gate (no contractor badging),
@@ -1167,11 +1168,19 @@ Done in the hub, not the app repo.
           `11111111-0000-4000-8000-000000000002` Refinery Main Entrance (badging + custom requirements),
           `11111111-0000-4000-8000-000000000003` Harbor Office (zone "UTC", which the app can't resolve); any other id -> 404.
   ```
-- [ ] T106 [mockoon] Contract copy, byte-identical, after T105; then `cmp` spec vs copy (no output) and re-run T009's validation — `mockoon-configs/kiosk/assets/vms-kiosk-openapi.yaml`
+- [X] T106 [mockoon] Contract copy, byte-identical, after T105; then `cmp` spec vs copy (no output) and re-run T009's validation — `mockoon-configs/kiosk/assets/vms-kiosk-openapi.yaml`
   ```bash
   cp specs/VMS-Kiosk/VmsKiosk_v1.yaml mockoon-configs/kiosk/assets/vms-kiosk-openapi.yaml
   ```
   - Record the real output this time (T009 has none recorded; the converge run re-ran it and all of it passed).
+  - **Done 2026-12-22**, on the branch after the user merged `origin/master` into it (`374cc71`; the merged commit `222bf43` touches only `mockoon-configs/mobile/`). Real output, from the Mockoon root:
+    - `cmp` and `diff` spec vs copy: no output (identical). `npx yaml@2 valid` on the spec: exit 0.
+    - `python3 -m json.tool mockoon-configs/kiosk/vms-kiosk.json`: exit 0.
+    - `node scripts/merge-configs.js --input ./mockoon-configs --output <scratchpad>/merged.json`: exit 0, "Merged 7 config(s), 458 routes", no warning or duplicate line (458, not T009's 453: the mobile routes from `222bf43`).
+    - Mockoon CLI on port 3002 (stopped afterwards), headers `X-ISN-Account: kAcme01Rfn=`, `X-ISN-App-Version: ios/1.0.0`:
+      - `GET /v1/locations`: 200, 3 items: North Gate (Central Standard Time, −360, badging false), Refinery Main Entrance (Pacific Standard Time, −480, badging true), Harbor Office (UTC, 0, badging false); each with `id`, `name`, `timeZone`, `visitorTypes`, `contractorBadging`, `automaticCheckout`, `isContractorBadgingEnabled` (+ `visitorArrivalInstructions` on North Gate and Harbor Office).
+      - `GET /v1/locations/…0001`, `…0002`, `…0003`: 200 with the same name and zone as the list; `…0003` zone "UTC". `…0009`: 404 `location_not_found`.
+      - `+mock-nolocations`: 200 `{"message":{"locations":[]}}`. `+mock-server-error`: 500.
 
 ## Convergence 1 — shared (2026-12-22)
 
