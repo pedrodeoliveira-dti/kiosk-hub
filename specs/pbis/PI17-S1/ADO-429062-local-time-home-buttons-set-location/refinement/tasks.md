@@ -26,6 +26,10 @@
   - C4: known follow-up (Dependencies).
   - B2: deep-link target filled in during `/speckit-smoke-tests`.
   - D1: the user considers the hub's "portrait must fill" rule wrong; the app is landscape only. The hub rule change is separate (`/speckit-constitution`); this work item proceeds landscape only.
+- 2026-12-22 — converge mockoon: Convergence 1 added, 2 tasks at fc3feb4 (approved in chat)
+- 2026-12-22 — converge shared: Convergence 1 added, 5 tasks at 41a51309 (approved in chat; includes the S1 repo docs outside the plan's "Repo docs" line and the T111 regeneration that follows M1)
+- 2026-12-22 — converge android: Convergence 1 added, 2 tasks at 41a51309 (approved in chat)
+- 2026-12-22 — converge ios: Convergence 1 added, 2 tasks at 41a51309 (approved in chat)
 
 **Plan**: [plan.md](plan.md) (Approved 2026-12-21) · **Design**: [design.md](design.md) · **Lanes**: mockoon, shared, android, ios · **Branch**: `feature/ADO-429062-local-time-home-buttons-set-location` (app, Mockoon, hub)
 
@@ -1148,3 +1152,143 @@ Done in the hub, not the app repo.
   - It does not need T030 or T031: Set Location still reads the detail until 2b, and T006 gives the detail real zones. So the local-time clock, the four-button column and ISN Contractor everywhere can be shown on Mockoon, with Harbor Office proving the fallback.
   - It cannot be the PR on its own: US4 and the Location select clock are in the same work item.
 - **Increment 2** (starts with T030 and T031): 2b, then Location select on both tablets (US1 S1, US4), then smoke tests, `/speckit-finish` and one draft PR per repo (app → `native`, Mockoon → `master`).
+
+## Convergence 1 — mockoon (2026-12-22)
+
+> From `/speckit-converge` (all four lanes run in parallel, 2026-12-22), Mockoon at `fc3feb4`. One LOW finding (M1). T111 (shared) regenerates the services after these two, because the spec hash changes.
+
+- [ ] T105 [mockoon] `GET /locations/{locationId}` description: add Harbor Office `…0003` to the mock-lever sentence, as `docs/kiosk-levers.md:81` has it (plan Levers, T003) (partial) — `specs/VMS-Kiosk/VmsKiosk_v1.yaml` (`:432-433`)
+  ```yaml
+  # before
+          Mock levers (`locationId`): `11111111-0000-4000-8000-000000000001` North Gate (no contractor badging),
+          `11111111-0000-4000-8000-000000000002` Refinery Main Entrance (badging + custom requirements); any other id -> 404.
+  # after
+          Mock levers (`locationId`): `11111111-0000-4000-8000-000000000001` North Gate (no contractor badging),
+          `11111111-0000-4000-8000-000000000002` Refinery Main Entrance (badging + custom requirements),
+          `11111111-0000-4000-8000-000000000003` Harbor Office (zone "UTC", which the app can't resolve); any other id -> 404.
+  ```
+- [ ] T106 [mockoon] Contract copy, byte-identical, after T105; then `cmp` spec vs copy (no output) and re-run T009's validation — `mockoon-configs/kiosk/assets/vms-kiosk-openapi.yaml`
+  ```bash
+  cp specs/VMS-Kiosk/VmsKiosk_v1.yaml mockoon-configs/kiosk/assets/vms-kiosk-openapi.yaml
+  ```
+  - Record the real output this time (T009 has none recorded; the converge run re-ran it and all of it passed).
+
+## Convergence 1 — shared (2026-12-22)
+
+> From `/speckit-converge`, VMS.Kiosk.Mobile at `41a51309`. S1 (MEDIUM) is outside the plan's "Repo docs" line (plan.md:192); the user chose to add it here (2026-12-22, in chat). All five tasks are docs, KDoc or a regeneration: no new tests under the Test policy; validation is the existing `:shared:allTests` and `ktlintCheck detekt`.
+
+- [ ] T107 [shared] Rewrite requirements §4.1–§4.2 to what the code does now: Set Location keeps the listed item with no request; "Invalid location" only from the restart re-check; no company name; ISN Contractor at every location (FR-004, FR-008, FR-009, FR-013) (missing) — `docs/plans/kiosk-native-rewrite/requirements.md` (`:103-118`)
+  ```markdown
+  # before
+  - On Set Location, load `GET /locations/{locationId}` and keep it for the session: time zone, visitor
+    types with requirements, contractor badging config, automatic checkout, arrival instructions.
+  - Shows "Welcome to" + location name (+ company name in the lo-fi design) and the clock.
+  - Buttons: "Visitor Check In" (primary), "ISN Contractor Scan In" (primary, shown only when
+    `contractorBadging.isEnabled`), "Check Out" (outlined). …
+  # after
+  - Each `GET /locations` item carries the location's setup (time zone, visitor types with requirements,
+    contractor badging config, automatic checkout, arrival instructions). Set Location keeps the picked item
+    for the session, with no further request. Only the restart re-check calls `GET /locations/{locationId}`.
+  - Shows "Welcome to" + location name and the clock (12-hour, the location's zone, no zone label).
+  - Buttons, one centred column: New Visitor, Prescheduled or Returning Visitor, ISN Contractor (every
+    location; badging only drives QuickCheck), Check Out.
+  ```
+- [ ] T108 [shared] [P] Screen map: Set Location is no longer a `gate`; Home has no `location` gate call, no zone abbreviation, no company subtitle or binding, no `visible` rule on ISN Contractor (FR-004, FR-008, FR-009, FR-013) (missing) — `docs/plans/kiosk-native-rewrite/screen-map/screens.yaml` (`:415-425`, `:457-524`)
+  ```yaml
+  # before
+          pattern: gate
+          note: Shows a loader and calls GET /locations/{id} (the Home gate). Navigates only on 200; a 404 keeps this screen with the toast "Invalid location". …
+        - id: location
+          when: gate
+          path: /locations/{locationId}
+          text: '9:18 AM · {location.message.timeZone.abbreviation}'
+          text: '{session.message.account.companyName}'
+          visible: location.message.contractorBadging.isEnabled == true
+  # after
+          note: Keeps the picked list item (with its setup) and pops to Home; no request. "Invalid location" comes only from the restart re-check. Once set, the location cannot change without signing out.
+          # Home `location` call removed (the config is already in memory from the list)
+          text: '9:18 AM'   # location zone; device zone when it can't be resolved; no label
+          # company-name subtitle and its binding removed; ISN Contractor has no `visible` rule
+  ```
+  - Validation: `npm run page` in the screen-map folder parses it with no error.
+- [ ] T109 [shared] [P] [US4] KDocs say the failure effect now comes only from the restart rejection; keep `Failed` and `of()`, which `SessionShellLocationCheck` and the Android toast still use (contracts/session-location-home.md, Effect row; T037) (partial) — `S/session/location/SessionLocationEffect.kt` (`:4`), `S/session/location/SessionLocationSetFailure.kt` (`:5`, `:10`)
+  ```kotlin
+  // before
+      /** Set Location kept no location; the screen stays as it was and shows a toast for [failure]. */
+  /** Why Set Location kept no location: the screen stays and shows a toast. */
+  // after
+      /** The location a restart put back is gone: the screen opens with the toast for [failure]. */
+  /** Why a location was rejected: a 404 is [InvalidLocation]; [Failed] is any other error, which the restart re-check ignores. */
+  ```
+- [ ] T110 [shared] [P] [US4] `KioskLocation` is built from a list item too (data-model.md, Mapping to `KioskLocation`; T034) (partial) — `S/session/core/KioskLocationModels.kt` (`:7-11`)
+  ```kotlin
+  // before
+   * Everything the kiosk keeps once a location is set: the `LocationConfiguration` schema of
+   * `GET /locations/{id}`. Not a wire model: …
+  // after
+   * Everything the kiosk keeps once a location is set: a `GET /locations` item with its setup (Set Location) or
+   * `GET /locations/{id}` (restart re-check). Not a wire model: …
+  ```
+- [ ] T111 [shared] Regenerate the services from the Mockoon branch contract after T105 and T106, so the header hashes follow the new spec (knock-on of M1) — `S/services/**` (+ `T/services/**`)
+  - Generated by `generate_services.py`: `python3 S/services/codegen/generate_services.py --spec ../empower-hub/repos/Mockoon/specs/VMS-Kiosk/VmsKiosk_v1.yaml`, then the same with `--check`. Needs PyYAML from a scratchpad venv.
+  - Expected diff: every header hash, plus the `LocationsApiService` KDoc only if it carries the detail description; nothing else. Anything more: stop and report.
+
+## Convergence 1 — android (2026-12-22)
+
+> From `/speckit-converge`, VMS.Kiosk.Mobile at `41a51309`. Two LOW findings.
+
+- [ ] T112 [android] [P] Menu-disabled top bar preview at landscape width, not portrait (T068, T069; plan Complexity Tracking, landscape only) (contradicts) — `A/session/location/components/SessionLocationTopBar.kt` (`:82-86`) (`generate-previews`)
+  ```kotlin
+  // before
+  @Preview(widthDp = 834)
+  private fun SessionLocationTopBarMenuDisabledPreview() { … }
+  // after
+  @Preview(widthDp = 1194)
+  private fun SessionLocationTopBarMenuDisabledPreview() { … }
+  ```
+- [ ] T113 [android] [P] [US4] KDocs match the one-step Set Location and the CheckPoint App frames (T061–T063; design.md header) (partial) — `A/session/location/SessionLocationScreen.kt` (`:49-52`), `A/session/location/SessionLocationExtraTestTags.kt` (`:7`), `A/session/location/SessionLocationEffects.kt` (`:12`)
+  ```kotlin
+  // before
+   * Location select (Figma 269953 `2290:21613`): the clock, … and Set Location at the end of the content.
+      /** The first-load page loader and the Set Location scrim. */
+  /** Shows each `SetLocationFailed` as a snackbar, replacing one already up. */
+  // after
+   * Location select (CheckPoint App `1:19111`, `1:19136`): the clock, … and Set Location at the bottom right.
+      /** The first-load page loader. */
+  /** Shows the restart re-check's "Invalid location" as a snackbar, replacing one already up; `Failed` shows none. */
+  ```
+
+## Convergence 1 — ios (2026-12-22)
+
+> From `/speckit-converge`, VMS.Kiosk.Mobile at `41a51309`. Two LOW findings; I1 is visible on screen and outside the design-sensor crops (`1:19120`, `1:19145`), so check it in the T100 screenshots.
+
+- [ ] T114 [ios] [US1] Location select clock block matches Home's: no gap between time and date, both lines `textBaseSecondary` (design.md §1, §2; Figma `1:19136`) (contradicts) — `I/Screens/Session/Location/Views/SessionLocationClockView.swift` (`:20-27`)
+  ```swift
+  // before
+              VStack(alignment: .leading, spacing: KioskTheme.spacing.xxs) {
+                  Text(verbatim: clock.time)
+                      .kioskFont(KioskTheme.type.h1)
+                      .accessibilityIdentifier(tags.CLOCK)
+                  Text(verbatim: clock.date)
+                      .kioskFont(KioskTheme.type.h2)
+                      .foregroundStyle(KioskTheme.colors.textBaseSecondary)
+                      .accessibilityIdentifier(tags.DATE)
+              }
+  // after
+              VStack(alignment: .leading, spacing: 0) {
+                  Text(verbatim: clock.time)
+                      .kioskFont(KioskTheme.type.h1)
+                      .accessibilityIdentifier(tags.CLOCK)
+                  Text(verbatim: clock.date)
+                      .kioskFont(KioskTheme.type.h2)
+                      .accessibilityIdentifier(tags.DATE)
+              }
+              .foregroundStyle(KioskTheme.colors.textBaseSecondary)
+  ```
+- [ ] T115 [ios] [P] [US2] Home KDoc cites the CheckPoint App frame, not Kiosk 2.0 (spec Clarification 2026-12-17; design.md header) (contradicts) — `I/Screens/Session/Home/SessionHomeView.swift` (`:4`)
+  ```swift
+  // before
+  /// The location Home (Figma 269953 `2763:14362`): the clock on the location's time, then "Welcome to" the
+  // after
+  /// The location Home (CheckPoint App Figma `1:19148`): the clock on the location's time, then "Welcome to" the
+  ```
