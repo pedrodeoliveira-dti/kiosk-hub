@@ -25,14 +25,13 @@
 **Language Selection**
 *   Changing the language keeps what the visitor already entered on that step.
 *   The selector offers English, French and Spanish.
-*   The selected language applies to the whole Kiosk session, not only to the current flow: it stays selected on every following step and flow until the session ends.
-*   The chosen language stays until someone picks another one or the kiosk signs out. It does not reset between visitors or after inactivity.
-*   **When the language resets** (goes back to the default):
-    *   **The visitor finishes.** For example, after the check-in or check-out confirmation screen times out or is dismissed.
-    *   **The visitor goes idle.** An inactivity timer (60–120 s is typical) restarts on every touch. When it fires, the app returns to the welcome screen and resets the language.
-    *   **The visitor cancels.** For example, they tap "Start over" or the Home button.
-    *   **The app launches or returns to the foreground.** This covers crashes, restarts and Guided Access interruptions.
-    *   **The welcome screen appears.** The reset runs when that screen appears. This is the safety net: whatever path someone takes back to the start, they get the default.
+*   The selected language applies only to the flow in progress: it stays selected on every following step of that flow. When the flow ends and the app returns to the welcome screen, the language goes back to the default, English.
+*   The chosen language resets to English on these conditions:
+    1.  **The visitor finishes.** For example, after the check-in or check-out confirmation screen times out or is dismissed.
+    2.  **The visitor goes idle.** Set an inactivity timer (60–120s is typical) that restarts on every touch. When it fires, return to the welcome screen and reset.
+    3.  **The visitor cancels.** For example, they tap "Start over" or the Home button.
+    4.  **The app launches or returns to the foreground.** This catches crashes, restarts and Guided Access interruptions.
+    5.  **The welcome screen appears.** Reset in that screen's appear handler. This is the safety net: whatever path someone takes back to the start, they get the default.
 *   Translations of the French and Spanish texts are added later, outside this PBI.
 
 ## Acceptance Criteria
@@ -48,10 +47,10 @@
 *   Then the screen text changes to that language
 *   And what they already entered on that step is kept
 
-**Scenario 3: Language stays for the whole session**
+**Scenario 3: Language stays for the whole flow**
 *   Given the visitor picked a language in the selector
-*   When they move to another step or start another flow in the same session
-*   Then the screens are shown in the language they picked
+*   When they move to another step of the flow in the same session
+*   Then the screens are shown in the chosen language
 *   And the selector shows that language
 
 **Scenario 4: Fixed bottom action bar**
@@ -83,4 +82,10 @@
 *   Given the visitor is on any step
 *   When they tap Cancel in the bottom bar
 *   Then the existing cancel confirmation dialog opens
+
+**Scenario 9: Language resets when the flow ends**
+*   Given the visitor picked French or Spanish in the selector
+*   When the flow ends, is cancelled or times out for inactivity
+*   Then the welcome screen opens in English
+*   And the selector shows English
 
