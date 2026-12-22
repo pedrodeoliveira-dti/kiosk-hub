@@ -31,6 +31,7 @@
 - 2026-12-22 — converge android: Convergence 1 added, 2 tasks at 41a51309 (approved in chat)
 - 2026-12-22 — converge ios: Convergence 1 added, 2 tasks at 41a51309 (approved in chat)
 - 2026-12-22 — converge mockoon: converged at f20b211
+- 2026-12-22 — converge shared: converged at 41a51309 + the uncommitted Convergence 1 changes (T107–T111; working tree read)
 
 **Plan**: [plan.md](plan.md) (Approved 2026-12-21) · **Design**: [design.md](design.md) · **Lanes**: mockoon, shared, android, ios · **Branch**: `feature/ADO-429062-local-time-home-buttons-set-location` (app, Mockoon, hub)
 
@@ -1186,7 +1187,7 @@ Done in the hub, not the app repo.
 
 > From `/speckit-converge`, VMS.Kiosk.Mobile at `41a51309`. S1 (MEDIUM) is outside the plan's "Repo docs" line (plan.md:192); the user chose to add it here (2026-12-22, in chat). All five tasks are docs, KDoc or a regeneration: no new tests under the Test policy; validation is the existing `:shared:allTests` and `ktlintCheck detekt`.
 
-- [ ] T107 [shared] Rewrite requirements §4.1–§4.2 to what the code does now: Set Location keeps the listed item with no request; "Invalid location" only from the restart re-check; no company name; ISN Contractor at every location (FR-004, FR-008, FR-009, FR-013) (missing) — `docs/plans/kiosk-native-rewrite/requirements.md` (`:103-118`)
+- [X] T107 [shared] Rewrite requirements §4.1–§4.2 to what the code does now: Set Location keeps the listed item with no request; "Invalid location" only from the restart re-check; no company name; ISN Contractor at every location (FR-004, FR-008, FR-009, FR-013) (missing) — `docs/plans/kiosk-native-rewrite/requirements.md` (`:103-118`)
   ```markdown
   # before
   - On Set Location, load `GET /locations/{locationId}` and keep it for the session: time zone, visitor
@@ -1202,7 +1203,7 @@ Done in the hub, not the app repo.
   - Buttons, one centred column: New Visitor, Prescheduled or Returning Visitor, ISN Contractor (every
     location; badging only drives QuickCheck), Check Out.
   ```
-- [ ] T108 [shared] [P] Screen map: Set Location is no longer a `gate`; Home has no `location` gate call, no zone abbreviation, no company subtitle or binding, no `visible` rule on ISN Contractor (FR-004, FR-008, FR-009, FR-013) (missing) — `docs/plans/kiosk-native-rewrite/screen-map/screens.yaml` (`:415-425`, `:457-524`)
+- [X] T108 [shared] [P] Screen map: Set Location is no longer a `gate`; Home has no `location` gate call, no zone abbreviation, no company subtitle or binding, no `visible` rule on ISN Contractor (FR-004, FR-008, FR-009, FR-013) (missing) — `docs/plans/kiosk-native-rewrite/screen-map/screens.yaml` (`:415-425`, `:457-524`)
   ```yaml
   # before
           pattern: gate
@@ -1220,7 +1221,8 @@ Done in the hub, not the app repo.
           # company-name subtitle and its binding removed; ISN Contractor has no `visible` rule
   ```
   - Validation: `npm run page` in the screen-map folder parses it with no error.
-- [ ] T109 [shared] [P] [US4] KDocs say the failure effect now comes only from the restart rejection; keep `Failed` and `of()`, which `SessionShellLocationCheck` and the Android toast still use (contracts/session-location-home.md, Effect row; T037) (partial) — `S/session/location/SessionLocationEffect.kt` (`:4`), `S/session/location/SessionLocationSetFailure.kt` (`:5`, `:10`)
+  - **Done 2026-12-22.** `npm run page` does not parse the YAML (the page fetches it at runtime), so the check was `npx yaml@2 valid` (exit 0) plus a parse of the `location-select` and `home` entries: Set Location `pattern: none`; Home calls `session` (background) and `location` (`cached`, the documented mode for data already in memory; the renderer still reads the detail, which returns the same setup); no `visible` rule. Also in this task, because they stated the same old behaviour: the Home button labels now match the app strings (New Visitor, Prescheduled or Returning Visitor, ISN Contractor, Check Out); the Home 404 lever became Harbor Office `…0003`; the Location select badging binding and the Register type step's "since the location gate" trigger were reworded. Not changed: `placement: hero` still draws tiles; a one-column Home is a renderer change, out of scope.
+- [X] T109 [shared] [P] [US4] KDocs say the failure effect now comes only from the restart rejection; keep `Failed` and `of()`, which `SessionShellLocationCheck` and the Android toast still use (contracts/session-location-home.md, Effect row; T037) (partial) — `S/session/location/SessionLocationEffect.kt` (`:4`), `S/session/location/SessionLocationSetFailure.kt` (`:5`, `:10`)
   ```kotlin
   // before
       /** Set Location kept no location; the screen stays as it was and shows a toast for [failure]. */
@@ -1229,7 +1231,7 @@ Done in the hub, not the app repo.
       /** The location a restart put back is gone: the screen opens with the toast for [failure]. */
   /** Why a location was rejected: a 404 is [InvalidLocation]; [Failed] is any other error, which the restart re-check ignores. */
   ```
-- [ ] T110 [shared] [P] [US4] `KioskLocation` is built from a list item too (data-model.md, Mapping to `KioskLocation`; T034) (partial) — `S/session/core/KioskLocationModels.kt` (`:7-11`)
+- [X] T110 [shared] [P] [US4] `KioskLocation` is built from a list item too (data-model.md, Mapping to `KioskLocation`; T034) (partial) — `S/session/core/KioskLocationModels.kt` (`:7-11`)
   ```kotlin
   // before
    * Everything the kiosk keeps once a location is set: the `LocationConfiguration` schema of
@@ -1238,9 +1240,11 @@ Done in the hub, not the app repo.
    * Everything the kiosk keeps once a location is set: a `GET /locations` item with its setup (Set Location) or
    * `GET /locations/{id}` (restart re-check). Not a wire model: …
   ```
-- [ ] T111 [shared] Regenerate the services from the Mockoon branch contract after T105 and T106, so the header hashes follow the new spec (knock-on of M1) — `S/services/**` (+ `T/services/**`)
+- [X] T111 [shared] Regenerate the services from the Mockoon branch contract after T105 and T106, so the header hashes follow the new spec (knock-on of M1) — `S/services/**` (+ `T/services/**`)
   - Generated by `generate_services.py`: `python3 S/services/codegen/generate_services.py --spec ../empower-hub/repos/Mockoon/specs/VMS-Kiosk/VmsKiosk_v1.yaml`, then the same with `--check`. Needs PyYAML from a scratchpad venv.
   - Expected diff: every header hash, plus the `LocationsApiService` KDoc only if it carries the detail description; nothing else. Anything more: stop and report.
+  - **Done 2026-12-22**, from Mockoon `f20b211` (PyYAML 6.0.3 in a scratchpad venv). `--check` before: stale; after: "Generated services are up to date". 37 files, each exactly one line: header `sha256 5e0d4e2ed0414074` → `99513121486a860f`. No file added or removed; no KDoc change.
+  - Phase validation (T107–T111), real results: `:shared:allTests` BUILD SUCCESSFUL (Android Studio JDK 25); `ktlintCheck detekt --continue`, `:composeApp:assembleInternalDebug` and `:shared:linkDebugFrameworkIosSimulatorArm64` BUILD SUCCESSFUL (JDK 17).
 
 ## Convergence 1 — android (2026-12-22)
 
