@@ -528,9 +528,9 @@ Contract first, then the mock, then the levers doc (mockoon profile `## Architec
     - US1 S5 and US4 S2 are Outlines with `@env-mock` Examples only (Harbor Office; North Gate and Refinery Main Entrance), because the spec verifies this work item against Mockoon; each says so in a comment. US1 S5 keeps the spec's log line ("the app logs that the location's time zone could not be resolved"). US4 S3 says "top bar", not the iPad's navigation bar, since the rule holds on both platforms (FR-006).
     - Not added, because T042 does not list it: US1 S2 (Home shows the location's time after Set Location, with daylight saving) has no scenario of its own in `location.feature`; the existing "header clock follows the location's time zone" covers the Location select clock only.
     - Titles are unique across `acceptance/*.feature`. Nothing in the repo parses the feature files.
-- [ ] T043 [shared] Lane validation (kmp `## Build, lint and test` → shared): `./gradlew :shared:allTests`, `./gradlew ktlintCheck detekt --continue`, `./gradlew :composeApp:assembleInternalDebug`, `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64`, `./gradlew :composeApp:koverVerifyMain :shared:koverVerifyMain --continue`. Run after 2a (with android T050, T052, T053, T055, T056) and again after 2b (with android T058–T064). kmp gate 4's iOS app build cannot pass in this lane (the Swift call sites are ios-lane tasks): report it as `Not run — deferred to T101`, never as passed.
+- [X] T043 [shared] Lane validation (kmp `## Build, lint and test` → shared): `./gradlew :shared:allTests`, `./gradlew ktlintCheck detekt --continue`, `./gradlew :composeApp:assembleInternalDebug`, `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64`, `./gradlew :composeApp:koverVerifyMain :shared:koverVerifyMain --continue`. Run after 2a (with android T050, T052, T053, T055, T056) and again after 2b (with android T058–T064). kmp gate 4's iOS app build cannot pass in this lane (the Swift call sites are ios-lane tasks): report it as `Not run — deferred to T101`, never as passed.
   - **2b run 2026-12-22, not done: the Android build is red by plan.** Real results: generator `--check` clean; `:shared:allTests` passes (Android Studio JDK 25); `ktlintCheck detekt --continue` passes and `:shared:linkDebugFrameworkIosSimulatorArm64` passes (JDK 17); `:shared:koverVerifyMain` passes (JDK 25). `:composeApp:assembleInternalDebug` fails with the same 13 errors in `A/session/location/SessionLocationClockFormat.kt`, `SessionLocationScreen.kt` and `components/SessionLocationPickerSheet.kt`, so `:composeApp:koverVerifyMain` never starts (the same compile failure) and `:composeApp:testInternalDebugUnitTest` was not run for the same reason. The iOS app build is `Not run — deferred to T101`.
-  - Run this task again, with every command above, after android T059–T064 (`shared` + `android` in one session, hub §11) and tick it then.
+  - **Done 2026-12-22, second run, `shared` + `android` in one session (after android T059–T064).** Generator `--check` clean; `:shared:allTests` passes (JDK 25); `ktlintCheck detekt --continue` passes and `:shared:linkDebugFrameworkIosSimulatorArm64` passes (JDK 17); `:composeApp:assembleInternalDebug` passes now; `:composeApp:koverVerifyMain :shared:koverVerifyMain --continue` passes (JDK 25) after `SessionReopenAfterSignOutTest` was fixed (see T073). The iOS app build is `Not run — deferred to T101`.
 
 **Checkpoint**: shared builds for Android and links for iOS. The `android` and `ios` lanes can run in parallel sessions.
 
@@ -685,7 +685,7 @@ Session A (`shared+android` allowed). Kit first, then Home (needs 2a only), then
 ### User Story 1 / 4 — Location select (needs Phase 2b)
 
   - Done 2026-12-21 (`hub kiosk-translation`). Nothing else read the key. iOS still has `SessionHome.clockTime` (no Swift reader left) until T094, so key parity is off by one until then. The workbook is T102.
-- [ ] T058 [android] [US4] Test first: the loader, the toast and the controls, against the new option shape (Evidence rows 12, 15):
+- [X] T058 [android] [US4] Test first: the loader, the toast and the controls, against the new option shape (Evidence rows 12, 15):
   - `SessionLocationLoaderTest`: `isSettingLocation` gives no loader;
   - `SessionLocationFailureToastTest`: `InvalidLocation` keeps its toast, `Failed` gives none. The test is updated, not removed as the plan said, because it still covers the remaining mapping;
   - `SessionLocationControlsTest`: option fixtures carry a `KioskLocation`.
@@ -696,7 +696,8 @@ Session A (`shared+android` allowed). Kit first, then Home (needs 2a only), then
   fun of_settingTheLocation_showsNoLoader() =
       assertNull(SessionLocationLoader.of(loaded.copy(selectedId = northGate.id, isSettingLocation = true)))
   ```
-- [ ] T059 [android] [US1] The Location select clock reads the shared text: device zone before a pick, then the picked location's (FR-002, FR-003, FR-004). The minute tick is unchanged — `A/session/location/RememberSessionLocationClock.kt`
+  - Done 2026-12-22. The three test files build their option from `FakeKioskSession.northGate`. `SessionLocationLoaderTest`: `isSettingLocation` gives no loader (replaces the overlay test). `SessionLocationFailureToastTest`: `InvalidLocation` keeps its toast and `Failed` gives none. `SessionLocationControlsTest`: fixtures only, its cases are unchanged. Written before the code; the red state was a compile error (the old option shape), not a failed assertion.
+- [X] T059 [android] [US1] The Location select clock reads the shared text: device zone before a pick, then the picked location's (FR-002, FR-003, FR-004). The minute tick is unchanged — `A/session/location/RememberSessionLocationClock.kt`
   ```kotlin
   // before
   internal fun rememberSessionLocationClock(picked: SessionLocationOption?): SessionLocationClockText {
@@ -707,14 +708,16 @@ Session A (`shared+android` allowed). Kit first, then Home (needs 2a only), then
   internal fun rememberSessionLocationClock(picked: SessionLocationOption?): SessionClockText {
       return SessionClockText.at(now.toEpochMilli(), picked?.location?.timeZone)
   ```
-- [ ] T060 [android] [US1] Remove the Android Location clock formatter, its text type and its test; `components/SessionLocationClock.kt` and `SessionLocationScreen.kt` take `SessionClockText` — `A/session/location/SessionLocationClockFormat.kt`, `…/SessionLocationClockText.kt`, `AT/session/location/SessionLocationClockFormatTest.kt`, `A/session/location/components/SessionLocationClock.kt` (`:17`)
+  - Done 2026-12-22. The composable keeps its minute tick and returns `SessionClockText.at(now.toEpochMilli(), picked?.location?.timeZone)`: no locale, no patterns, no `ZoneId` left on the Android side.
+- [X] T060 [android] [US1] Remove the Android Location clock formatter, its text type and its test; `components/SessionLocationClock.kt` and `SessionLocationScreen.kt` take `SessionClockText` — `A/session/location/SessionLocationClockFormat.kt`, `…/SessionLocationClockText.kt`, `AT/session/location/SessionLocationClockFormatTest.kt`, `A/session/location/components/SessionLocationClock.kt` (`:17`)
   ```kotlin
   // before
   internal fun SessionLocationClock(clock: SessionLocationClockText, modifier: Modifier = Modifier) {
   // after
   internal fun SessionLocationClock(clock: SessionClockText, modifier: Modifier = Modifier) {
   ```
-- [ ] T061 [android] [US4] The loader covers only the list load (research R3; plan android "no Set Location loader") — `A/session/location/SessionLocationLoader.kt`
+  - Done 2026-12-22. Deleted the formatter, `SessionLocationClockText` and `SessionLocationClockFormatTest`. `SessionLocationClock` (and its preview) takes `SessionClockText`. The zone and format cases they covered are in `SessionClockTextTest` and the `androidHostTest` locale test (T016).
+- [X] T061 [android] [US4] The loader covers only the list load (research R3; plan android "no Set Location loader") — `A/session/location/SessionLocationLoader.kt`
   ```kotlin
   // before
       Page, Overlay;
@@ -726,7 +729,8 @@ Session A (`shared+android` allowed). Kit first, then Home (needs 2a only), then
           fun of(state: SessionLocationState): SessionLocationLoader? =
               if (state.load == SessionLocationLoad.Loading) Page else null
   ```
-- [ ] T062 [android] [US4] "Invalid location" stays for the re-check; the `Failed` toast and its Try Again go (research R3) — `A/session/location/SessionLocationFailureToast.kt`, `A/session/location/SessionLocationEffects.kt` (`:24-35`)
+  - Done 2026-12-22. The enum has one case, `Page`; `FullScreenLoader`'s `overlay` option is still there for its other callers.
+- [X] T062 [android] [US4] "Invalid location" stays for the re-check; the `Failed` toast and its Try Again go (research R3) — `A/session/location/SessionLocationFailureToast.kt`, `A/session/location/SessionLocationEffects.kt` (`:24-35`)
   ```kotlin
   // before
   internal data class SessionLocationFailureToast(@StringRes val message: Int, @StringRes val actionLabel: Int?) {
@@ -740,7 +744,8 @@ Session A (`shared+android` allowed). Kit first, then Home (needs 2a only), then
           }
   // Effects: `val toast = SessionLocationFailureToast.of(effect.failure) ?: return@collect`; no actionLabel, no retry
   ```
-- [ ] T063 [android] [US4] Set Location at the bottom right of the content, out of the centred form; the overlay loader goes (design.md §1, §4; Figma `1:19120`, `1:19145`; FR-006, FR-007) — `A/session/location/SessionLocationScreen.kt` (`:90-92`, `:108-154`)
+  - Done 2026-12-22. `of(...)` returns `null` for `Failed`, with a one-line reason; no `actionLabel`, no snackbar action, no retry dispatch. `SessionLocationHost`'s KDoc now says the snackbar is the restart re-check's "Invalid location". The shared `SessionLocationSetFailure.Failed` and its `of` stay for ios T093 to decide (no producer in `shared`).
+- [X] T063 [android] [US4] Set Location at the bottom right of the content, out of the centred form; the overlay loader goes (design.md §1, §4; Figma `1:19120`, `1:19145`; FR-006, FR-007) — `A/session/location/SessionLocationScreen.kt` (`:90-92`, `:108-154`)
   ```kotlin
   // before (inside the weighted, centred form column)
               KioskButton(…, variant = KioskButtonVariant.Large, enabled = state.canSetLocation, modifier = Modifier.align(Alignment.End))
@@ -751,14 +756,16 @@ Session A (`shared+android` allowed). Kit first, then Home (needs 2a only), then
               onClick = { onAction(SessionLocationAction.SetLocationTapped) }, testTag = SessionLocationTestTags.SET_LOCATION,
               variant = KioskButtonVariant.Large, enabled = state.canSetLocation, modifier = Modifier.align(Alignment.End))
   ```
-- [ ] T064 [android] [P] Preview option fixtures carry a `KioskLocation` (reuse `FakeKioskSession.northGate` and `.refineryMainEntrance`, `S/session/core/FakeKioskSession.kt:49`, `:91`). Drop the `isSettingLocation` preview state — `A/session/location/SessionLocationScreen.kt` (`:161-181`), `A/session/location/components/SessionLocationPickerSheet.kt` (`:92-93`)
+  - Done 2026-12-22. Set Location is the page column's last child, after the weighted form: bottom, trailing. The overlay `FullScreenLoader` branch is gone from the screen.
+- [X] T064 [android] [P] Preview option fixtures carry a `KioskLocation` (reuse `FakeKioskSession.northGate` and `.refineryMainEntrance`, `S/session/core/FakeKioskSession.kt:49`, `:91`). Drop the `isSettingLocation` preview state — `A/session/location/SessionLocationScreen.kt` (`:161-181`), `A/session/location/components/SessionLocationPickerSheet.kt` (`:92-93`)
   ```kotlin
   // before
       SessionLocationOption(id = "11111111-0000-4000-8000-000000000001", name = "North Gate", utcOffsetMinutes = -300),
   // after
       SessionLocationOption(id = FakeKioskSession.northGate.id, name = "North Gate", location = FakeKioskSession.northGate),
   ```
-- [ ] T065 [android] [US4] Remove the dead keys (`hub kiosk-translation`; design.md §7). "Invalid location" stays. iOS T096 removes the same keys — `composeApp/src/main/res/values/strings_session_location.xml` (`:9-10`, `:26-27`)
+  - Done 2026-12-22. Both files use `FakeKioskSession.northGate` and `.refineryMainEntrance`; the `isSettingLocation` preview state is removed. The state provider now has six states: loading, loaded, North Gate picked, Refinery picked, empty, failed.
+- [X] T065 [android] [US4] Remove the dead keys (`hub kiosk-translation`; design.md §7). "Invalid location" stays. iOS T096 removes the same keys — `composeApp/src/main/res/values/strings_session_location.xml` (`:9-10`, `:26-27`)
   ```xml
   <!-- before -->
       <string name="session_location_clock_time_pattern" translatable="false">h:mm a</string>
@@ -768,6 +775,7 @@ Session A (`shared+android` allowed). Kit first, then Home (needs 2a only), then
   <!-- after: the four removed -->
   ```
 
+  - Done 2026-12-22 (`hub kiosk-translation`). The four keys are removed and nothing else read them. iOS still has its Location twins until T096 and `SessionHome.clockTime` until T094, so key parity is off until the iOS lane runs. The workbook is T102.
 ### Closing (UI lane)
 
 - [X] T066 [android] Repo doc. The `KioskButton` registry row (`:226`) gains `largeSecondary` and `outlinedLarge`. Add the `bordersButtonPrimary` token, `surfaceButtonSecondaryBold` in the kit palette, `homeButtonColumnWidth` and `homeClockToWelcomeGap`. Collect the design.md §2 flags for the PR's *Design-system deviations*. iOS T099 checks the row matches the Swift API (kmp quality gate 12; research R7) — `docs/design-system.md`
@@ -775,8 +783,8 @@ Session A (`shared+android` allowed). Kit first, then Home (needs 2a only), then
   | — (kiosk kit button) | … | `ui/kit/core/controls/KioskButton.kt` | `DesignSystem/Core/Controls/KioskButton.swift` | Every kiosk button; pick the look with `variant` (`large`, `largeSecondary` dark grey, `actionBar` default, `small`, `text`, `outlinedWide`, `outlinedLarge` 64 tall, fills its parent). … |
   ```
   - Done 2026-12-21. The registry row also names the CheckPoint App node `1:19158` and the two colours the new variants use. `docs/design-system.md` §8 gains a short paragraph on the kiosk kit's `KioskDimens` with the two Home measurements: the doc never mentioned it. Flags for the PR's *Design-system deviations*: the **Flag** rows of design.md §2 (raw `#000000`, `#2355e7`, near-white labels; `Surface/button` not in `SemanticColors`; the ISN Contractor near-white border not drawn 🟡), plus `bordersButtonPrimary` still unconfirmed in Odyssey (T010).
-- [ ] T067 [android] [P] Confirm no other Android caller uses a removed key or `SessionHomeClock` (`grep` in `composeApp/src`), so key parity with iOS stays (`hub kiosk-translation`).
-  - Partly done 2026-12-21 (Home): `composeApp/src` no longer uses `SessionHomeClock`, `contractorBadgingEnabled`, `SessionHomeTiles`, `ic_assigned`, `session_home_time_with_zone` or `SessionHomeClockFormat`. **Open**: the Location keys, after T065.
+- [X] T067 [android] [P] Confirm no other Android caller uses a removed key or `SessionHomeClock` (`grep` in `composeApp/src`), so key parity with iOS stays (`hub kiosk-translation`).
+  - Done 2026-12-22. Home part 2026-12-21: `composeApp/src` no longer uses `SessionHomeClock`, `contractorBadgingEnabled`, `SessionHomeTiles`, `ic_assigned`, `session_home_time_with_zone` or `SessionHomeClockFormat`. Location part, after T065: it no longer uses `SessionLocationClockText`, `SessionLocationClockFormat`, `session_location_clock_time_pattern`, `session_location_clock_date_pattern`, `session_location_set_failed` or `session_location_try_again`.
 - [X] T068 [android] [P] Remove the portrait previews (landscape only, plan Complexity Tracking): `SessionHomeScreen.kt:101-114`, `SessionHomeWelcome.kt:72-81` (738 wide), `SessionLocationScreen.kt:192+`. The North Gate preview now shows four buttons — `A/session/home/…`, `A/session/location/…`
   ```kotlin
   // before
@@ -786,12 +794,13 @@ Session A (`shared+android` allowed). Kit first, then Home (needs 2a only), then
   ```
   - Done 2026-12-21. Also removed `SessionHomeTopBarPortraitPreview`, an 834-wide duplicate inside the task's folders. Kept `SessionLocationTopBarMenuDisabledPreview`: it is the menu-disabled state, not a portrait one. With the long-name Welcome preview gone, no preview covers a long location name; one at 1098 wide could bring that case back.
 - [ ] T069 [android] Previews at tablet size, **landscape only** (`generate-previews`): Home (Refinery, North Gate, no location), Location select (nothing picked, picked, empty, failed), kit demo buttons.
-  - Partly done 2026-12-21 (Home and kit demo), through the repo's `generate-previews` rules: the Home screen has a state provider at 1194 × 834 (Refinery, North Gate, no location), and the clock, welcome and actions previews and the kit demo buttons compile. None has been rendered. **Open**: Location select (nothing picked, picked, empty, failed), after T063–T064.
-- [ ] T070 [android] design-sensor against the design.md baselines, Android advisory: `1:19148`, `1:19151`, `1:19155`, `1:19158`, `1:19111`, `1:19120`, `1:19136`, `1:19145`, on the Figma-sized AVD in landscape. The crops are the reliable targets.
-- [ ] T071 [android] Screenshots of Home and Location select on the reference Android tablet, **landscape**. Use the same step, mock data and device zone as the iPad; note the device zone.
-- [ ] T072 [android] Keyboard check on Location select: only the filter field opens it, as today. Idle timer not applicable: neither screen is watched (quickstart), so `+mock-fast-timers` is not needed.
-- [ ] T073 [android] Lane validation (kmp `## Build, lint and test` → android): `./gradlew :composeApp:testInternalDebugUnitTest :composeApp:assembleInternalDebug`, `./gradlew ktlintCheck detekt --continue`.
+  - Partly done 2026-12-21 (Home and kit demo), through the repo's `generate-previews` rules: the Home screen has a state provider at 1194 × 834 (Refinery, North Gate, no location), and the clock, welcome and actions previews and the kit demo buttons compile. None has been rendered. Location select, 2026-12-22: the six states above (nothing picked, two picked, empty, failed, loading) compile as one 1194 × 834 provider and the picker sheet previews follow the fake locations. **Open**: nothing is rendered yet: the repo has no preview renderer, so it needs a look in Android Studio's Split view (the checklist of `generate-previews`).
+- [ ] T070 [android] design-sensor against the design.md baselines, Android advisory: `1:19148`, `1:19151`, `1:19155`, `1:19158`, `1:19111`, `1:19120`, `1:19136`, `1:19145`, on the Figma-sized AVD in landscape. The crops are the reliable targets. → `/speckit-smoke-tests android` ticks it when the evidence is recorded.
+- [ ] T071 [android] Screenshots of Home and Location select on the reference Android tablet, **landscape**. Use the same step, mock data and device zone as the iPad; note the device zone. → `/speckit-smoke-tests android` ticks it when the evidence is recorded.
+- [ ] T072 [android] Keyboard check on Location select: only the filter field opens it, as today. Idle timer not applicable: neither screen is watched (quickstart), so `+mock-fast-timers` is not needed. → `/speckit-smoke-tests android` ticks it when the evidence is recorded.
+- [X] T073 [android] Lane validation (kmp `## Build, lint and test` → android): `./gradlew :composeApp:testInternalDebugUnitTest :composeApp:assembleInternalDebug`, `./gradlew ktlintCheck detekt --continue`.
 
+  - Done 2026-12-22. `:composeApp:testInternalDebugUnitTest` (JDK 25), `:composeApp:assembleInternalDebug` and `ktlintCheck detekt --continue` (JDK 17) pass. The first run failed one test, `SessionReopenAfterSignOutTest` (expected 90, was 5): the T030 regeneration made `FakeSessionsApiService` default to the fast-timers sample, and the shared session tests were fixed then, but this composeApp test could not run until now. Fixed the same way (the fake returns `KioskSamples.sessionAcme` explicitly) — `AT/session/open/SessionReopenAfterSignOutTest.kt`, a file no task names; reported here and in the commit.
 ## Lane: ios
 
 Session B, parallel to android once Phase 2a is in (Home) and 2b (Location select). No `project.pbxproj` edits: synchronized groups pick up new and deleted files.
@@ -967,7 +976,7 @@ Session B, parallel to android once Phase 2a is in (Home) and 2b (Location selec
 
 ### User Story 1 / 4 — Location select (needs Phase 2b)
 
-- [ ] T089 [ios] [US4] Test first (Evidence row 13; FR-006):
+- [X] T089 [ios] [US4] Test first (Evidence row 13; FR-006):
   - the toolbar tag assertion (`:118`) goes, and only `SET_LOCATION` remains (`:116`);
   - `isSettingLocation` gives no loader (`:37`);
   - the clock-zone tests (`:54-94`) are replaced by one test that the view shows `SessionClockText.at(…, picked.location.timeZone)`;
@@ -982,14 +991,16 @@ Session B, parallel to android once Phase 2a is in (Home) and 2b (Location selec
   // after
           #expect(SessionLocationView.loader(for: state(selectedId: northGate.id, isSettingLocation: true)) == nil)
   ```
-- [ ] T090 [ios] [US4] One Set Location: the `.confirmationAction` item and `setLocationTag` go (FR-006, research R8) — `I/Screens/Session/Location/Views/SessionLocationToolbar.swift` (`:4-5`, `:11`, `:32-40`)
+  - Done 2026-12-22. Option fixtures come from `FakeKioskSession.companion.northGate` and `.refineryMainEntrance`. The loader test now says only the list load covers the screen. The clock-zone tests are replaced by one: `SessionLocationClockView.clock(at:for:)` gives 9:18 AM for North Gate (Central), 7:18 AM for Refinery (Pacific) and the shared device-zone text for no pick. The toast tests follow T093 (`.failed` is nil; `.invalidLocation` has no action label). The toolbar tag assertion is gone. Not added: a Swift test for an unresolved zone, because `KioskLocation.doCopy` needs every field and the shared `SessionClockText` tests cover it. Written before the code (the red state was a compile error).
+- [X] T090 [ios] [US4] One Set Location: the `.confirmationAction` item and `setLocationTag` go (FR-006, research R8) — `I/Screens/Session/Location/Views/SessionLocationToolbar.swift` (`:4-5`, `:11`, `:32-40`)
   ```swift
   // before
       static let setLocationTag = "\(SessionLocationTestTags.shared.SET_LOCATION).toolbar"
           ToolbarItem(placement: .confirmationAction) { Button { onAction(SessionLocationActionSetLocationTapped.shared) } … }
   // after: both removed; the KDoc keeps the menu only
   ```
-- [ ] T091 [ios] [US4] Set Location moves out of the form to the bottom-trailing corner of the content; the overlay loader and the toast's retry go (design.md §1, §4; Figma `1:19120`, `1:19145`; FR-006, FR-007; research R3) — `I/Screens/Session/Location/Views/SessionLocationForm.swift` (`:46-52`), `I/Screens/Session/Location/SessionLocationView.swift` (`:16-27`, `:31-66`)
+  - Done 2026-12-22. The `.confirmationAction` item, `setLocationTag` and the second preview state are gone; the toolbar KDoc and its one preview ("Menu") show only the menu.
+- [X] T091 [ios] [US4] Set Location moves out of the form to the bottom-trailing corner of the content; the overlay loader and the toast's retry go (design.md §1, §4; Figma `1:19120`, `1:19145`; FR-006, FR-007; research R3) — `I/Screens/Session/Location/Views/SessionLocationForm.swift` (`:46-52`), `I/Screens/Session/Location/SessionLocationView.swift` (`:16-27`, `:31-66`)
   ```swift
   // before (form)
               KioskButton(text: .SessionLocation.setLocation, testTag: tags.SET_LOCATION, variant: .large, enabled: state.canSetLocation) { … }
@@ -1006,7 +1017,8 @@ Session B, parallel to android once Phase 2a is in (Home) and 2b (Location selec
   // loader(for:): `state.load == .loading ? .page : nil`; `.overlay` removed. toastHost: onAction no longer dispatches SetLocationTapped
   // 🔵 if KioskScaffold's content doesn't stack spacers this way, place the button with .overlay(alignment: .bottomTrailing)
   ```
-- [ ] T092 [ios] [US1] The Location select clock reads the shared text; the device-locale and fixed-offset code goes (FR-002–FR-004) — `I/Screens/Session/Location/Views/SessionLocationClockView.swift` (`:11-41`)
+  - Done 2026-12-22. `KioskScaffold` is called with `scrollable: false`: its spacers only fill a page that has the window's height, and the scaffold's default is a scroll view, where they collapse (the 🔵 fallback in the snippet would also have worked). Clock, spacer, form, spacer, Set Location (trailing). The overlay loader, `Loader.overlay` and the toast's retry are removed. **Not yet looked at on a device:** the placement is checked by T100 and T098.
+- [X] T092 [ios] [US1] The Location select clock reads the shared text; the device-locale and fixed-offset code goes (FR-002–FR-004) — `I/Screens/Session/Location/Views/SessionLocationClockView.swift` (`:11-41`)
   ```swift
   // before
       static func timeZone(for selected: SessionLocationOption?) -> TimeZone { … TimeZone(secondsFromGMT: Int(selected.utcOffsetMinutes) * 60) … }
@@ -1018,7 +1030,8 @@ Session B, parallel to android once Phase 2a is in (Home) and 2b (Location selec
               Text(verbatim: clock.time) …
               Text(verbatim: clock.date) …
   ```
-- [ ] T093 [ios] [US4] "Invalid location" stays; the `failed` toast and Try Again go (research R3). The host creates a toast only when `init?` succeeds — `I/Screens/Session/Location/SessionLocationFailureToast.swift`
+  - Done 2026-12-22. `clock(at:for:)` is a static helper so the test can read what the view shows; the body uses it inside the minute `TimelineView`. The device locale, the fixed-offset code and the three format helpers are gone.
+- [X] T093 [ios] [US4] "Invalid location" stays; the `failed` toast and Try Again go (research R3). The host creates a toast only when `init?` succeeds — `I/Screens/Session/Location/SessionLocationFailureToast.swift`
   ```swift
   // before
       let failure: SessionLocationSetFailure
@@ -1030,24 +1043,28 @@ Session B, parallel to android once Phase 2a is in (Home) and 2b (Location selec
       init?(failure: SessionLocationSetFailure) { guard failure == .invalidLocation else { return nil }; self.failure = failure }
               actionLabel: nil,
   ```
-- [ ] T094 [ios] [P] [US1] Remove the dead Home key, the same key Android T057 removes (`hub kiosk-translation`; design.md §7) — `I/Resources/Strings/SessionHome.xcstrings`
+  - Done 2026-12-22. `SessionLocationFailureToast` is `init?(failure:)` (nil for `.failed`) and no longer stores the failure, since only `.invalidLocation` can reach it; the host sets the toast only when the init succeeds, so a `.failed` effect does not clear a toast already up. `SessionLocationSetFailure.Failed` stays in `shared`, unused by both platforms: a follow-up for the shared lane.
+- [X] T094 [ios] [P] [US1] Remove the dead Home key, the same key Android T057 removes (`hub kiosk-translation`; design.md §7) — `I/Resources/Strings/SessionHome.xcstrings`
   ```json
   // before: "clockTime" : { … "%1$@ · %2$@" … }
   // after: entry removed
   ```
-- [ ] T095 [ios] [P] Swift call sites broken by `shared` 2b: option fixtures carry a `KioskLocation` from `FakeKioskSession.companion.northGate` and `.refineryMainEntrance`. Drop the secondary constructor's uses — `I/Screens/Session/Location/SessionLocationPreviewStates.swift` (`:7-14`)
+  - Done 2026-12-22 (`hub kiosk-translation`). The `clockTime` entry is removed; nothing in `iosApp` reads it.
+- [X] T095 [ios] [P] Swift call sites broken by `shared` 2b: option fixtures carry a `KioskLocation` from `FakeKioskSession.companion.northGate` and `.refineryMainEntrance`. Drop the secondary constructor's uses — `I/Screens/Session/Location/SessionLocationPreviewStates.swift` (`:7-14`)
   ```swift
   // before
           SessionLocationOption(id: "11111111-0000-4000-8000-000000000001", name: "North Gate", utcOffsetMinutes: -300)
   // after
           SessionLocationOption(id: FakeKioskSession.companion.northGate.id, name: "North Gate", location: FakeKioskSession.companion.northGate)
   ```
-- [ ] T096 [ios] [US4] Remove the dead Location keys, the same as Android T065; `invalidLocation` stays (`hub kiosk-translation`) — `I/Resources/Strings/SessionLocation.xcstrings`
+  - Done 2026-12-22. The `settingLocation` preview state is removed with its preview; `SessionLocationPreviewStates.state(...)` always passes `isSettingLocation: false`.
+- [X] T096 [ios] [US4] Remove the dead Location keys, the same as Android T065; `invalidLocation` stays (`hub kiosk-translation`) — `I/Resources/Strings/SessionLocation.xcstrings`
   ```json
   // before: "setLocationFailed" : { … }, "tryAgain" : { … }
   // after: both removed
   ```
 
+  - Done 2026-12-22 (`hub kiosk-translation`). `setLocationFailed` and `tryAgain` are removed from `SessionLocation.xcstrings`; both catalogs still parse as JSON. Android T057 and T065 removed the same keys, so parity is back. The workbook is T102.
 ### Closing (UI lane)
 
 - [ ] T097 [ios] Previews at tablet size, **landscape only** (`generate-previews`). Remove the portrait previews: `SessionHomeView.swift:63-67`, `SessionHomeTilesView.swift:47-50`, `SessionHomeWelcomeView.swift:43-49`. Keep or rename the landscape ones (Home Refinery, North Gate, no location; Location select states; toolbar).
@@ -1056,12 +1073,13 @@ Session B, parallel to android once Phase 2a is in (Home) and 2b (Location selec
   #Preview("Refinery, portrait", traits: .portrait) { … }
   // after: removed
   ```
-  - Home half done: the three portrait previews are gone; "Long location name" is kept as a landscape preview so the wrapping case stays covered; the "No ISN Contractor" tiles preview is removed (the shared state always carries four tiles); the others are renamed from "tiles" to "buttons". Still open: the Location select previews, after T089–T093.
-- [ ] T098 [ios] design-sensor against the design.md baselines on the iPad simulator in landscape, iPad ≥ 98 % on the crops `1:19158`, `1:19120`, `1:19145`. The full frames `1:19148`, `1:19151`, `1:19155`, `1:19111`, `1:19136` are advisory (sample text).
+  - Home half done: the three portrait previews are gone; "Long location name" is kept as a landscape preview so the wrapping case stays covered; the "No ISN Contractor" tiles preview is removed (the shared state always carries four tiles); the others are renamed from "tiles" to "buttons". Location select, 2026-12-22: removed the portrait, "Setting location" and "Set failed toast" previews; the landscape ones stay (nothing selected, North Gate selected, loading, no locations, load failed, invalid-location toast, the form, the clock, the toolbar menu). **Still open:** nothing is rendered; the repo has no CLI preview renderer, so Xcode's canvas needs a look at each state.
+- [ ] T098 [ios] design-sensor against the design.md baselines on the iPad simulator in landscape, iPad ≥ 98 % on the crops `1:19158`, `1:19120`, `1:19145`. The full frames `1:19148`, `1:19151`, `1:19155`, `1:19111`, `1:19136` are advisory (sample text). → `/speckit-smoke-tests ios` ticks it when the evidence is recorded.
 - [X] T099 [ios] Confirm the `docs/design-system.md` row from Android T066 matches the Swift API (`fillsWidth`, case names); fix the row if not — `docs/design-system.md`
-- [ ] T100 [ios] Screenshots of Home and Location select on the reference iPad, **landscape**, with the same step, mock data and device zone as Android T071. Together they make the side-by-side table. Keyboard check on the filter field; idle timer not applicable (as T072).
-- [ ] T101 [ios] Lane validation (kmp `## Build, lint and test` → ios): `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64`, then the iOS app build exactly as `pre-flight-check` step 5 writes it (from `iosApp/`), then `cd iosApp && swiftlint lint`. Run the Swift tests (`SessionHomeViewTests`, `SessionLocationViewTests`, `KioskButtonVariantTests`, `KioskButtonPlacementRuleTests`).
+- [ ] T100 [ios] Screenshots of Home and Location select on the reference iPad, **landscape**, with the same step, mock data and device zone as Android T071. Together they make the side-by-side table. Keyboard check on the filter field; idle timer not applicable (as T072). → `/speckit-smoke-tests ios` ticks it when the evidence is recorded.
+- [X] T101 [ios] Lane validation (kmp `## Build, lint and test` → ios): `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64`, then the iOS app build exactly as `pre-flight-check` step 5 writes it (from `iosApp/`), then `cd iosApp && swiftlint lint`. Run the Swift tests (`SessionHomeViewTests`, `SessionLocationViewTests`, `KioskButtonVariantTests`, `KioskButtonPlacementRuleTests`).
 
+  - Done 2026-12-22, `shared` + `android` + `ios` in this session. `:shared:linkDebugFrameworkIosSimulatorArm64` passes (JDK 17). The iOS app build exactly as `pre-flight-check` step 5 writes it ends `** BUILD SUCCEEDED **`: this closes the deferral in T043. `swiftlint lint`: 0 violations in 663 files. Swift tests: 27 tests in 4 suites (`SessionHomeViewTests`, `SessionLocationViewTests`, `KioskButtonVariantTests`, `KioskButtonPlacementRuleTests`) pass on an iPad Pro 13-inch (M5) simulator, iOS 26.4. The first attempt named an iPad on iOS 17.5 and `xcodebuild` refused it (the app's deployment target is 18).
 **Pre-PR** (after the last lane): the repo's `pre-flight-check` plus `:composeApp:testInternalDebugUnitTest` (quickstart). `/speckit-finish` runs it again.
 
 ## Evidence Matrix — manual rows
@@ -1090,9 +1108,12 @@ The automated rows are tasks:
 Done in the hub, not the app repo.
 
 - [ ] T102 [HUB] Regenerate the translation workbook after the key removals (`hub kiosk-translation`; design.md §7) — `docs/translations/location-and-home.xlsx`
+  - Not done 2026-12-22: the script reads a committed git ref, and the ios changes are not committed yet. Run it after the commit: `python3 -I .claude/skills/kiosk-translation/scripts/strings_tables.py --ref feature/ADO-429062-local-time-home-buttons-set-location` (`--check` first). It rewrites hub files, so commit the hub first.
 - [ ] T103 [HUB] Update the feature doc to what the app does after the merge: local-time clock with the device fallback and log, four buttons, ISN Contractor always, one Set Location with no request. This also clears the research Drift rows on `:36-72` — `docs/product/features/location-and-home.md`. The plan says this happens "after the change merges".
+  - Not done 2026-12-22: the plan says this happens after the change merges, and the doc must describe what the app does on `native`.
 - [ ] T104 [HUB] Propose to the user the Known drift rows from research → Drift, and add only the approved ones. Candidates: generated services stale, VMS zone `name` is a display label, mock zone id 10 is Arizona, `add-api-call` targets the ISN Mobile spec, Mockoon `git` value — `docs/engineering/sources-of-truth.md`
 
+  - Not done 2026-12-22: proposed to the user in chat; nothing is added to `sources-of-truth.md` until the user approves rows.
 ## Dependencies & execution order
 
 - **Lanes**: mockoon (T001–T009) and shared 2a (T010–T029) start now, in parallel.
