@@ -33,6 +33,8 @@
 - 2026-12-22 — converge mockoon: converged at f20b211
 - 2026-12-22 — converge shared: converged at 393b0e49 (read on the working tree over 41a51309; committed unchanged as 6b33b114 and 393b0e49)
 - 2026-12-22 — converge android: converged at 4e285207
+- 2026-12-22 — converge ios: Convergence 2 added, 1 task at 2c8dd21a (approved in chat)
+- 2026-12-22 — converge ios: converged at c0916dc0
 
 **Plan**: [plan.md](plan.md) (Approved 2026-12-21) · **Design**: [design.md](design.md) · **Lanes**: mockoon, shared, android, ios · **Branch**: `feature/ADO-429062-local-time-home-buttons-set-location` (app, Mockoon, hub)
 
@@ -1278,7 +1280,7 @@ Done in the hub, not the app repo.
 
 > From `/speckit-converge`, VMS.Kiosk.Mobile at `41a51309`. Two LOW findings; I1 is visible on screen and outside the design-sensor crops (`1:19120`, `1:19145`), so check it in the T100 screenshots.
 
-- [ ] T114 [ios] [US1] Location select clock block matches Home's: no gap between time and date, both lines `textBaseSecondary` (design.md §1, §2; Figma `1:19136`) (contradicts) — `I/Screens/Session/Location/Views/SessionLocationClockView.swift` (`:20-27`)
+- [X] T114 [ios] [US1] Location select clock block matches Home's: no gap between time and date, both lines `textBaseSecondary` (design.md §1, §2; Figma `1:19136`) (contradicts) — `I/Screens/Session/Location/Views/SessionLocationClockView.swift` (`:20-27`)
   ```swift
   // before
               VStack(alignment: .leading, spacing: KioskTheme.spacing.xxs) {
@@ -1301,10 +1303,25 @@ Done in the hub, not the app repo.
               }
               .foregroundStyle(KioskTheme.colors.textBaseSecondary)
   ```
-- [ ] T115 [ios] [P] [US2] Home KDoc cites the CheckPoint App frame, not Kiosk 2.0 (spec Clarification 2026-12-17; design.md header) (contradicts) — `I/Screens/Session/Home/SessionHomeView.swift` (`:4`)
+- [X] T115 [ios] [P] [US2] Home KDoc cites the CheckPoint App frame, not Kiosk 2.0 (spec Clarification 2026-12-17; design.md header) (contradicts) — `I/Screens/Session/Home/SessionHomeView.swift` (`:4`)
   ```swift
   // before
   /// The location Home (Figma 269953 `2763:14362`): the clock on the location's time, then "Welcome to" the
   // after
   /// The location Home (CheckPoint App Figma `1:19148`): the clock on the location's time, then "Welcome to" the
   ```
+  - **T114 done 2026-12-22.** Validation, real results: `:shared:linkDebugFrameworkIosSimulatorArm64` BUILD SUCCESSFUL; iOS app build (pre-flight step 5 command, from `iosApp/`) BUILD SUCCEEDED; `swiftlint lint` 0 violations in 663 files. Check I1 on screen in the T100 screenshots (`/speckit-smoke-tests ios`). Committed as `e59406ac`.
+  - **T115 done 2026-12-22.** Validation, real results: iOS app build (pre-flight step 5 command) BUILD SUCCEEDED; `swiftlint lint` 0 violations in 663 files. Comment-only change; the framework link was not re-run (`shared` unchanged since T114's successful link).
+
+## Convergence 2 — ios (2026-12-22)
+
+> From `/speckit-converge`, VMS.Kiosk.Mobile at `2c8dd21a`. One LOW finding, the iOS twin of the extra fix in Android T113. Comment only: no test task under the Test policy; validation is the iOS app build and `swiftlint lint`.
+
+- [X] T116 [ios] [US4] Failure toast comment drops the "any more" history (`AGENTS.md` comment rule; T109, Android T113) (contradicts) — `I/Screens/Session/Location/SessionLocationFailureToast.swift` (`:12`)
+  ```swift
+  // before
+      /// Nil for `.failed`: Set Location makes no request any more, so only the re-check posts a failure.
+  // after
+      /// Nil for `.failed`: only the restart re-check posts a failure, and it ignores `.failed`.
+  ```
+  - **Done 2026-12-22.** The new wording was checked against the shared code first: the ViewModel posts only `InvalidLocation`, and `SessionShellLocationCheck` acts only on `InvalidLocation`. Validation, real results: iOS app build (pre-flight step 5 command) BUILD SUCCEEDED; `swiftlint lint` 0 violations in 663 files. Comment only; `shared` unchanged, so the framework link was not re-run.
