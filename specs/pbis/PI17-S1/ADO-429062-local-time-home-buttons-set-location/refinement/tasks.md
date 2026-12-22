@@ -31,7 +31,8 @@
 - 2026-12-22 — converge android: Convergence 1 added, 2 tasks at 41a51309 (approved in chat)
 - 2026-12-22 — converge ios: Convergence 1 added, 2 tasks at 41a51309 (approved in chat)
 - 2026-12-22 — converge mockoon: converged at f20b211
-- 2026-12-22 — converge shared: converged at 41a51309 + the uncommitted Convergence 1 changes (T107–T111; working tree read)
+- 2026-12-22 — converge shared: converged at 393b0e49 (read on the working tree over 41a51309; committed unchanged as 6b33b114 and 393b0e49)
+- 2026-12-22 — converge android: converged at 4e285207
 
 **Plan**: [plan.md](plan.md) (Approved 2026-12-21) · **Design**: [design.md](design.md) · **Lanes**: mockoon, shared, android, ios · **Branch**: `feature/ADO-429062-local-time-home-buttons-set-location` (app, Mockoon, hub)
 
@@ -1250,7 +1251,7 @@ Done in the hub, not the app repo.
 
 > From `/speckit-converge`, VMS.Kiosk.Mobile at `41a51309`. Two LOW findings.
 
-- [ ] T112 [android] [P] Menu-disabled top bar preview at landscape width, not portrait (T068, T069; plan Complexity Tracking, landscape only) (contradicts) — `A/session/location/components/SessionLocationTopBar.kt` (`:82-86`) (`generate-previews`)
+- [X] T112 [android] [P] Menu-disabled top bar preview at landscape width, not portrait (T068, T069; plan Complexity Tracking, landscape only) (contradicts) — `A/session/location/components/SessionLocationTopBar.kt` (`:82-86`) (`generate-previews`)
   ```kotlin
   // before
   @Preview(widthDp = 834)
@@ -1259,7 +1260,7 @@ Done in the hub, not the app repo.
   @Preview(widthDp = 1194)
   private fun SessionLocationTopBarMenuDisabledPreview() { … }
   ```
-- [ ] T113 [android] [P] [US4] KDocs match the one-step Set Location and the CheckPoint App frames (T061–T063; design.md header) (partial) — `A/session/location/SessionLocationScreen.kt` (`:49-52`), `A/session/location/SessionLocationExtraTestTags.kt` (`:7`), `A/session/location/SessionLocationEffects.kt` (`:12`)
+- [X] T113 [android] [P] [US4] KDocs match the one-step Set Location and the CheckPoint App frames (T061–T063; design.md header) (partial) — `A/session/location/SessionLocationScreen.kt` (`:49-52`), `A/session/location/SessionLocationExtraTestTags.kt` (`:7`), `A/session/location/SessionLocationEffects.kt` (`:12`)
   ```kotlin
   // before
    * Location select (Figma 269953 `2290:21613`): the clock, … and Set Location at the end of the content.
@@ -1270,6 +1271,8 @@ Done in the hub, not the app repo.
       /** The first-load page loader. */
   /** Shows the restart re-check's "Invalid location" as a snackbar, replacing one already up; `Failed` shows none. */
   ```
+  - **Done 2026-12-22** (T112, T113). Also in T113, because it said the same old thing: `A/session/location/SessionLocationFailureToast.kt` KDoc (`:7`) now names the restart re-check, and its `Failed` comment (`:14`) drops the "any more" history (AGENTS.md comment rule).
+  - Phase validation, real results: `:composeApp:testInternalDebugUnitTest :composeApp:assembleInternalDebug` BUILD SUCCESSFUL (Android Studio JDK 25); `ktlintCheck detekt --continue` BUILD SUCCESSFUL (JDK 17). Previews compile; rendering them is T069 (`/speckit-smoke-tests android`).
 
 ## Convergence 1 — ios (2026-12-22)
 
