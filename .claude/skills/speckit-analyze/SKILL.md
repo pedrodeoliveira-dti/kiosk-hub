@@ -45,7 +45,7 @@ Ported from empower-hub's `speckit-analyze` (itself from `MyIsn.iOS`, spec-kit 0
 | F. Inconsistency | Terminology drift; entities in the plan but not the spec; ordering contradictions (a UI task before the shared ViewModel or service it needs, `<Screen>TestTags` after a UI task, `shared` after a UI lane); a contract change with no `mockoon` lane or lever |
 | G. Evidence coverage | High-risk scenarios with no Evidence Matrix row; automated rows with no task; manual rows not left for `/speckit-smoke-tests` |
 | H. Field constraints | Only when `data-model.md` exists. Constrained fields (length, required, allowed values, validation, type-carried) with no task citing `data-model.md` `Entity.field`; citations to a field that doesn't exist; task text that contradicts the field's definition |
-| I. Lane coverage | A lane in the spec's Scope with no plan section or no tasks, or the reverse; a lane without its validation task; a UI lane without its closing tasks (design-sensor, tablet previews in landscape + portrait, tablet screenshots on both platforms, keyboard and idle check) |
+| I. Lane coverage | A lane in the spec's Scope with no plan section or no tasks, or the reverse; a lane without its validation task; a UI lane without its closing tasks (design-sensor, tablet previews in landscape, tablet screenshots on both platforms, keyboard and idle check) |
 | J. Design coverage | Only for UI lanes. `design.md` missing; a UI task citing no `design.md` section; a §8 test id with no `<Screen>TestTags` task; a §7 string with no strings task on Android or on iOS; a §4 state no task implements |
 
 ## Step 4 — Severity

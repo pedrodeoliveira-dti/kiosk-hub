@@ -95,8 +95,8 @@
 
 ## Tablet & Kiosk Behaviour *(mandatory; "N/A — no UI" for non-UI work)*
 
-- **Orientation**: [landscape first; what portrait shows — Figma has no portrait frames]
-- **Keyboard**: [fields, Return behaviour, what stays visible in both orientations]
+- **Orientation**: landscape only (ADR-0002); [how the layout fills the 16:10 Android tablet and the 4:3 iPad]
+- **Keyboard**: [fields, Return behaviour, what stays visible above the landscape keyboard]
 - **Idle / timeout**: [behaviour on the session `policy` timers — never a hardcoded number]
 - **Visitor data**: [what is cleared when the flow ends, is cancelled or times out; what an unattended tablet may show]
 

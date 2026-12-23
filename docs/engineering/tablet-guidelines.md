@@ -11,7 +11,7 @@ is the hub's checklist; the repo's `docs/plans/kiosk-native-rewrite/native-ux.md
 | Device class | `supports-screens` small/normal off, `requiresSmallestWidthDp=600` (wrapper; check the native manifest before relying on it) | `TARGETED_DEVICE_FAMILY = 2` (iPad only) |
 | Orientation declared | `sensorLandscape` | all four on iPad |
 | Orientation real | Android 16 ignores the lock on large screens | iPadOS 26 ignores the lock |
-| Rule | **Landscape first, portrait must fill** (native-ux §5) | same |
+| Rule | **Landscape only** ([ADR-0002](../../constitution/hub/adr/hub-adr-0002-tablet-orientation.md)); the stand or device management keeps the tablet in landscape | same |
 
 Design canvas: every Figma screen is **1194 × 834 pt (11" iPad, landscape)**; there are no portrait frames
 (`docs/product/design-reference.md`). Compare screenshots against Figma at that size first.
@@ -34,14 +34,14 @@ Pick an available iPad name with `xcrun simctl list devices available | grep iPa
 
 Layout
 - [ ] Uses the window size (Compose `BoxWithConstraints`/window size class; SwiftUI `GeometryReader`/size classes), no
-      fixed landscape frame, no black bars in portrait.
+      fixed frame: the 16:10 Android tablet and the 4:3 iPad both fill. Portrait is not checked (ADR-0002).
 - [ ] Wide landscape content is constrained (max content width or two-pane) instead of stretching edge to edge.
 - [ ] No phone pattern copied in (bottom tab bar, compact single column as the only layout).
 
 Input
 - [ ] Touch targets ≥ 48dp (Android) / 44pt (iPad); primary kiosk actions bigger, per design system.
 - [ ] Keyboard rules from native-ux §4: focused field and primary button scroll into view, Return advances, content
-      settles back when the keyboard hides. Check in **both** orientations: the landscape keyboard covers half the screen.
+      settles back when the keyboard hides. Check in landscape: the keyboard covers about half the screen.
 - [ ] Hardware keyboard on iPad does not break focus order.
 
 Presentation
@@ -53,18 +53,18 @@ Kiosk behaviour
       seconds. QA lever: `X-ISN-App-Version` suffix `+mock-fast-timers` (Mockoon `docs/kiosk-levers.md`).
 - [ ] Returning home clears visitor input and visitor data from memory; nothing visitor-specific is cached on disk.
 - [ ] No visitor PII in logs or analytics (`@Redacted` on State/Action fields, per `AGENTS.md`).
-- [ ] Camera/scanner preview is correct in landscape and portrait and with the front camera of a mounted tablet.
+- [ ] Camera/scanner preview is correct in landscape and with the front camera of a mounted tablet.
 - [ ] Split View / Stage Manager / Android multi-window: the screen still lays out (the OS may force it).
 - [ ] App-pinning (Android lock task, iPad Guided Access / MDM single-app mode) is device setup, not app code, unless the
       work item says otherwise.
 
 Previews
-- [ ] Generated with the repo's `generate-previews` skill, rendered at tablet size in landscape **and** portrait
-      (Android `@Preview(device = "spec:width=1280dp,height=800dp,dpi=240")` plus a portrait spec; iOS
-      `#Preview(traits: .landscapeLeft)` / `.portrait`). If the skill's conventions say otherwise, follow the skill.
+- [ ] Generated with the repo's `generate-previews` skill, rendered at tablet size in landscape
+      (Android `@Preview(device = "spec:width=1280dp,height=800dp,dpi=240")`; iOS `#Preview(traits: .landscapeLeft)`).
+      If the skill's conventions say otherwise, follow the skill.
 
 Evidence (native-ux §6)
-- [ ] Screenshots side by side, Android tablet + iPad, same step, same mock data, landscape and portrait, for every
+- [ ] Screenshots side by side, Android tablet + iPad, same step, same mock data, in landscape, for every
       touched screen.
 - [ ] Real taps: `adb shell input tap` on Android; XCUITest or a person on the iPad simulator. Agent-bridge actions may
       set up state but do not count as the check.

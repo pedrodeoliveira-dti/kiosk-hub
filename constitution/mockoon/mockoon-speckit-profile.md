@@ -10,7 +10,7 @@ Adapted from empower-hub's Mockoon profile on 2026-12-04, limited to the kiosk f
 | Repo path | `workspace.config.json` → `repos.Mockoon.path` (a clone shared with empower-hub) |
 | Default branch | `master`; the pipeline deploys to the dev App Service **from `master` only** |
 | Protected branches | `master`, `main` |
-| Hosting / PR tool | Azure Repos `isnsoftware/ISN/_git/Mockoon` → `az repos pr create --draft true --work-items <id>` |
+| Hosting / PR tool | GitHub `ISN-Software-Corp/Mockoon` (moved from Azure Repos) → `gh pr create --draft --base master`, body linked with `AB#<id>` |
 | PR template | None |
 | Branch types | `feature/ADO-<id>-<slug>`, `bugfix/ADO-<id>-<slug>` (same name as the app branch) |
 | Kiosk scope | `mockoon-configs/kiosk/` (includes the contract copy `mockoon-configs/kiosk/assets/vms-kiosk-openapi.yaml`, kept in sync), `specs/VMS-Kiosk/VmsKiosk_v1.yaml`, `docs/kiosk-levers.md` |

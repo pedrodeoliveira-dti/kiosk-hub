@@ -73,7 +73,7 @@ No ViewModel/Action names, endpoints, packages, Compose/SwiftUI terms. Contract 
 - Camera permission denied; scanner timeout; manual ISN ID entry keeps digits only.
 - QuickCheck states: green, green_waived, red, red_suspended (also at locations with no QC requirements), override.
 - Location with contractor badging off vs on; "allow trainings on tablet" off vs on.
-- Portrait as well as landscape when layout matters (`docs/tablet-guidelines.md`).
+- Landscape only; no portrait scenarios (ADR-0002, `docs/engineering/tablet-guidelines.md`).
 - Translated copy (language picker on every screen).
 - What an unattended tablet may show (`privacy.feature`).
 

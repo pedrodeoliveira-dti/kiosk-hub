@@ -1,6 +1,6 @@
 ---
 name: speckit-smoke-tests
-description: Plan, drive and record the smoke tests and tablet evidence for one lane of a VMS Kiosk work item — derive the tests from the spec and quickstart, batch them from least to most invasive (Mockoon levers, DevOptions Custom Headers, deep links and rotation first; then temporary code marked SMOKE-TEST-SETUP, reverted before the next batch), capture Android tablet / iPad screenshots in landscape and portrait, run design-sensor where a design.md exists, and write refinement/smoke-tests.md. Never fabricates a result. User-invoked; run on the work item's branch after /speckit-implement <lane>.
+description: Plan, drive and record the smoke tests and tablet evidence for one lane of a VMS Kiosk work item — derive the tests from the spec and quickstart, batch them from least to most invasive (Mockoon levers, DevOptions Custom Headers, deep links and rotation first; then temporary code marked SMOKE-TEST-SETUP, reverted before the next batch), capture Android tablet / iPad screenshots in landscape, run design-sensor where a design.md exists, and write refinement/smoke-tests.md. Never fabricates a result. User-invoked; run on the work item's branch after /speckit-implement <lane>.
 argument-hint: "<mockoon | shared | android | ios | shared+android | shared+ios | wrapper> [plan-only | drive]"
 disable-model-invocation: true
 ---
@@ -25,8 +25,8 @@ What a lane run must leave in `smoke-tests.md`. Anything not observed is `Not ru
 | Lane | Evidence |
 |---|---|
 | `shared` | The lane's test output from the profile (counts, failures); Kover numbers when the coverage gate is relevant (profile `## Build, lint and test` → Coverage gate; repo `docs/ci.md`) |
-| `android` (with or without `shared`) | Unit-test output; screenshots from a **tablet** AVD in landscape and portrait; real taps (`adb shell input tap`) |
-| `ios` (with or without `shared`) | Build and test output; screenshots from an **iPad** simulator in landscape and portrait; taps by XCUITest or by a person |
+| `android` (with or without `shared`) | Unit-test output; screenshots from a **tablet** AVD in landscape; real taps (`adb shell input tap`) |
+| `ios` (with or without `shared`) | Build and test output; screenshots from an **iPad** simulator in landscape; taps by XCUITest or by a person |
 | `mockoon` | The `curl` request and response for each new or changed lever |
 | `wrapper` | What the plan's Validation section names for it; ask when it names nothing |
 
@@ -72,8 +72,8 @@ For every UI lane also record:
 
 - **One test** per acceptance scenario the lane can show, per buildable SC, and per manual Evidence Matrix row. Keep the spec's IDs (`US1-AS2`, `SC-003`, `EM-4`).
 - **Each test** is a concrete step with its expected result, quoting on-screen copy from the spec, e.g. "Search with no match → 'No results' message, Check out disabled".
-- **Prerequisites** per test: Mockoon environment and lever, DevOptions setting, flag override, location, account, orientation, fresh install or cold start.
-- **Kiosk checks** per touched screen in a UI lane: landscape and portrait; keyboard (repo `native-ux.md` §4, [tablet guidelines §3](../../../docs/engineering/tablet-guidelines.md#3-checklist-for-any-ui-visible-change)) when it has inputs; idle timers with `+mock-fast-timers` when it sits in a flow (describe what happened at each timer); visitor input cleared on return home.
+- **Prerequisites** per test: Mockoon environment and lever, DevOptions setting, flag override, location, account, fresh install or cold start.
+- **Kiosk checks** per touched screen in a UI lane, in landscape only (portrait is not checked, [ADR-0002](../../../constitution/hub/adr/hub-adr-0002-tablet-orientation.md)): keyboard (repo `native-ux.md` §4, [tablet guidelines §3](../../../docs/engineering/tablet-guidelines.md#3-checklist-for-any-ui-visible-change)) when it has inputs; idle timers with `+mock-fast-timers` when it sits in a flow (describe what happened at each timer); visitor input cleared on return home.
 - **Mockoon lane:** one test per new or changed lever: the `curl` and the status and body the contract declares.
 - **Non-functional checks** the spec calls out. Known gaps already recorded in the spec are notes, not tests.
 
@@ -92,7 +92,7 @@ A batch is one reversible setup that makes several tests reachable in a single r
 Each batch in the file has:
 - **Forces:** one line.
 - **Change:** each file and function, with a before/after snippet carrying the marker.
-- **Manual steps:** build and install, Mockoon environment, DevOptions header, flag, location, account, orientation.
+- **Manual steps:** build and install, Mockoon environment, DevOptions header, flag, location, account.
 - **Tests:** `- [ ] <ID> · <steps> → <expected>`, plus 📸 checkpoints.
 - **Revert:** restore the files, then a clean `git status` and an empty marker check.
 - **Approval:** recorded when given.
@@ -113,11 +113,11 @@ Each batch in the file has:
 
 ### Phase 3b — Screenshots (also in `plan-only`)
 
-- **UI lanes: required, not optional** ([§12](../../../constitution/hub/hub-constitution.md#12-tablet-only-product-rules)): every touched screen and every state the tests show, in landscape **and** portrait, on the lane's tablet.
+- **UI lanes: required, not optional** ([§12](../../../constitution/hub/hub-constitution.md#12-tablet-only-product-rules)): every touched screen and every state the tests show, in landscape, on the lane's tablet.
 - **Ask with `AskUserQuestion`** only about extras: audit states (error, empty, offline, timeout) and "before" images, captured from a build of `origin/native` (profile `## Build, lint and test` → Disposable build).
 - **Capture standard:** the profile's devices, English, light mode, MOCK data, one state per image, nothing cropped. Android `adb exec-out screencap -p > <file>`; iPad `xcrun simctl io booted screenshot <file>`.
-- **Names:** `snapNN-<android|ipad>-<screen>-<state>-<landscape|portrait>.png` (lowercase, hyphens).
-- Propose the `SNAP-nn` list (ID · batch/test · screen and state · orientation · required or extra) and place each checkpoint in the batch that produces its state. The user may drop extras; dropping a required one is recorded as a gap.
+- **Names:** `snapNN-<android|ipad>-<screen>-<state>.png` (lowercase, hyphens; landscape is implied).
+- Propose the `SNAP-nn` list (ID · batch/test · screen and state · required or extra) and place each checkpoint in the batch that produces its state. The user may drop extras; dropping a required one is recorded as a gap.
 
 **Gate:** summarize the path, test count, batch count (how many need no code), not-covered count and screenshot count. With `plan-only`, stop. Otherwise ask whether to start driving.
 
@@ -127,7 +127,7 @@ Each batch in the file has:
 2. **Apply** exactly the planned change, with the marker; run the profile's lint fix on the touched files.
 3. **Build and run:** build and install the lane's MOCK variant when the batch changed code or the installed build is older than HEAD; start the kiosk Mockoon on port 3002 if it isn't running (profile → Mock). The `mockoon` lane runs the CLI from the work branch: the deployed mock follows `master`.
 4. **Run the tests:**
-   - the agent drives what it can: deep links, DevOptions header, Android taps, rotation, and captures each 📸 checkpoint in both orientations;
+   - the agent drives what it can: deep links, DevOptions header, Android taps, and captures each 📸 checkpoint in landscape (rotation locked: Android `accelerometer_rotation 0`, `user_rotation 0`, restored afterwards);
    - Mockoon: run each `curl` and quote the real request and response;
    - hand the user the rest (iPad taps unless an XCUITest covers them), with steps and 📸 checkpoints, and wait.
 5. **Take in the screenshots before reverting,** so a bad capture can be retaken:
@@ -150,8 +150,7 @@ If a batch doesn't produce its state, use the troubleshooting table. Explain the
    | Check | Result | Evidence |
    |---|---|---|
    | Unit tests | Pass (n) / Fail / Not run | command + output excerpt |
-   | Screenshots landscape | Captured / Not run | files |
-   | Screenshots portrait | | |
+   | Screenshots | Captured / Not run | files |
    | Keyboard | | |
    | Idle timers | | |
    | Acceptance scenarios | US1-AS1 ✅ … | how observed |
@@ -163,7 +162,7 @@ If a batch doesn't produce its state, use the troubleshooting table. Explain the
 
    ```markdown
    ## Android vs iPad — <date>
-   | Step | Lever / mock data | Android landscape | iPad landscape | Android portrait | iPad portrait | Same? |
+   | Step | Lever / mock data | Android | iPad | Same? |
    ```
 
    Same step, same mock data. A difference that isn't a platform convention ([tablet guidelines §4](../../../docs/engineering/tablet-guidelines.md#4-parity)) is a finding for `/speckit-finish`. If the two lanes used different data, re-capture or mark the row as a gap.
@@ -173,7 +172,7 @@ If a batch doesn't produce its state, use the troubleshooting table. Explain the
    ```
    Smoke tests <lane>: <path> — <n> tests in <n> batches (<n> need no code)
    Passed: <n> · Failed: <n> (<IDs>) · Not run: <n> · Not covered: <n> (<reasons>)
-   Screenshots: <n>/<n> required (landscape + portrait) in <folder> — missing <IDs and why>
+   Screenshots: <n>/<n> required in <folder> — missing <IDs and why>
    Design conformance: <targets ≥ 98% on iPad / total> | Not run (<reason>) | no design.md
    Tree: clean in <repo> (and Mockoon); no SMOKE-TEST-SETUP markers remain
    ```
@@ -204,6 +203,6 @@ Next step:
 |---|---|---|
 | Manual mode: the user builds, runs and taps | The agent builds, installs, drives the Android tablet and captures on both; iPad taps by XCUITest or the user; bridge actions are setup only | The agent runs every lane (kmp profile); former `/speckit.validate` |
 | One work item, one stack | One lane run, one section per lane in the same file | Lanes ([§11](../../../constitution/hub/hub-constitution.md#11-lane-autonomy)) |
-| Snapshots optional, asked | Required for UI lanes in both orientations, plus a side-by-side Android vs iPad table; only extras are asked | Tablet-only proof ([§12](../../../constitution/hub/hub-constitution.md#12-tablet-only-product-rules)) |
+| Snapshots optional, asked | Required for UI lanes in landscape, plus a side-by-side Android vs iPad table; only extras are asked | Tablet-only proof ([§12](../../../constitution/hub/hub-constitution.md#12-tablet-only-product-rules)) |
 | — | `design-sensor` appends Design conformance for screens with a `design.md` | `/speckit-design` flow |
 | Evidence for `/speckit-finish` | Same, plus the evidence-per-lane table and `Not run` with a manual follow-up | Absorbs `/speckit.validate` (`pr-evidence.md` is gone) |

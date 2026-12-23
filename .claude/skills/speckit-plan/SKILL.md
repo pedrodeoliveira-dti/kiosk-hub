@@ -91,7 +91,7 @@ Write each file **only when it has content** ([lean exceptions](../../../constit
     |---|---|---|---|---|---|---|
 
     - Every high-risk scenario gets at least one row, including the unhappy paths the `quality-gates` evidence checklist names (offline, call failure, 401/403, permission denied, timeout).
-    - Evidence types are limited to automated test, tablet smoke (Android tablet + iPad, landscape + portrait, same step and mock data), Mockoon-backed check (lever), design-sensor (UI lanes with `design.md`), or "not automatable" (with the reason). Use only tooling the profiles list.
+    - Evidence types are limited to automated test, tablet smoke (Android tablet + iPad, in landscape, same step and mock data), Mockoon-backed check (lever), design-sensor (UI lanes with `design.md`), or "not automatable" (with the reason). Use only tooling the profiles list.
 
 After the design, re-run the Rules Check and record the post-design result.
 
