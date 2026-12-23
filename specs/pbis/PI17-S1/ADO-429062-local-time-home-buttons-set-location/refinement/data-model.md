@@ -11,7 +11,7 @@ The list item of `GET /locations` after R1. This is the generated `LocationSumma
 | `id` | yes | uuid | unchanged |
 | `name` | yes | display name; @Redacted | unchanged |
 | `timeZone` | yes | `TimeZone {id, name (Windows id), abbreviation, utcOffsetMinutes}` | unchanged |
-| `isContractorBadgingEnabled` | yes | kept for installed builds; the new app does not read it | unchanged |
+| `isContractorBadgingEnabled` | yes | kept for installed builds; the new app reads it only when `contractorBadging` is missing, as its `isEnabled` | unchanged |
 | `visitorArrivalInstructions` | no | text; @Redacted | **new**, same as `LocationConfiguration` |
 | `visitorTypes` | no | list of visitor types with requirements | **new** |
 | `contractorBadging` | no | `isEnabled`, `allowTrainingsOnTablet`, `defaultHostId?`, `enableHostNotifications`, `customRequirements` | **new** |
@@ -22,7 +22,7 @@ The list item of `GET /locations` after R1. This is the generated `LocationSumma
 | Missing | `KioskLocation` value |
 |---|---|
 | `visitorTypes` | `emptyList()` |
-| `contractorBadging` | `KioskContractorBadging(isEnabled = false, allowTrainingsOnTablet = false, defaultHostId = null, enableHostNotifications = false, customRequirements = emptyList())` |
+| `contractorBadging` | `KioskContractorBadging(isEnabled = isContractorBadgingEnabled, allowTrainingsOnTablet = false, defaultHostId = null, enableHostNotifications = false, customRequirements = emptyList())` |
 | `automaticCheckout` | `KioskAutomaticCheckout(atTime = null, afterCheckInDurationHours = null)` |
 | `visitorArrivalInstructions` | `null` |
 
@@ -32,7 +32,7 @@ Requirement types the app doesn't know are dropped, as the detail mapper does to
 
 `SessionLocationOption`, one per listed location:
 - **Before**: `id`, `name`, `utcOffsetMinutes`, `timeZoneId` (IANA or null).
-- **After**: `id`, `name` (@Redacted) and `location: KioskLocation`. The clock's zone is read from `location.timeZone`, so the separate offset and IANA fields go.
+- **After**: `location: KioskLocation` only; `id` and `name` are read from it, so a fixture cannot set them apart (the name stays masked through `KioskLocation.name`, @Redacted). The clock's zone is read from `location.timeZone`, so the separate offset and IANA fields go.
 
 ## Location clock
 

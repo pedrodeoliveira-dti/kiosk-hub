@@ -36,6 +36,7 @@
 - 2026-12-22 — converge ios: Convergence 2 added, 1 task at 2c8dd21a (approved in chat)
 - 2026-12-22 — converge ios: converged at c0916dc0
 - 2026-12-22 — addition ios: F-IOS-1, the Refinery plate host test uses 11 characters; the fake keeps the contract pattern (user: "keep the new rule and fix only the iOS test") (approved in chat)
+- 2026-12-23 — addition shared: finish S1 (badging fallback reads `isContractorBadgingEnabled`) and S5 (`SessionLocationOption` derives `id` and `name` from `location`); data-model.md amended; the Android and iOS call sites go to their own addition runs (approved in chat)
 
 **Plan**: [plan.md](plan.md) (Approved 2026-12-21) · **Design**: [design.md](design.md) · **Lanes**: mockoon, shared, android, ios · **Branch**: `feature/ADO-429062-local-time-home-buttons-set-location` (app, Mockoon, hub)
 
@@ -805,7 +806,7 @@ Session A (`shared+android` allowed). Kit first, then Home (needs 2a only), then
   - Done 2026-12-21. Also removed `SessionHomeTopBarPortraitPreview`, an 834-wide duplicate inside the task's folders. Kept `SessionLocationTopBarMenuDisabledPreview`: it is the menu-disabled state, not a portrait one. With the long-name Welcome preview gone, no preview covers a long location name; one at 1098 wide could bring that case back.
 - [ ] T069 [android] Previews at tablet size, **landscape only** (`generate-previews`): Home (Refinery, North Gate, no location), Location select (nothing picked, picked, empty, failed), kit demo buttons.
   - Partly done 2026-12-21 (Home and kit demo), through the repo's `generate-previews` rules: the Home screen has a state provider at 1194 × 834 (Refinery, North Gate, no location), and the clock, welcome and actions previews and the kit demo buttons compile. None has been rendered. Location select, 2026-12-22: the six states above (nothing picked, two picked, empty, failed, loading) compile as one 1194 × 834 provider and the picker sheet previews follow the fake locations. **Open**: nothing is rendered yet: the repo has no preview renderer, so it needs a look in Android Studio's Split view (the checklist of `generate-previews`).
-- [ ] T070 [android] design-sensor against the design.md baselines, Android advisory: `1:19148`, `1:19151`, `1:19155`, `1:19158`, `1:19111`, `1:19120`, `1:19136`, `1:19145`, on the Figma-sized AVD in landscape. The crops are the reliable targets. → `/speckit-smoke-tests android` ticks it when the evidence is recorded.
+- [X] T070 [android] design-sensor against the design.md baselines, Android advisory: `1:19148`, `1:19151`, `1:19155`, `1:19158`, `1:19111`, `1:19120`, `1:19136`, `1:19145`, on the Figma-sized AVD in landscape. The crops are the reliable targets. → `/speckit-smoke-tests android` ticks it when the evidence is recorded.
 - [X] T071 [android] Screenshots of Home and Location select on the reference Android tablet, **landscape**. Use the same step, mock data and device zone as the iPad; note the device zone. → `/speckit-smoke-tests android` ticks it when the evidence is recorded.
 - [X] T072 [android] Keyboard check on Location select: only the filter field opens it, as today. Idle timer not applicable: neither screen is watched (quickstart), so `+mock-fast-timers` is not needed. → `/speckit-smoke-tests android` ticks it when the evidence is recorded.
 - [X] T073 [android] Lane validation (kmp `## Build, lint and test` → android): `./gradlew :composeApp:testInternalDebugUnitTest :composeApp:assembleInternalDebug`, `./gradlew ktlintCheck detekt --continue`.
@@ -1339,3 +1340,34 @@ Done in the hub, not the app repo.
           model.dispatch(RequirementsCustomActionValueChanged(customRequirementId: plateId, value: "ABC-1234567"))
   ```
   - **Done 2026-12-22.** Validation, real results: `swiftlint lint` on the file, 0 violations; `xcodebuild test` (iPad (A16) simulator): XCTest 257 tests, 0 failures, so F-IOS-1 is fixed. Swift Testing 628 tests, 1 failure: `SessionTeardownTests.aSessionEndClearsHoldsThatNeverReportBack` (`SessionTeardownTests.swift:27`), the same timing-sensitive test seen once in the smoke-test lane run. Neither the test nor `SessionTeardown.swift` changed on this branch (last touched by the project setup, `0593f161`); not part of this work item. `xcodebuild` exits 65 because of it.
+
+## Addition 1 — shared (2026-12-23)
+
+> From `/speckit-addition shared`, VMS.Kiosk.Mobile at `7f3aabe6`. finish.md findings S1 and S5. data-model.md rows `isContractorBadgingEnabled` and `contractorBadging` (missing) and § Location option amended. T119 changes the `SessionLocationOption` constructor: the Android call sites (`SessionLocationScreen.kt:161`, `SessionLocationPickerSheet.kt:93`, `SessionLocationLoaderTest`, `SessionLocationControlsTest`) and the iOS ones (`SessionLocationPreviewStates.swift:7`, `SessionLocationViewTests.swift:13`) are fixed by `/speckit-addition android` and `/speckit-addition ios`, each in its own session.
+
+- [X] T118 [shared] [US4] The badging fallback uses the field the server always sends (finish S1; data-model.md, Mapping to `KioskLocation`) — `S/session/location/LocationSummaryMapper.kt` (`:16`), `T/session/location/LocationSummaryMapperTest.kt`
+  ```kotlin
+  // before
+      contractorBadging = contractorBadging?.toKioskContractorBadging() ?: KioskContractorBadging(
+          isEnabled = false,
+  // after
+      contractorBadging = contractorBadging?.toKioskContractorBadging() ?: KioskContractorBadging(
+          isEnabled = isContractorBadgingEnabled,
+  ```
+  - New test `a_list_item_without_setup_keeps_the_badging_flag_it_sent`: STG shape with `"isContractorBadgingEnabled": true` maps to `isEnabled = true`, the rest of the setup empty. Red against the unfixed mapper first.
+- [X] T119 [shared] [US4] `SessionLocationOption` derives `id` and `name` from `location` (finish S5; data-model.md, Location option) — `S/session/location/SessionLocationOption.kt` (`:16`), `T/session/location/SessionLocationFilterTest.kt` (`:48`), `T/session/location/SessionLocationRedactionTest.kt` (`:16`)
+  ```kotlin
+  // before
+  data class SessionLocationOption(val id: String, @Redacted val name: String, val location: KioskLocation) {
+  // after
+  data class SessionLocationOption(val location: KioskLocation) {
+      val id: String get() = location.id
+      val name: String get() = location.name
+  ```
+- **Done 2026-12-23 (T118, T119).** Validation, real results:
+  - The new mapper test was red against the unfixed mapper (`LocationSummaryMapperTest.kt:62`, AssertionError).
+  - `:shared:ktlintFormat`, then `:shared:ktlintCheck :shared:detekt` (JDK 17): clean.
+  - `:shared:testAndroidHostTest` (JDK 25): BUILD SUCCESSFUL.
+  - `:shared:linkDebugFrameworkIosSimulatorArm64`: OK.
+  - `:composeApp:assembleInternalDebug`: **fails as expected**, with 8 `No parameter with name 'id'/'name'` errors in `SessionLocationScreen.kt:162-168` and `SessionLocationPickerSheet.kt:94-100`. The android addition fixes them.
+  - The Xcode build was not run (the Swift call sites are the ios addition's).
