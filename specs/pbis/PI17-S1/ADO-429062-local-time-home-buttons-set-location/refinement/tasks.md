@@ -38,6 +38,8 @@
 - 2026-12-22 — addition ios: F-IOS-1, the Refinery plate host test uses 11 characters; the fake keeps the contract pattern (user: "keep the new rule and fix only the iOS test") (approved in chat)
 - 2026-12-23 — addition shared: finish S1 (badging fallback reads `isContractorBadgingEnabled`) and S5 (`SessionLocationOption` derives `id` and `name` from `location`); data-model.md amended; the Android and iOS call sites go to their own addition runs (approved in chat)
 - 2026-12-23 — addition mockoon: finish M1 (badging fallback in the contract), M2 (Harbor Office label), M3 (standard-time line in the levers doc) (approved in chat)
+- 2026-12-23 — addition ios: T119 call sites (SessionLocationOption from its location only) (approved in chat)
+- 2026-12-23 — addition android: T125, `SessionLocationOption` call sites follow T119 (approved in chat).
 
 **Plan**: [plan.md](plan.md) (Approved 2026-12-21) · **Design**: [design.md](design.md) · **Lanes**: mockoon, shared, android, ios · **Branch**: `feature/ADO-429062-local-time-home-buttons-set-location` (app, Mockoon, hub)
 
@@ -1401,3 +1403,44 @@ Done in the hub, not the app repo.
   - `node scripts/merge-configs.js --input ./mockoon-configs --output <scratchpad>/merged.json`: exit 0, "Merged 7 config(s), 458 routes", no warning or duplicate line.
   - Mockoon CLI on port 3002 (stopped afterwards), headers `X-ISN-Account: kAcme01Rfn=`, `X-ISN-App-Version: ios/1.0.0`: `GET /v1/locations` 200, 3 items, unchanged (North Gate Central Standard Time −360 badging false/false; Refinery Main Entrance Pacific Standard Time −480 true/true; Harbor Office UTC 0 false/false — `isContractorBadgingEnabled` equals `contractorBadging.isEnabled` on all three). `…0001`, `…0002`, `…0003` 200 (`…0003` zone "UTC"); `…0009` 404.
   - Already uncommitted before this run, not from it: `vms-kiosk.json` has no final newline (diff at `:8617`). It was left as found.
+
+## Addition 1 — android (2026-12-23)
+
+> From `/speckit-addition android`, VMS.Kiosk.Mobile at `9a05aa1e`. The Android call sites of T119. A compile fix only, with no visible change: the fake locations carry the same names the call sites hardcoded.
+
+- [X] T125 [android] [US4] Build `SessionLocationOption` from its location only (T119; data-model.md, Location option) — `A/ui/session/location/SessionLocationScreen.kt` (`:161`, `:162`, previews), `A/ui/session/location/components/SessionLocationPickerSheet.kt` (`:93`, `:94`, previews), `AT/ui/session/location/SessionLocationLoaderTest.kt` (`:13`), `AT/ui/session/location/SessionLocationControlsTest.kt` (`:13`)
+  ```kotlin
+  // before
+      SessionLocationOption(
+          id = FakeKioskSession.northGate.id,
+          name = "North Gate",
+          location = FakeKioskSession.northGate
+      )
+  // after
+      SessionLocationOption(FakeKioskSession.northGate)
+  ```
+- **Done 2026-12-23 (T125).** Validation, real results:
+  - `:composeApp:ktlintFormat :composeApp:ktlintCheck :composeApp:detekt :composeApp:assembleInternalDebug` (JDK 17): exit 0. The 8 `No parameter with name 'id'/'name'` errors from the shared addition are gone.
+  - `:composeApp:testInternalDebugUnitTest` (JDK 25): BUILD SUCCESSFUL. One warning, not from this change: an annotation target in `SessionLocationFailureToast.kt:8`, a file this addition doesn't touch.
+
+## Addition 2 — ios (2026-12-23)
+
+> From `/speckit-addition ios`, follow-up to T119 (finish S5; data-model.md § Location option). No spec change, no visible change: the fixtures' names already equal `FakeKioskSession`'s.
+
+- [X] T124 [ios] [US4] Call sites build `SessionLocationOption` from its location only (follow-up to T119; finish S5) — `iosApp/iosApp/Screens/Session/Location/SessionLocationPreviewStates.swift` (`:7`, `:15`), `iosApp/iosAppTests/Screens/Session/Location/SessionLocationViewTests.swift` (`:13`, `:18`)
+  ```swift
+  // before
+  SessionLocationOption(
+      id: FakeKioskSession.companion.northGate.id,
+      name: "North Gate",
+      location: FakeKioskSession.companion.northGate
+  )
+  // after
+  SessionLocationOption(location: FakeKioskSession.companion.northGate)
+  ```
+- Validation: iOS app build, `swiftlint lint` on the two files, `xcodebuild test` (iPad simulator), with the real results recorded.
+- **Done 2026-12-23 (T124).** Validation, real results:
+  - `swiftlint lint --fix` on the two files, then `cd iosApp && swiftlint lint`: 0 violations in 663 files.
+  - `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64`: exit 0. iOS app build (pre-flight-check step 5 command): `** BUILD SUCCEEDED **`.
+  - `xcodebuild test` (iPad (A16) simulator, default signing): XCTest 257 tests, 3 skipped, 0 failures. Swift Testing 628 tests, 1 failure: `SessionTeardownTests.aSessionEndClearsHoldsThatNeverReportBack` (`SessionTeardownTests.swift:27`), the same timing-sensitive test recorded under Addition 1 — ios; the file is unchanged since `0593f161`; not part of this work item. `SessionLocationViewTests` passes. `xcodebuild` exits 65 because of it.
+  - A first run with `CODE_SIGNING_ALLOWED=NO` failed `IosSecureStorageBridgeTests` (23 keychain issues): without signing the test host has no keychain access. Not a code failure; the run above is the one that counts.
