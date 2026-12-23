@@ -37,6 +37,7 @@
 - 2026-12-22 — converge ios: converged at c0916dc0
 - 2026-12-22 — addition ios: F-IOS-1, the Refinery plate host test uses 11 characters; the fake keeps the contract pattern (user: "keep the new rule and fix only the iOS test") (approved in chat)
 - 2026-12-23 — addition shared: finish S1 (badging fallback reads `isContractorBadgingEnabled`) and S5 (`SessionLocationOption` derives `id` and `name` from `location`); data-model.md amended; the Android and iOS call sites go to their own addition runs (approved in chat)
+- 2026-12-23 — addition mockoon: finish M1 (badging fallback in the contract), M2 (Harbor Office label), M3 (standard-time line in the levers doc) (approved in chat)
 
 **Plan**: [plan.md](plan.md) (Approved 2026-12-21) · **Design**: [design.md](design.md) · **Lanes**: mockoon, shared, android, ios · **Branch**: `feature/ADO-429062-local-time-home-buttons-set-location` (app, Mockoon, hub)
 
@@ -1371,3 +1372,32 @@ Done in the hub, not the app repo.
   - `:shared:linkDebugFrameworkIosSimulatorArm64`: OK.
   - `:composeApp:assembleInternalDebug`: **fails as expected**, with 8 `No parameter with name 'id'/'name'` errors in `SessionLocationScreen.kt:162-168` and `SessionLocationPickerSheet.kt:94-100`. The android addition fixes them.
   - The Xcode build was not run (the Swift call sites are the ios addition's).
+
+## Addition 1 — mockoon (2026-12-23)
+
+> From `/speckit-addition mockoon`, finish.md Stage 2 findings M1, M2, M3. Contract wording, a response label and one doc line; no route, body or schema change.
+
+- [X] T120 [mockoon] [US4] `isContractorBadgingEnabled` description states the fallback and that both values agree (finish M1; data-model.md, `isContractorBadgingEnabled`; T118) — `specs/VMS-Kiosk/VmsKiosk_v1.yaml` (`:2315`)
+  ```yaml
+  # before
+  description: The location's "Enable Contractor Kiosk Badging" setting. Kept for installed builds; the kiosk reads `contractorBadging.isEnabled`.
+  # after
+  description: The location's "Enable Contractor Kiosk Badging" setting. Kept for installed builds; the kiosk reads `contractorBadging.isEnabled` and falls back to this field when `contractorBadging` is absent; both must agree.
+  ```
+- [X] T121 [mockoon] Contract copy, byte-identical, after T120 (as T106) — `mockoon-configs/kiosk/assets/vms-kiosk-openapi.yaml`
+- [X] T122 [mockoon] [P] Harbor Office response label follows "200 " + the example summary (finish M2; T007) — `mockoon-configs/kiosk/vms-kiosk.json` (`:1024`)
+  ```json
+  // before
+  "label": "200 Harbor Office - zone the app can't resolve",
+  // after
+  "label": "200 Harbor Office - zone \"UTC\" the app can't resolve, North Gate's setup",
+  ```
+- [X] T123 [mockoon] [P] One line under the Locations table: example offsets are standard time on purpose (finish M3; contracts/locations-list.md `TimeZone`; T008) — `docs/kiosk-levers.md` (after `:90`)
+  > Example zones use standard time on purpose (Central −360 CST, Pacific −480 PST, all year): a static mock can't follow daylight saving, and the app reads only the zone `name`. Don't change them to summer time.
+- Validation: T009's commands (`json.tool`, `merge-configs.js`, `cmp` spec vs copy, `npx yaml@2 valid`, Mockoon CLI on 3002 + `curl` the list, `…0003`, `…0009`), with the real output recorded.
+- **Done 2026-12-23 (T120–T123).** Validation, real results, from the Mockoon root:
+  - `cmp` spec vs copy: identical. `npx yaml@2 valid` on the spec: exit 0; the parsed `isContractorBadgingEnabled` description is the new text.
+  - `python3 -m json.tool mockoon-configs/kiosk/vms-kiosk.json`: exit 0.
+  - `node scripts/merge-configs.js --input ./mockoon-configs --output <scratchpad>/merged.json`: exit 0, "Merged 7 config(s), 458 routes", no warning or duplicate line.
+  - Mockoon CLI on port 3002 (stopped afterwards), headers `X-ISN-Account: kAcme01Rfn=`, `X-ISN-App-Version: ios/1.0.0`: `GET /v1/locations` 200, 3 items, unchanged (North Gate Central Standard Time −360 badging false/false; Refinery Main Entrance Pacific Standard Time −480 true/true; Harbor Office UTC 0 false/false — `isContractorBadgingEnabled` equals `contractorBadging.isEnabled` on all three). `…0001`, `…0002`, `…0003` 200 (`…0003` zone "UTC"); `…0009` 404.
+  - Already uncommitted before this run, not from it: `vms-kiosk.json` has no final newline (diff at `:8617`). It was left as found.
