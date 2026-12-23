@@ -35,6 +35,7 @@
 - 2026-12-22 — converge android: converged at 4e285207
 - 2026-12-22 — converge ios: Convergence 2 added, 1 task at 2c8dd21a (approved in chat)
 - 2026-12-22 — converge ios: converged at c0916dc0
+- 2026-12-22 — addition ios: F-IOS-1, the Refinery plate host test uses 11 characters; the fake keeps the contract pattern (user: "keep the new rule and fix only the iOS test") (approved in chat)
 
 **Plan**: [plan.md](plan.md) (Approved 2026-12-21) · **Design**: [design.md](design.md) · **Lanes**: mockoon, shared, android, ios · **Branch**: `feature/ADO-429062-local-time-home-buttons-set-location` (app, Mockoon, hub)
 
@@ -1325,3 +1326,16 @@ Done in the hub, not the app repo.
       /// Nil for `.failed`: only the restart re-check posts a failure, and it ignores `.failed`.
   ```
   - **Done 2026-12-22.** The new wording was checked against the shared code first: the ViewModel posts only `InvalidLocation`, and `SessionShellLocationCheck` acts only on `InvalidLocation`. Validation, real results: iOS app build (pre-flight step 5 command) BUILD SUCCEEDED; `swiftlint lint` 0 violations in 663 files. Comment only; `shared` unchanged, so the framework link was not re-run.
+
+## Addition 1 — ios (2026-12-22)
+
+> From `/speckit-addition ios`, VMS.Kiosk.Mobile at `5337764a`. Smoke-test finding F-IOS-1: the iOS twin of T030's test updates, which the T030 sweep missed. The user kept the contract pattern in `FakeKioskSession` (2026-12-22, in chat). Test only: validation is the iOS test run (T101) and `swiftlint lint`.
+
+- [X] T117 [ios] Refinery licence-plate host test uses a value the contract pattern rejects (T030; smoke-tests F-IOS-1) — `IT/Screens/Requirements/Custom/RequirementsCustomHostTests.swift` (`:93`)
+  ```swift
+  // before
+          model.dispatch(RequirementsCustomActionValueChanged(customRequirementId: plateId, value: "abc"))
+  // after
+          model.dispatch(RequirementsCustomActionValueChanged(customRequirementId: plateId, value: "ABC-1234567"))
+  ```
+  - **Done 2026-12-22.** Validation, real results: `swiftlint lint` on the file, 0 violations; `xcodebuild test` (iPad (A16) simulator): XCTest 257 tests, 0 failures, so F-IOS-1 is fixed. Swift Testing 628 tests, 1 failure: `SessionTeardownTests.aSessionEndClearsHoldsThatNeverReportBack` (`SessionTeardownTests.swift:27`), the same timing-sensitive test seen once in the smoke-test lane run. Neither the test nor `SessionTeardown.swift` changed on this branch (last touched by the project setup, `0593f161`); not part of this work item. `xcodebuild` exits 65 because of it.

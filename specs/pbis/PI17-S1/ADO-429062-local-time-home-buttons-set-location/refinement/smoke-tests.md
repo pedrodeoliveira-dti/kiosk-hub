@@ -350,8 +350,8 @@ flow opened from Home, kit demo buttons, and the Mockoon 404 batch.
 | Framework link | Pass | `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64` (JDK 17) → `BUILD SUCCESSFUL in 3s` |
 | iOS app build | Pass | `pre-flight-check` step 5 from `iosApp/` (`-sdk iphonesimulator ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO`) → `** BUILD SUCCEEDED **` |
 | SwiftLint | Pass | `cd iosApp && swiftlint lint` → `Found 0 violations, 0 serious in 663 files.` |
-| Swift tests (Swift Testing) | Pass (628), 1 flaky | `xcodebuild test -scheme iosApp -destination 'platform=iOS Simulator,id=41BFBEE5-…'`. Run 1: `✘ Test run with 628 tests in 108 suites failed … with 1 issue` = `SessionTeardownTests.aSessionEndClearsHoldsThatNeverReportBack` (`SessionTeardownTests.swift:27` `teardown.holds == 0`); the suite alone passes 3 / 3 (`-only-testing:iosAppTests/SessionTeardownTests`), run 2 `✔ Test run with 628 tests in 108 suites passed`. Timing-sensitive under load, file untouched since project setup (`0593f161`), not in this diff. `KioskButtonVariantTests`, `KioskButtonPlacementRuleTests` pass |
-| Swift tests (XCTest) | **Fail** (1 of 257) | Both full runs: `Executed 257 tests, with 2 failures` = `RequirementsCustomHostTests.testTheRefineryLicencePlateHoldsDoneUntilItMatches`, `RequirementsCustomHostTests.swift:96` and `:97` `XCTAssertFalse failed`. **Caused by this diff:** `shared/…/session/core/FakeKioskSession.kt` changed the Refinery licence-plate `valueAllowlistRegex` from `^[A-Z0-9-]{2,10}$` to `^(?!.*[\p{Extended_Pictographic}]).{1,10}$`, so "abc" is now valid and Done turns on; the iOS host test (unchanged, `c1cc3a55`) still expects "abc" to hold Done. `xcodebuild test` exits 65 |
+| Swift tests (Swift Testing) | Pass (628), 1 flaky | **Re-run 2026-12-22 at `7f3aabe6` (after the F-IOS-1 fix):** `✔ Test run with 628 tests in 108 suites passed`, `** TEST SUCCEEDED **`, exit 0. Earlier runs at `5337764a`: `xcodebuild test -scheme iosApp -destination 'platform=iOS Simulator,id=41BFBEE5-…'`. Run 1: `✘ Test run with 628 tests in 108 suites failed … with 1 issue` = `SessionTeardownTests.aSessionEndClearsHoldsThatNeverReportBack` (`SessionTeardownTests.swift:27` `teardown.holds == 0`); the suite alone passes 3 / 3 (`-only-testing:iosAppTests/SessionTeardownTests`), run 2 `✔ Test run with 628 tests in 108 suites passed`. Timing-sensitive under load, file untouched since project setup (`0593f161`), not in this diff. `KioskButtonVariantTests`, `KioskButtonPlacementRuleTests` pass |
+| Swift tests (XCTest) | Pass (257) | **Re-run 2026-12-22 at `7f3aabe6`** (`test(ios): use a licence plate the contract pattern rejects`, the test's invalid value is now `"ABC-1234567"`, 11 characters): `Executed 257 tests, with 0 failures (0 unexpected)`. F-IOS-1 closed. Before the fix, at `5337764a`, both full runs: `Executed 257 tests, with 2 failures` = `RequirementsCustomHostTests.testTheRefineryLicencePlateHoldsDoneUntilItMatches`, `RequirementsCustomHostTests.swift:96` and `:97` `XCTAssertFalse failed`. **Caused by this diff:** `shared/…/session/core/FakeKioskSession.kt` changed the Refinery licence-plate `valueAllowlistRegex` from `^[A-Z0-9-]{2,10}$` to `^(?!.*[\p{Extended_Pictographic}]).{1,10}$`, so "abc" is now valid and Done turns on; the iOS host test (unchanged, `c1cc3a55`) still expects "abc" to hold Done. `xcodebuild test` exits 65 |
 | Screenshots landscape | Captured 9 of 9 required | `smoke-tests-screenshots/snap01, 02, 03, 04, 06, 13, 14, 15, 16-ipad-…-landscape.png` |
 | Screenshots portrait | Not applicable | Landscape only (user, 2026-12-21) |
 | Keyboard | Pass | IOS-04 (software keyboard toggled on in DeviceHub) |
@@ -363,6 +363,7 @@ flow opened from Home, kit demo buttons, and the Mockoon 404 batch.
 #### Findings (for `/speckit-addition`)
 
 - **F-IOS-1 (test, caused by this diff):** `RequirementsCustomHostTests.testTheRefineryLicencePlateHoldsDoneUntilItMatches` fails against the new `FakeKioskSession` licence-plate allowlist. Either the test's invalid value must be one the new rule rejects (e.g. an emoji, or more than 10 characters) or the fake's rule must change; decide which the spec and mock contract want. Check whether an Android / shared test has the same assumption.
+  - ✅ **Fixed 2026-12-22** (tasks T117, app `7f3aabe6`): the user kept the contract pattern in the fake and the test now uses an 11-character plate. The shared tests were already updated by T030; no Android test depends on the fake's plate pattern (`rg` over `composeApp` tests; the Android unit tests passed at `5337764a`). Re-run above: XCTest 257 / 257, Swift Testing 628 / 628.
 
 #### Observations (not failures)
 
@@ -371,7 +372,9 @@ flow opened from Home, kit demo buttons, and the Mockoon 404 batch.
 
 #### Manual follow-ups
 
-- Re-run `xcodebuild test` after the F-IOS-1 fix; keep an eye on the `SessionTeardownTests` flake.
+- ~~Re-run `xcodebuild test` after the F-IOS-1 fix~~ done 2026-12-22 at `7f3aabe6`, all pass.
+- `SessionTeardownTests.aSessionEndClearsHoldsThatNeverReportBack` is flaky (failed 2 of 4 full runs, passed this one); not in this diff. A separate fix has been suggested; `/speckit-finish` should list it as pre-existing.
+- No screenshot re-capture: the fix is test-only, nothing on screen changed; the 9 landscape captures at `5337764a` stand.
 
 ## Android vs iPad — 2026-12-22
 
