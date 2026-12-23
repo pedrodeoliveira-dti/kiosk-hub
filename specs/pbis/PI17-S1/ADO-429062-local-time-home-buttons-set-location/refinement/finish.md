@@ -1,11 +1,11 @@
 # Finish: ADO-429062 Show the location's local time, fix the Home buttons layout and simplify Set Location
 
 ## Verdict — VMS.Kiosk.Mobile
-**Verdict**: Not Ready for PR — Stage 1 Failed: the Android build breaks at HEAD (`SessionLocationOption` call sites in `composeApp` still pass the `id`/`name` parameters that the shared addition T119 removed; the iOS call sites have the same problem). The android and ios follow-up additions named in Addition 1 — shared were not made.
-**Date**: 2026-12-23 · **Branch**: `feature/ADO-429062-local-time-home-buttons-set-location` · **Head**: `9a05aa1e` · **Lanes**: shared, android, ios (+ repo docs, `.gitignore`)
-**Scope**: Stages 0–1 only; the user stopped after Stage 1 failed. Stages 2–4 Not run.
-**Converge**: shared — 2026-12-22, converged at `393b0e49` (pre-rebase); code committed after it (`9a05aa1e`, Addition 1 — shared) → `/speckit-converge shared` recommended · android — 2026-12-22, converged at `4e285207` (pre-rebase) · ios — 2026-12-22, converged at `c0916dc0` (pre-rebase)
-**Previous verdicts**: 2026-12-22 — Not Ready for PR (iPad contractor lookup error had no evidence; since recorded in smoke-tests.md)
+**Verdict**: Ready for PR
+**Date**: 2026-12-23 · **Branch**: `feature/ADO-429062-local-time-home-buttons-set-location` · **Head**: `70582916` · **Lanes**: shared, android, ios (+ repo docs, `.gitignore`)
+**Scope**: full. Stage 2 and 3 agent passes cover the delta since the 2026-12-22 full review (`7f3aabe6..70582916`, 11 files); the rest of the range is byte-identical to what was reviewed then (`git diff 7f3aabe6 HEAD --stat`). Stage 1 re-run in full.
+**Converge**: shared — 2026-12-22, converged at `393b0e49` (pre-rebase; T118/T119 after it) · android — 2026-12-22, converged at `4e285207` (pre-rebase; T125 after it) · ios — 2026-12-22, converged at `c0916dc0` (pre-rebase; T117, T124 after it) → `/speckit-converge` optional (🟡 C1)
+**Previous verdicts**: 2026-12-22 — Not Ready for PR (iPad contractor lookup error had no evidence) · 2026-12-23 — Not Ready for PR (Android build broken by T119; stopped after Stage 1)
 **PR**: —
 
 ## Verdict — Mockoon
@@ -17,7 +17,7 @@
 **PR**: —
 
 ## Stage 0 — Work item alignment
-**Re-checked 2026-12-23 (VMS.Kiosk.Mobile run)**: live rev 28, changed 2026-12-23T14:44Z by Azure Boards; Title, Description and Acceptance Criteria are identical to rev 27, 3 comments (unchanged). Rev 28 is a GitHub link sync 🟢: no requirement changed. The coverage table stands. Stage 0: Passed.
+**Re-checked 2026-12-23 (VMS.Kiosk.Mobile runs)**: live rev 28, changed 2026-12-23T14:44Z by Azure Boards; Title, Description and Acceptance Criteria identical to rev 27; 3 comments, unchanged. Rev 28 is a GitHub link sync 🟢. Re-fetched for the second run: still rev 28. The coverage table stands. Stage 0: Passed.
 
 **Re-checked 2026-12-23 (Mockoon run)**: live rev 27, changed 2026-12-17T17:46Z, 3 comments: the same revision and comments as the 2026-12-22 run below. No new drift; the coverage table stands.
 
@@ -48,55 +48,159 @@ No `missing` requirement. Stage 0: Passed.
 
 ## VMS.Kiosk.Mobile — review
 
-Diff: `origin/native...HEAD` (`origin/native` = `dd70de02`, fetched 2026-12-23; the branch contains it). 27 commits, 152 files, +4676 / −1792. Since the 2026-12-22 run, one new commit: `9a05aa1e fix(shared): keep the list badging flag and derive location option id and name` (T118, T119: finish S1, S5). Working tree clean.
+Diff: `origin/native...HEAD` (`origin/native` = `dd70de02`, fetched 2026-12-23; the branch contains it). 29 commits, working tree clean. Since the 2026-12-22 full review (`7f3aabe6`): `9a05aa1e` (shared, T118/T119), `24b90e87` (android, T125), `70582916` (ios, T124).
 
-Gate items: open tasks are T069 and T097 (previews compiled, not rendered: accepted by the user on 2026-12-22) and T103 [HUB] (deferred until after the merge, by plan). `checklists/requirements.md` has no open item.
+Gate items: open tasks T069 and T097 (previews compiled, not rendered: accepted by the user, 2026-12-22); T103 [HUB] deferred until after the merge by plan. `checklists/requirements.md`: no open item. smoke-tests.md: no open failure.
 
 ### Stage 1 — Mechanical
 
-Run by the agent on 2026-12-23 at `9a05aa1e`, macOS, from the repo root, default JDK 17. Stopped at the first failure, at the user's choice.
+Run by the agent on 2026-12-23 at `70582916`, macOS (`Darwin`), from the repo root. Lint, builds and link on JDK 17 (Homebrew); tests and coverage with `JAVA_HOME` = Android Studio's JDK 25.
 
 | Check | Command | Result |
 |---|---|---|
-| Android build | `./gradlew :composeApp:assembleInternalDebug` | **Failed** |
-| Lockfile drift, ktlintCheck + detekt, iOS framework, iOS app build, SwiftLint, `:shared:allTests`, `:composeApp:testInternalDebugUnitTest`, coverage gate | as in the pre-flight-check skill and profile | Not run (user stopped after the failure) |
+| Lockfile drift | `git status --porcelain -- …lockfile` (0 dirty), `./gradlew :composeApp:dependencies :shared:dependencies :dependencies --write-locks --quiet`, `./gradlew -p buildSrc dependencies --write-locks --quiet`, `git diff --exit-code --quiet -- …lockfile` | Passed (exit 0; working tree clean afterwards) |
+| ktlintCheck + detekt | `./gradlew ktlintCheck detekt --continue` | Passed |
+| Android build | `./gradlew :composeApp:assembleInternalDebug` | Passed |
+| iOS framework | `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64` | Passed |
+| iOS app build | `( cd iosApp && xcodebuild -scheme iosApp -configuration Debug -sdk iphonesimulator ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO )` | Passed |
+| SwiftLint | `cd iosApp && swiftlint lint` | Passed |
+| Shared unit tests | `./gradlew :shared:allTests` | Passed |
+| Android unit tests | `./gradlew :composeApp:testInternalDebugUnitTest` | Passed |
+| Coverage gate | `./gradlew :composeApp:koverVerifyMain :shared:koverVerifyMain --continue` | Passed |
+| Generated services | `generate_services.py --spec <Mockoon>/specs/VMS-Kiosk/VmsKiosk_v1.yaml --check` (PyYAML in a scratch venv) | `f20b211` contract: up to date · `0232093` contract (branch head): **stale**, exit 1 → 🟡 G1 |
+| Swift tests | not part of the pre-PR gate; recorded under T124 at `70582916`'s iOS tree: XCTest 257, 0 failures; Swift Testing 628, 1 known flaky (`SessionTeardownTests`, outside this work item) | Not run here |
 
 #### Key output
 ```
-e: …/composeApp/…/ui/session/location/SessionLocationScreen.kt:162:9 No parameter with name 'id' found.
-e: …/composeApp/…/ui/session/location/SessionLocationScreen.kt:163:9 No parameter with name 'name' found.
-e: …/composeApp/…/ui/session/location/SessionLocationScreen.kt:167:9 No parameter with name 'id' found.
-e: …/composeApp/…/ui/session/location/SessionLocationScreen.kt:168:9 No parameter with name 'name' found.
-e: …/composeApp/…/ui/session/location/components/SessionLocationPickerSheet.kt:94:9 No parameter with name 'id' found.
-e: …/composeApp/…/ui/session/location/components/SessionLocationPickerSheet.kt:95:9 No parameter with name 'name' found.
-e: …/composeApp/…/ui/session/location/components/SessionLocationPickerSheet.kt:99:9 No parameter with name 'id' found.
-e: …/composeApp/…/ui/session/location/components/SessionLocationPickerSheet.kt:100:9 No parameter with name 'name' found.
-FAILURE: Build failed with an exception.
-BUILD FAILED in 5s
+lockfiles                   dirty before 0 · write-locks rc=0 (both) · git diff rc=0 · status after: 0
+ktlintCheck detekt          BUILD SUCCESSFUL in 580ms — 30 actionable tasks: 30 up-to-date
+assembleInternalDebug       BUILD SUCCESSFUL in 12s — 55 actionable tasks: 10 executed, 22 from cache, 23 up-to-date
+linkDebugFramework…Arm64    BUILD SUCCESSFUL in 1s
+xcodebuild (iosApp)         ** BUILD SUCCEEDED **
+swiftlint lint              Done linting! Found 0 violations, 0 serious in 663 files.
+:shared:allTests            BUILD SUCCESSFUL in 1m 52s — 22 actionable tasks: 14 executed, 2 from cache, 6 up-to-date
+testInternalDebugUnitTest   BUILD SUCCESSFUL in 7s
+koverVerifyMain (both)      BUILD SUCCESSFUL in 2s
+generate_services --check   (0232093) exit 1, ~40 files listed · (f20b211) "Generated services are up to date."
 ```
-
-Cause: `9a05aa1e` changed `SessionLocationOption` to `SessionLocationOption(val location: KioskLocation)`. Call sites still using the old constructor (`grep -rn "SessionLocationOption("`):
-- android main: `SessionLocationScreen.kt:161,166`, `components/SessionLocationPickerSheet.kt:93,98` (preview fixtures)
-- android test: `SessionLocationLoaderTest.kt:13`, `SessionLocationControlsTest.kt:13`
-- ios app: `iosApp/iosApp/Screens/Session/Location/SessionLocationPreviewStates.swift:7,15`
-- ios test: `iosApp/iosAppTests/Screens/Session/Location/SessionLocationViewTests.swift:13,18`
-
-Addition 1 — shared names exactly these sites and hands them to `/speckit-addition android` and `/speckit-addition ios`; neither has run. The Xcode build was not run here, but the Swift sites use the removed `id:`/`name:` labels, so it will fail too. Stage 1: **Failed**.
+Stage 1: Passed. The previous run's Android build failure is fixed.
 
 ### Stage 2 — Code review
-Not run (stopped after Stage 1). Open findings from the 2026-12-22 run that this run did not re-check: S2 (release dependency, accepted), S3 (`.gitignore` `/.vms-proxy/`), S4 (duplicate kit tests), S6 (`bordersButtonPrimary` unconfirmed), S7 (stale Android comments), S8 (commit shape), C1 (pre-rebase convergence shas), Q1 (`valueAllowlistRegexFlags`). S1 and S5 are addressed by `9a05aa1e` (T118, T119); re-review on the next run.
+
+The `code-reviewer` agent (repo `Code-Reviewer.md` + `Security-Review.md` lenses) read the delta `7f3aabe6..70582916` and re-checked the open findings at HEAD. The correctness pass on the same 11 files was done inline by this run (fixture names vs `FakeKioskSession`, serialized state shape, `rememberSaveable`, Swift use of the derived `id`/`name`, redaction test). The built-in `code-review` skill was not invoked: the working tree is clean and its default target is not `native`. The 2026-12-22 findings for the unchanged rest of the range stand.
+
+🔴 **Must Fix**: none.
+
+🟡 **Should Fix**
+- **G1 — Generated services lag the final contract.** Mockoon `0232093` (T120) rewords `isContractorBadgingEnabled`. Regenerating into a scratch copy changes only the hash header (`99513121486a860f` → `47417dffb3e865f2`) in each generated file and the KDoc of `LocationSummary.isContractorBadgingEnabled` (`…and falls back to this field when contractorBadging is absent; both must agree.`). Behaviour is identical. CI doesn't run `--check`, but the next developer to run it against `master` will find the committed services stale.
+- **S3** `.gitignore:83` `/.vms-proxy/` is unrelated to the work item: say so in the PR (already in section B) or split it out.
+- **S4** `KioskButtonPlacementRuleTest.kt:22,33` duplicate the loops at `:13` and `:63`.
+- **S7** `SessionLocationSnackbarHost.kt:17` and preview `:59-62` describe a "Try Again" action that `SessionLocationEffects.kt:23-27` never passes; `KioskButton.kt:41` gives `OutlinedWide` the example "Check Out" (Home now uses `OutlinedLarge`, `SessionHomeActions.kt:51`).
+- **S6** `bordersButtonPrimary` not confirmed in Odyssey (design-system deviation, section B). **S8** generated hunks in `4fb547b1`: name them in the PR. **Q1** `valueAllowlistRegexFlags` not mapped (follow-up).
+- **C1** Convergence shas are pre-rebase, and T117–T125 came after. Each one is small and was validated in its own addition. `/speckit-converge <lane>` is optional.
+- Resolved since 2026-12-22: **S1** (T118, `LocationSummaryMapper.kt:16`), **S5** (T119, `SessionLocationOption.kt:14-16`). **S2** accepted on record.
+
+🟢 **Looks Good**
+- `SessionLocationOption` derives `id`/`name` with getters and no backing field. Serialized state now carries the id only inside `location`, with `selectedId` still top-level. No script, agent-bridge doc or test reads the old keys. Equality is unchanged in practice.
+- Swift reads the derived properties (`SessionLocationPickerSheet.swift:16,18,19,61`, `SessionLocationForm.swift:40`). Android saves only `isPickerOpen` via `rememberSaveable`.
+- Redaction: `KioskLocationModels.kt:15,17` keep `@Redacted` on the name and arrival instructions; `SessionLocationRedactionTest.kt:19-29` still asserts both are masked and the id readable.
+- Fixture names equal `FakeKioskSession`'s ("North Gate", "Refinery Main Entrance"), so previews and tests are unchanged.
+- T118 fallback `isEnabled = isContractorBadgingEnabled`, test red first. `data-model.md` § Location option and badging rows match.
+- Hub boundary: no `kiosk-hub`, `.claude/`, `specs/`, task ids, `smoke-test`, `finish.md` or `SMOKE-TEST-SETUP` in any added line of `origin/native...HEAD`.
+
+| Quality gate | Status | Evidence |
+|---|---|---|
+| 1 ktlint/detekt, SwiftLint | PASS | Stage 1 |
+| 2 `:shared:allTests`, `:composeApp:testInternalDebugUnitTest` | PASS | Stage 1 |
+| 3 Coverage gate | PASS | Stage 1 `koverVerifyMain` |
+| 4 Android build, iOS link, iOS app build | PASS | Stage 1 |
+| 5 Folder scheme, one declaration per file | PASS | `SessionClockText.kt`, `LocationSummaryMapper.kt` one declaration each |
+| 6 MVI | PASS | `SessionHomeState.kt` `clock: SessionClockText?` `@Serializable`; no new ViewModel; no `delay` launch |
+| 7 Telemetry seam | PASS | No Action added or changed; `SharedLogger.error` is a data-problem log (`SessionHomeViewModel.kt:114`) |
+| 8 Analytics limits | PASS (n/a) | No new event |
+| 9 `@Redacted`, never-log list | PASS | `KioskLocation.name`, `visitorArrivalInstructions`, `SessionClockText` fields `@Redacted`; `RedactionContractTest.kt:232-245` allowlists site-config fields only |
+| 10 Generated services | PASS with a 🟡 (G1) | Not hand-edited; `--check` exit 0 against Mockoon `f20b211`, exit 1 against the branch head `0232093` (header hash + one KDoc line) |
+| 11 Strings | PASS | Removals mirrored; no concatenation |
+| 12 Tokens, `design-system.md` | PASS with a deviation | New tokens documented (registry row, §8); `bordersButtonPrimary` unconfirmed in Odyssey (S6) |
+| 13 Feature flags | PASS (n/a) | None |
+| 14 Dependencies / lockfiles | PASS | None in the diff; no drift |
+| 15 Tablet rules | PASS with a recorded deviation | Targets 64; column `widthIn(max = 500)`; portrait removed by user decision (landscape only) |
+| 16 Secrets, `project.pbxproj`, pipelines | PASS | None in the diff (see the security note under Risk acceptances for history outside the diff) |
+
+**Repo skills**: kit variants added through the repo's design-system rules; strings removed with `kiosk-translation` parity; previews through `generate-previews` (compiled, not rendered, see T069/T097); services through the generator (`--check` clean).
 
 ### Stage 3 — Tablet & parity
-Not run. Open from 2026-12-22: T1 (iPad Home ~5 pt overflow), T2 (no Pixel Tablet capture), T3 (iOS Location select not scrollable).
+
+The delta since 2026-12-22 changes no rendered UI: preview fixtures and tests build the same two options, the mapper fallback only applies when `contractorBadging` is absent (never on the mock), and the option change is internal. The `tablet-ux-reviewer` and `parity-reviewer` results from 2026-12-22 stand; they were not re-spawned.
+
+**`tablet-ux-reviewer`**: no 🔴. 🟡:
+- **T1** iPad Home is about 5 pt taller than the window and scrolls slightly (`iosApp/…/Session/Home/SessionHomeView.swift:16-33`). Trim the 5 pt or accept it.
+- **T2** Android was not captured on the primary reference device (Pixel Tablet, 1280 × 800 dp, tablet-guidelines §2). The Home column needs about 787 dp with the top bar, so Check Out may sit below the fold. One landscape capture on a Medium Tablet AVD would settle it.
+- **T3** iOS Location select no longer scrolls (`SessionLocationView.swift:30`, `scrollable: false`). Low risk on a full-screen kiosk; Split View / Stage Manager not verified. Android was already non-scrolling.
+- **T4** Previews compile but were never rendered (T069/T097). The user accepted this.
+- Repo drift: `docs/plans/kiosk-native-rewrite/native-ux.md` §5 also requires portrait. The landscape-only decision needs that repo doc changed too, not only hub §12 / ADR-0002.
+
+**`parity-reviewer`**: no 🔴. Clock text, welcome block, button order, labels, looks, size and spacing, ISN Contractor always shown, one Set Location with no request and no loader, Actions, Effects and NavCommands all match. Conventions: bottom sheet vs form sheet, the minute timer, toast look and dwell (as on `native`). Out of scope and already on `native`: the iPad top bar has no language picker or ISN mark on Location select. 🟡: the stale Android comments (S7).
+
+**Design conformance** (smoke-tests.md):
+- iPad crops: `1:19158` 98.42 %, `1:19120` 99.97 %, `1:19145` 99.52 %, all ≥ 98 %. The full frames are advisory (sample copy).
+- Android is advisory: `1:19158` 97.26 % (glyph anti-aliasing only; size, gaps and fills match), `1:19120` 99.23 %, `1:19145` 98.76 %. Layout judged correct.
+- Real small deviations on both platforms: H1 / H2 lines 1–4 pt taller than Figma (column about 7 pt lower), iPad Select 624 vs 648 pt.
+- New since then: SNAP-12 contractor lookup error on both platforms, same inline banner and copy (smoke-tests.md Android vs iPad table).
+
+**Design conformance** (smoke-tests.md): iPad crops `1:19158` 98.42 %, `1:19120` 99.97 %, `1:19145` 99.52 %, all ≥ 98 %. Android advisory (97.26 / 99.23 / 98.76 %), layout correct.
+
+Stage 3: no 🔴.
 
 ### Stage 4 — QA and spec
-Not run. The 2026-12-22 blocker (iPad contractor lookup error, EM-10) now has a recorded iPad run in smoke-tests.md (hub commit `65b4789`); the next run's QA stage must confirm it. T118 changes behaviour (badging fallback), so the next run should check that its evidence is the new mapper test.
+
+Traced inline by this run against the 2026-12-22 `qa-reviewer` table; the only changed rows are EM-10 (now covered on iPad) and EM-19 (T118 test). Device evidence was captured on builds from `c0916dc0` (Android) and `5337764a` (iPad). Later code changes no screen the smoke tests drove: T118 only applies to an STG-shaped list item, which unit tests cover, and T119/T124/T125 are fixtures and internals.
+
+| Scenario / SC / Evidence row | Lane | Evidence | Status |
+|---|---|---|---|
+| Reused `location.feature` "Set Location is disabled until a location is chosen" | android, ios | AND-01/02, IOS-01/02, SNAP-01 | Covered |
+| Reused `location.feature` "The header clock follows the location's time zone" | android, ios | AND-03, IOS-03, SNAP-03; `SessionLocationViewTests` | Covered |
+| Reused `location.feature` "Choose a location and open the home screen" | android, ios | AND-05/06, IOS-05/06 | Covered |
+| Reused `home-and-chrome.feature` "The home shows the four actions" | android, ios | AND-07, IOS-06, SNAP-06 | Covered |
+| `@D34` scenario rewritten as "ISN Contractor is shown when contractor badging is off" | repo docs | `home-and-chrome.feature` diff | Covered |
+| US1-AS1 / FR-002 / EM-7 device time before a pick | shared, android, ios | `SessionClockTextTest`; AND-01, IOS-01 | Covered |
+| US1-AS2 / FR-001 / SC-001 / EM-1, EM-2 location's local time | shared, android, ios | `SessionClockTextTest`, `SessionHomeViewModelTest`; AND-14, IOS-09, SNAP-13 | Covered |
+| EM-3 / SC-001 daylight saving | shared | `SessionClockTextTest` (March skip, November repeat) | Covered (logic); no on-device crossing — recorded in smoke-tests |
+| US1-AS3 / FR-003 / SC-002 / EM-4 24-hour, day-first region | shared, android, ios | `SessionClockTextLocaleTest` (JVM only); AND-17, IOS-12, SNAP-15/16 | Covered (iOS proof is the device run) |
+| US1-AS4 / FR-004 / SC-003 / EM-5 no zone label | shared, android, ios | `SessionClockTextTest`; AND-09, IOS-06/09 | Covered |
+| US1-AS5 / FR-005a / EM-6 unresolved zone → device time + log | shared, android, ios | `SessionHomeViewModelTest`; AND-15, IOS-10, SNAP-14 | Covered |
+| US2-AS1 / FR-009 / EM-8 no account name | shared, android, ios | field removed from `SessionHomeState`; AND-06, IOS-06 | Covered |
+| US2-AS2 / FR-010–012, FR-015 one column of four | shared, android, ios | `SessionHomeTileTest`, Swift `eachTileHasItsVariant`; AND-07, IOS-06 (500 × 64, gaps 32); design-sensor | Covered |
+| US2-AS3 / FR-014 / SC-005 / EM-9 each button opens its flow | shared, android, ios | `SessionHomeViewModelTest`; AND-10 (SNAP-07–10), IOS-07 | Covered |
+| US3-AS1 / FR-013 / SC-005 / EM-10 ISN Contractor at a badging-off location (high-risk) | shared, android, ios | `SessionHomeViewModelTest`; AND-08/11, IOS-06/08; unhappy path AND-12 + IOS-13 (2026-12-23, SNAP-12 both platforms) | Covered |
+| US4-AS1 / FR-007 / EM-11 disabled until a pick | shared, android, ios | `SessionLocationViewModelTest`; AND-02/03, IOS-02/03 | Covered |
+| US4-AS2 / FR-008 / SC-004 / EM-12 no detail request | shared, android, ios | `getLocationCalls.isEmpty()`; AND-05 (app + Mockoon logs), IOS-05 (Mockoon log) | Covered (SNAP-05 replaced by request logs) |
+| US4-AS3 / FR-006 / EM-13 one Set Location on iPad | ios | IOS-02/03 (axe: bar holds only Menu) | Covered by smoke only; no Swift test asserts it |
+| EM-14 re-check after restart unchanged | shared, android, ios | `SessionShellKeeperTest`; AND-16, IOS-11 | Covered |
+| EM-15 location removed after the list loaded | shared, android | VM test; AND-23 | Android covered; iPad accepted risk (user) |
+| EM-16 list load failure / offline | android | AND-18, AND-19 (mock unreachable, not airplane mode) | Android covered; iPad accepted risk (user) |
+| EM-17 401 on the list | android | AND-21 | Android covered; iPad accepted risk (user) |
+| Empty list `+mock-nolocations` | android | AND-20, SNAP-18 | Android covered; iPad accepted risk (user) |
+| EM-18 installed build vs new mock | mockoon | — | Belongs to the Mockoon `/speckit-finish` |
+| EM-19 STG-shape list item (incl. T118 badging fallback) | shared | `LocationSummaryMapperTest`, new `a_list_item_without_setup_keeps_the_badging_flag_it_sent` (red first, per T118) | Covered |
+| EM-20 mock mirrors the contract | mockoon | — | Belongs to the Mockoon `/speckit-finish` |
+| EM-21 kit change keeps the other buttons | android, ios | AND-22 (render), Swift `KioskButton*Tests`, Android `KioskButtonPlacementRuleTest` | Partially covered; before/after dropped by the user; iPad accepted risk (user) |
+| EM-22 STG end to end | android, ios | — | Accepted risk (spec Assumptions: needs the BFF) |
+| EM-23 contractor and Check Out unchanged after the regeneration | shared, android, ios | generated tests; AND-11/13, IOS-08 | Covered (`ContractorGateFixtures.kt` type rename from the regeneration) |
+
+
+**Security & privacy**: unchanged from 2026-12-22. The zone log carries the zone name and location id only. `@Redacted` moved from the option's duplicated name to the single `KioskLocation.name` and is tested. No visitor data, tokens, `X-ISN-Account` or deep links touched.
+
+**Spec drift**: the FR-013 "only affects QuickCheck" vs `RegisterTypeViewModel.kt:54,137` question (PO, section A) stands; `docs/product/features/location-and-home.md` updates after merge (T103).
 
 ```
-[ ] scope  [ ] ACs  [~] tasks  [ ] evidence (landscape only, both platforms)  [ ] observability  [ ] repo docs  [x] risks
+[x] scope  [x] ACs  [x] tasks  [x] evidence (landscape only by user decision, both platforms)  [x] observability  [x] repo docs  [x] risks
 ```
-- tasks: T069, T097 open (accepted); T103 deferred by plan. The Android/iOS call-site fixes for T119 have no task yet.
-- Other items not assessed in this run.
+- **tasks**: all done except T069/T097 (accepted) and T103 (deferred by plan).
+- **evidence**: landscape only (user, 2026-12-21); the EM-10 iPad gap is closed (IOS-13).
+- **observability**: one zone-unresolved line per location, seen on both devices.
+- **repo docs**: both `.feature` files, `requirements.md`, `screens.yaml`, `design-system.md`. `feature-flags.md` and `.claude/architecture.md` are not affected.
+- **risks**: below.
 
 ### Risk acceptances and overrides
 - **Landscape only** (user, 2026-12-21): no portrait layout, preview or evidence. Hub §12 / ADR-0002 and repo `native-ux.md` §5 still say otherwise.
@@ -108,17 +212,16 @@ Not run. The 2026-12-22 blocker (iPad contractor lookup error, EM-10) now has a 
 - **S2 release dependency** — user, 2026-12-22: merge, flag the dependency. `native` must not ship until the BFF sends each location's setup.
 - **Pre-existing flaky test**: `SessionTeardownTests.aSessionEndClearsHoldsThatNeverReportBack` (not in this diff).
 - **Leaked STG cookie in pre-rebase commits** — resolved (user, 2026-12-23): handled; the cookie rotates every 24 hours.
-- **Stopped after Stage 1** — user, 2026-12-23.
-
-> Sections A and B below are from the 2026-12-22 run and are not refreshed by this run. Regenerate them on the next `/speckit-finish app`.
+- **Stage 2/3 scope** — agent passes on the delta since the 2026-12-22 full review; the built-in `code-review` skill not invoked (agent's decision, recorded here).
 
 ### A. Out-of-code changes
 This list is pasted into the PR or work item by hand.
-- [ ] **Cross-repo: Mockoon.** The app relies on the kiosk Mockoon location list carrying each location's setup and real zones (`feature/ADO-429062-…`, 3 commits). The Mockoon PR needs its own `/speckit-finish mockoon` and must be merged and deployed from `master` for the app's mock to work. The Mockoon working tree also has an uncommitted change to `mockoon-configs/kiosk/vms-kiosk.json`.
+- [ ] **Cross-repo: Mockoon.** The app relies on the kiosk Mockoon location list carrying each location's setup and real zones (`feature/ADO-429062-…`, head `0232093`). Its verdict was given at `f20b211`; `0232093` (T120–T123) came after, so it needs `/speckit-finish mockoon` again. It must be merged and deployed from `master` for the app's mock to work. Its working tree is clean now.
 - [ ] **External dependency: kiosk BFF / STG proxy.** `GET /locations` must return each location's full setup (visitor types with requirements, arrival instructions, contractor badging, automatic checkout) and a real IANA zone, resolved through VMS `GET /time-zones` (spec Contract Impact). This is a separate BFF work item, not yet created. Until it ships, `native` must not go to a real environment (S2).
 - [ ] **Generated services catch-up.** The kiosk contract regeneration also brings new check-out, visit inactivity and contractor fields that aren't adopted yet. Behaviour is unchanged (EM-23). Follow-up: `valueAllowlistRegexFlags` (Q1).
 - [ ] **Design.** Confirm `bordersButtonPrimary` (blue60) in the Odyssey library, and the ISN Contractor raw 1 px border, with design.
 - [ ] **PO question.** What should contractor badging "off" still change (FR-013 vs `RegisterTypeViewModel` routing)?
+- [ ] **Generated services vs the final contract (G1).** Regenerate from Mockoon `0232093` before the PR, or note in the PR that the services were generated from `f20b211` (behaviour identical).
 
 ### B. Pull request description
 
