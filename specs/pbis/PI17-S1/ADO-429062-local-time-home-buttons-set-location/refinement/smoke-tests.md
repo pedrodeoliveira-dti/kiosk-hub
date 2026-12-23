@@ -262,6 +262,7 @@ removed and the only one moved bottom right, overlay loader and `failed` toast r
 | IOS-10 | US1-AS5, FR-005a, EM-6 | Location select → Harbor Office → Set Location | Home clock = **device** time (São Paulo), same format; the app log (`xcrun simctl spawn <udid> log stream`) has one `[Clock] Location zone unresolved` line with zone and id only, no location name, not one per tick |
 | IOS-11 | EM-14 (unchanged) | With Harbor Office set, the agent relaunches the app (`simctl launch --terminate-running-process`) | Home for Harbor Office, not dropped; the Mockoon log shows the re-check `GET /v1/locations/…0003` → 200 |
 | IOS-12 | US1-AS3, FR-003, SC-002 (device half), EM-4 | Relaunch with `-AppleLocale pt_BR -AppleICUForce24HourTime YES` (else Settings → Region Brazil, 24-Hour on); Location select, then Home at Refinery | Clock still "h:mm AM/PM" and "Weekday, Month d" in English; exact text recorded for the Android vs iPad table |
+| IOS-13 | EM-10 unhappy path (as AND-12; added 2026-12-23) | North Gate → ISN Contractor → Help Me Find My ISN-ID → ISN-ID Lookup, Search by Email, `lastName: Fail` (500 lever on `POST /v1/contractors/searches`), email `x@example.com` → Search | Inline "Something went wrong. Please try again."; stays on ISN-ID Lookup; no crash |
 
 ### Batch A — no code
 
@@ -280,9 +281,10 @@ stream to the scratchpad; user: environment MOCK, no custom header, sign in, acc
 - [X] IOS-10 → 📸 SNAP-14 + app log excerpt
 - [X] IOS-11 (Mockoon log excerpt)
 - [X] IOS-12 → 📸 SNAP-15 (Location select), SNAP-16 (Home); then relaunch without the arguments
+- [X] IOS-13 → 📸 SNAP-12 (added 2026-12-23)
 **Revert:** relaunch without launch arguments (or region back to United States, 12-hour). No repo change.
 **Approval:** n/a (no source edit).
-**Result:** see *Result — Batch A (iPad)* below: 12 of 12 tests pass.
+**Result:** see *Result — Batch A (iPad)* below: 13 of 13 tests pass (IOS-13 driven 2026-12-23).
 
 ### Result — Batch A (iPad) (driven 2026-12-22, agent taps via AXe, observed by the agent)
 
@@ -302,6 +304,7 @@ stream to the scratchpad; user: environment MOCK, no custom header, sign in, acc
 - [X] IOS-10 · Harbor Office → Home "7:09 PM" = device time, same format; app log: one `E VMSKiosk … (ISNMobile) [Clock] Location zone unresolved: zone=UTC location=11111111-0000-4000-8000-000000000003` (no name); still 1 line at 19:12 after three minute ticks → 📸 SNAP-14
 - [X] IOS-11 · `simctl launch --terminate-running-process` → sign-in screen → sign in → Home for Harbor Office; Mockoon: `GET /v1/accounts` 200, `GET /v1/sessions/current` 200, `GET /v1/locations/…0003` 200; not dropped
 - [X] IOS-12 · relaunched with `-AppleLanguages (pt-BR) -AppleLocale pt_BR -AppleICUForce24HourTime YES` **and** the simulator's global defaults set to the same (`simctl spawn … defaults write -g`): Location select "7:15 PM" / "Tuesday, December 22"; Home at Refinery "2:15 PM" / "Tuesday, December 22" at 19:15 −03. The status bar kept "Tue 22 Dec" (SpringBoard not restarted), so it is not evidence of the app's locale; the arguments set the app's locale → 📸 SNAP-15, SNAP-16
+- [X] IOS-13 · **driven 2026-12-23** (agent, AXe taps; installed `Debug` from `5337764a`, app code identical to HEAD `7f3aabe6`, which changed one test file; Mockoon CLI `f20b211` on 3002, started for this run and stopped after). Lever checked first: `curl -X POST localhost:3002/v1/contractors/searches -d '{"searchCriteria":{"lastName":"Fail","email":"x@example.com"}}'` → `500 {"error":{"message":"server_error"}}`. Launch → mock sign-in (Log In, Acme Refining, Continue) → Home North Gate → ISN Contractor → "Scan ISN-ID Barcode" → Help Me Find My ISN-ID → ISN-ID Lookup → Search by Email, Last Name `Fail`, Email `x@example.com` → Search. Mockoon log: one `POST /v1/contractors/searches` → 500 (the CLI log has no request body). Screen: stays on ISN-ID Lookup, fields kept, inline red banner with error icon "Something went wrong. Please try again." above Search; app process unchanged (pid 63164 before and after) = no crash. Cancel → "Cancel Check In" → Home; reopening the lookup shows both fields empty and no banner (visitor input cleared) → 📸 SNAP-12
 
 **Revert:** simulator defaults restored (`AppleLocale en_BR`, `AppleLanguages (en-BR, pt-BR)`,
 `AppleICUForce24HourTime` deleted, as read before); app relaunched without arguments; the per-device
@@ -320,6 +323,7 @@ section for the same step, so gaps in the iPad numbering are Android-only steps 
 | 03 | IOS-03 | Location select, North Gate picked, Set Location enabled | `snap03-ipad-location-picked-landscape.png` | required |
 | 04 | IOS-04 | Location select, filter field with keyboard | `snap04-ipad-location-keyboard-landscape.png` | required |
 | 06 | IOS-06 | Home, North Gate (four buttons, badging off) | `snap06-ipad-home-north-gate-landscape.png` | required |
+| 12 | IOS-13 | Contractor ISN-ID Lookup, 500 → inline error (added 2026-12-23) | `snap12-ipad-contractor-error-landscape.png` | required |
 | 13 | IOS-09 | Home, Refinery (Pacific clock) | `snap13-ipad-home-refinery-landscape.png` | required |
 | 14 | IOS-10 | Home, Harbor Office (device-time fallback) | `snap14-ipad-home-harbor-fallback-landscape.png` | required |
 | 15 | IOS-12 | Location select, pt-BR + 24 h | `snap15-ipad-location-ptbr-24h-landscape.png` | required |
@@ -343,7 +347,7 @@ flow opened from Home, kit demo buttons, and the Mockoon 404 batch.
 
 ### Evidence — ios — 2026-12-22
 
-**Device**: iPad (A16), iOS 27.3 (`41BFBEE5-…`), 1180 × 820 pt landscape, zone America/Sao_Paulo, region en_BR · **Build**: iOS `Debug` (MOCK) @ `5337764a` · **Mock**: Mockoon `feature/ADO-429062-local-time-home-buttons-set-location` @ `f20b211`, port 3002 (`localhost`) · **Levers**: the branch mock's three locations; contractor `ISN-00000001`; check-out search "Tom"; launch arguments + global defaults for pt-BR / 24 h
+**Device**: iPad (A16), iOS 27.3 (`41BFBEE5-…`), 1180 × 820 pt landscape, zone America/Sao_Paulo, region en_BR · **Build**: iOS `Debug` (MOCK) @ `5337764a` · **Mock**: Mockoon `feature/ADO-429062-local-time-home-buttons-set-location` @ `f20b211`, port 3002 (`localhost`) · **Levers**: the branch mock's three locations; contractor `ISN-00000001`; contractor lookup `lastName: Fail` (500, IOS-13, 2026-12-23); check-out search "Tom"; launch arguments + global defaults for pt-BR / 24 h
 
 | Check | Result | Evidence |
 |---|---|---|
@@ -352,7 +356,8 @@ flow opened from Home, kit demo buttons, and the Mockoon 404 batch.
 | SwiftLint | Pass | `cd iosApp && swiftlint lint` → `Found 0 violations, 0 serious in 663 files.` |
 | Swift tests (Swift Testing) | Pass (628), 1 flaky | **Re-run 2026-12-22 at `7f3aabe6` (after the F-IOS-1 fix):** `✔ Test run with 628 tests in 108 suites passed`, `** TEST SUCCEEDED **`, exit 0. Earlier runs at `5337764a`: `xcodebuild test -scheme iosApp -destination 'platform=iOS Simulator,id=41BFBEE5-…'`. Run 1: `✘ Test run with 628 tests in 108 suites failed … with 1 issue` = `SessionTeardownTests.aSessionEndClearsHoldsThatNeverReportBack` (`SessionTeardownTests.swift:27` `teardown.holds == 0`); the suite alone passes 3 / 3 (`-only-testing:iosAppTests/SessionTeardownTests`), run 2 `✔ Test run with 628 tests in 108 suites passed`. Timing-sensitive under load, file untouched since project setup (`0593f161`), not in this diff. `KioskButtonVariantTests`, `KioskButtonPlacementRuleTests` pass |
 | Swift tests (XCTest) | Pass (257) | **Re-run 2026-12-22 at `7f3aabe6`** (`test(ios): use a licence plate the contract pattern rejects`, the test's invalid value is now `"ABC-1234567"`, 11 characters): `Executed 257 tests, with 0 failures (0 unexpected)`. F-IOS-1 closed. Before the fix, at `5337764a`, both full runs: `Executed 257 tests, with 2 failures` = `RequirementsCustomHostTests.testTheRefineryLicencePlateHoldsDoneUntilItMatches`, `RequirementsCustomHostTests.swift:96` and `:97` `XCTAssertFalse failed`. **Caused by this diff:** `shared/…/session/core/FakeKioskSession.kt` changed the Refinery licence-plate `valueAllowlistRegex` from `^[A-Z0-9-]{2,10}$` to `^(?!.*[\p{Extended_Pictographic}]).{1,10}$`, so "abc" is now valid and Done turns on; the iOS host test (unchanged, `c1cc3a55`) still expects "abc" to hold Done. `xcodebuild test` exits 65 |
-| Screenshots landscape | Captured 9 of 9 required | `smoke-tests-screenshots/snap01, 02, 03, 04, 06, 13, 14, 15, 16-ipad-…-landscape.png` |
+| Screenshots landscape | Captured 10 of 10 required | `smoke-tests-screenshots/snap01, 02, 03, 04, 06, 12, 13, 14, 15, 16-ipad-…-landscape.png` (SNAP-12 added 2026-12-23) |
+| Contractor lookup error (IOS-13, EM-10 unhappy path) | Pass | 2026-12-23, agent AXe taps: `lastName: Fail` → `POST /v1/contractors/searches` 500 → inline "Something went wrong. Please try again.", no crash. Unit tests not re-run for this addition: HEAD is still `7f3aabe6`, the commit of the re-run above |
 | Screenshots portrait | Not applicable | Landscape only (user, 2026-12-21) |
 | Keyboard | Pass | IOS-04 (software keyboard toggled on in DeviceHub) |
 | Idle timers | Not applicable | Neither screen is watched (spec, quickstart) |
@@ -387,6 +392,7 @@ Landscape only (user, 2026-12-21): the portrait columns are not applicable. Same
 | North Gate picked | North Gate | SNAP-03: Set Location enabled; Central clock | SNAP-03: Set Location enabled; Central clock | Yes |
 | Filter with keyboard | "har" | SNAP-04: Harbor Office only, sheet above keyboard | SNAP-04: Harbor Office only, sheet above keyboard | Yes |
 | Set Location → Home, no request | North Gate | AND-05: no request | IOS-05: no request, no loader | Yes |
+| Contractor lookup error | ISN-ID Lookup, `lastName: Fail` (500), email `x@example.com` | SNAP-12 (AND-12): inline red banner "Something went wrong. Please try again." above Search, fields kept, no crash | SNAP-12 (IOS-13, 2026-12-23): same banner and copy above Search, fields kept, no crash | Yes (segmented control and bar styles are platform convention) |
 | Home at North Gate | North Gate, badging off | SNAP-06: 4 buttons 500 × 64 dp, gaps 32, ISN Contractor third | SNAP-06: 4 buttons 500 × 64 pt, gaps 32, ISN Contractor third | Yes |
 | Home at Refinery | Refinery (Pacific) | SNAP-13: Pacific time to the minute | SNAP-13: Pacific time to the minute | Yes |
 | Home at Harbor Office | Harbor Office ("UTC") | SNAP-14: device time + one `[Clock] Location zone unresolved` line | SNAP-14: device time + one `[Clock] Location zone unresolved` line | Yes |
