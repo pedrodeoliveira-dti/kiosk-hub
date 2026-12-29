@@ -1,6 +1,6 @@
 ---
 name: speckit-pull-request
-description: Open the draft pull request for one repo of a VMS Kiosk work item from its finish.md — app (VMS.Kiosk.Mobile on GitHub, base native, AB# link) or mockoon (Azure Repos, base master) — after checking that repo's Ready for PR verdict (gate 3), showing the exact title, body and command, and getting explicit confirmation. Never pushes, merges, completes or marks ready. User-invoked; run on the work item's branch after /speckit-finish.
+description: Open the draft pull request for one repo of a VMS Kiosk work item from its finish.md — app (VMS.Kiosk.Mobile on GitHub, base native, AB# link) or mockoon (GitHub, base master, AB# link) — after checking that repo's Ready for PR verdict (gate 3), showing the exact title, body and command, and getting explicit confirmation. Never pushes, merges, completes or marks ready. User-invoked; run on the work item's branch after /speckit-finish.
 argument-hint: "[app | mockoon]"
 disable-model-invocation: true
 ---
@@ -33,7 +33,7 @@ Ported from empower-hub's `speckit-pull-request`. It replaces the kiosk hub's fo
 1. **Title and body:** take them from `finish.md` section B for this repo; add the section A checklist under the body when the template has no place for it.
    - App title: Conventional Commits, ≤ 100 characters (the repo's `create-pr`).
    - The body carries no hub path or reference ([hub constitution §4](../../../constitution/hub/hub-constitution.md#4-repository-boundary)).
-2. **Work-item link:** the app body must have `AB#<id>` (the *Require Work Item* check fails without it). On Azure Repos, use `--work-items <id>`.
+2. **Work-item link:** the app body must have `AB#<id>` (the *Require Work Item* check fails without it). The Mockoon body carries `AB#<id>` too.
 3. **Show the user:**
    - repo, head → base;
    - title;
@@ -54,15 +54,15 @@ cd <VMS.Kiosk.Mobile path> && gh pr create --draft --base native --head <branch>
 EOF
 ```
 
-**Azure Repos** (Mockoon):
+**GitHub** (Mockoon, `ISN-Software-Corp/Mockoon`):
 
 ```bash
-az repos pr create --org https://dev.azure.com/isnsoftware/ --project ISN --repository Mockoon \
-  --source-branch <branch> --target-branch master --title "<title>" \
-  --description "<line 1>" "<line 2>" --work-items <id> --draft true
+cd <Mockoon path> && gh pr create --draft --base master --head <branch> --title "<title>" --body-file - <<'EOF'
+<approved body, with AB#<id>>
+EOF
 ```
 
-**If it fails:** the tool may be missing or not logged in (`gh auth login`, or `az login` plus `az extension add --name azure-devops`). Say so and hand over the title and body to create the PR by hand.
+**If it fails:** the tool may be missing or not logged in (`gh auth login`). Say so and hand over the title and body to create the PR by hand.
 
 ## Step 5 — Summary
 
@@ -82,7 +82,7 @@ The hub is not a git repository, so there is no hub commit or branch to hand off
 
 ## Rules
 
-- Always a draft. Never mark it ready, merge, complete, close or push (the hub's settings deny `gh pr merge` and completing an Azure Repos PR).
+- Always a draft. Never mark it ready, merge, complete, close or push (the hub's settings deny `gh pr merge`).
 - Never creates anything without the user's explicit confirmation in this conversation.
 - One repo per run. In the hub it writes only `finish.md` (the PR URL and any override).
 

@@ -59,7 +59,7 @@
       "platform": "mock-backend",
       "stack": "mockoon",
       "profile": "constitution/mockoon/mockoon-speckit-profile.md",
-      "git": "azure-devops",
+      "git": "github",
       "integrationBranch": "master",
       "protectedBranches": [
         "master",

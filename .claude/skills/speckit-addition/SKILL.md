@@ -49,7 +49,7 @@ Ask exactly: **"Apply these spec/tasks updates and start the change? (yes/no)"**
 ## Step 5 — Report and next step
 
 Summarize what changed (files, behaviour now) and suggest the next step:
-- **The change fixed a smoke-test failure:** re-run that batch with `/speckit-smoke-tests <lane> drive` (name the batch and test IDs). A visible change also needs fresh screenshots in both orientations.
+- **The change fixed a smoke-test failure:** re-run that batch with `/speckit-smoke-tests <lane> drive` (name the batch and test IDs). A visible change also needs fresh landscape screenshots.
 - **A larger change:** `/speckit-converge <lane>` again.
 - **The other UI lane needs the same change:** `/speckit-addition <other lane> "<same change>"` in its own session.
 - **More tweaks:** `/speckit-addition <lane>` again.

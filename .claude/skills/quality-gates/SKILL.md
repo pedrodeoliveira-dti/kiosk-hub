@@ -28,7 +28,7 @@ Plan the proof explicitly (in `plan.md` Validation) and record it with `/speckit
 |---|---|
 | Session, account pick, heartbeat, sign-out | A wrong state locks the guard out or keeps a dead session on a shared device |
 | Contractor identity and QuickCheck (scan, lookup, "Is This You?", suspension, override, self-assignment) | Lets a non-compliant or suspended contractor on site |
-| Scanner and camera | Permission states, front camera, portrait, Android has no web precedent |
+| Scanner and camera | Permission states, front camera, Android has no web precedent |
 | Inactivity, completion and cancel (visitor data lifetime) | Next visitor sees the previous one's data; partial visits committed |
 | Requirements (WACK, OT course, photo, custom inputs), WRK 2.0 screen | Check-in allowed with unmet requirements |
 | Host notifications triggered by kiosk actions (red scan, cancel check-in) | Silent safety gap |
@@ -40,7 +40,7 @@ Plan the proof explicitly (in `plan.md` Validation) and record it with `/speckit
 - [ ] Each scenario maps to a test or a recorded step with a result
 - [ ] Commands actually ran; output kept (constitution §5)
 - [ ] Unhappy paths for high-risk flows: offline, call failure, 401/403, permission denied, timeout
-- [ ] Per-platform UI proof on tablets, landscape and portrait; Android never covers iPad
+- [ ] Per-platform UI proof on tablets, in landscape; Android never covers iPad
 - [ ] Timers checked with `+mock-fast-timers`
 - [ ] Mockoon levers validated when touched
 - [ ] Security items marked verified / not verified / unable to verify (`security-review`)

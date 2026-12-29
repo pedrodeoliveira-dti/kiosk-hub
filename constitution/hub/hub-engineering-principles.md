@@ -124,7 +124,7 @@ limits and duplication rules.
 ## Principle 9: Tablet first, both platforms, proved side by side
 
 The product exists only on mounted tablets used by strangers. A screen is
-done when it works in landscape and portrait on an Android tablet and an
+done when it works in landscape on an Android tablet and an
 iPad, matches the design baseline, keeps visitor data inside the flow, and
 the evidence shows both platforms at the same step with the same mock data.
 

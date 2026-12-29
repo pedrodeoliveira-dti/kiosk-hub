@@ -49,7 +49,7 @@ Nothing here is generic engineering advice: every rule exists to make a
 | Repository | Lanes | Git host | Integration branch |
 |---|---|---|---|
 | `VMS.Kiosk.Mobile` | `shared` (`shared/`), `android` (`composeApp/`), `ios` (`iosApp/`), `wrapper` (`wrapper/`) | GitHub | `native` |
-| `Mockoon` | `mockoon` (kiosk files only: `workspace.config.json` → `kioskScope`) | Azure DevOps | `master` |
+| `Mockoon` | `mockoon` (kiosk files only: `workspace.config.json` → `kioskScope`) | GitHub | `master` |
 
 Paths, lanes, profiles, integration and protected branches come from
 `workspace.config.json`; never hardcode a path. Whether a repo is cloned is
@@ -155,7 +155,7 @@ Any skill **must refuse to proceed**, and say what is missing, when:
   approved plan saying so
 - it would commit, push, deploy or create a PR as a side effect —
   `/speckit-pull-request` shows the draft and asks before it runs
-  `gh pr create` or `az repos pr create`
+  `gh pr create`
 - it would run, invoke or simulate an automated security scanner — security
   review is manual
 - hub content would be written in a language other than English (`pbi.md`
@@ -213,9 +213,9 @@ silently.
   invokes them, and write to Azure DevOps only after explicit confirmation.
 - `pull-sprint-pbis`, `kiosk-metrics` and `bug-investigation`'s duplicate
   search query Azure DevOps with the `az boards` CLI.
-- `/speckit-pull-request` creates PRs with `gh pr create` (app, GitHub) or
-  `az repos pr create` (Mockoon), after explicit confirmation — never
-  through an MCP server.
+- `/speckit-pull-request` creates PRs with `gh pr create` (app and Mockoon,
+  both on GitHub), after explicit confirmation — never through an MCP
+  server.
 - The app repo registers Serena and the `isn-agent-bridge` MCP in its own
   `.mcp.json`; the hub does not register them. The Figma MCP (claude.ai
   connector) is used by `/speckit-design`, `figma-flow-parity` and
@@ -289,10 +289,12 @@ lane.
 The app ships only to Android tablets (smallest width ≥ 600dp) and iPad
 (`TARGETED_DEVICE_FAMILY = 2`).
 
-- **Landscape first, portrait must fill.** iPadOS 26 and Android 16 ignore
-  an app's orientation lock on large screens, so a layout uses the window
-  size, never a fixed landscape frame (repo `native-ux.md` §5;
-  [ADR-0002](adr/hub-adr-0002-tablet-orientation.md)).
+- **Landscape only.** Screens are designed, reviewed and proved in
+  landscape; portrait is not checked. A layout still uses the window size,
+  never a fixed frame, because the tablets differ (16:10 Android, 4:3 iPad).
+  The OS may ignore the lock on large screens; the stand or device
+  management keeps tablets in landscape (repo `AGENTS.md`;
+  [ADR-0002](adr/hub-adr-0002-tablet-orientation.md), Accepted).
 - **No phone assumptions:** no phone-only previews, no phone simulators or
   emulators in validation, no compact-width layouts as the default.
 - **Unattended shared device.** Visitor data never outlives the visitor's
@@ -303,8 +305,8 @@ The app ships only to Android tablets (smallest width ≥ 600dp) and iPad
   difference is a platform convention (repo `native-ux.md` §1, §3). A
   non-convention difference is a review finding.
 - **Proof is side by side:** screenshots of every touched screen on an
-  Android tablet and an iPad, same step, same mock data, in landscape and
-  portrait (repo `native-ux.md` §6).
+  Android tablet and an iPad, same step, same mock data, in landscape
+  (repo `native-ux.md` §6; [ADR-0002](adr/hub-adr-0002-tablet-orientation.md)).
 
 Checklists: [`docs/engineering/tablet-guidelines.md`](../../docs/engineering/tablet-guidelines.md).
 

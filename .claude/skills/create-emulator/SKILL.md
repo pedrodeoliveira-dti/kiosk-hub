@@ -90,7 +90,6 @@ should be checked on both profiles.
 - Emulator speed and RAM are for development; they don't prove behaviour on the deployed tablets (model still an
   Open Question in [`docs/product/product-overview.md`](../../../docs/product/product-overview.md)).
 - Rotation: the Android AVD starts landscape; the iPad simulator opens in its native orientation and the app rotates
-  to its supported landscape orientations. Portrait evidence needs a manual rotate (⌘←/→ in Simulator, rotate in
-  the emulator toolbar).
+  to its supported landscape orientations. Evidence is landscape only (ADR-0002).
 - The script targets an Apple-silicon Mac (`sysctl`, `xcrun`, arm64 images). On another host only the Android part can
   work, and the ABI constraint would have to change in `emulators.json` by the team.

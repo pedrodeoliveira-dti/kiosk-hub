@@ -57,13 +57,13 @@ There is no stack constitution; `AGENTS.md` and `REVIEW.md` play that role.
 12. Design-system tokens and components, no raw values; a token, text style or component added → `docs/design-system.md` updated in the same PR; deviations listed in the PR.
 13. A feature flag added or removed → `docs/feature-flags.md` updated in the same PR.
 14. No dependency or lockfile change unless the plan says so; when it does, all four lockfiles regenerated (`AGENTS.md` § Lockfiles) and committed.
-15. Tablet rules (hub constitution §12): window-size layouts, portrait fills, no phone previews or devices, touch targets ≥ 48dp / 44pt.
+15. Tablet rules (hub constitution §12): window-size layouts, landscape only (ADR-0002), no phone previews or devices, touch targets ≥ 48dp / 44pt.
 16. No secrets read or printed; no `project.pbxproj`, `azure-pipelines*.yml`, signing or release-config edits.
 
 ## Architecture and layer order
 
 - `shared` (commonMain + androidMain + iosMain) is consumed by `composeApp` (Android) and, through SKIE, by `iosApp` (SwiftUI). MVI `BaseViewModel<State, Action, Effect>`; Koin DI; Ktor via `AuthenticatedHttpClient`; navigation contract `NavTarget` / `NavCommand` with one interpreter per platform (`AGENTS.md` § Navigation).
-- Task order inside a user story: contract / mock (`mockoon` lane) → generated service or `add-api-call` → shared models and rules → `<Screen>TestTags` → State / Action / Effect / ViewModel (+ `AgentContracts.kt`, telemetry) → DI → `NavTarget` (owned seam: flag it) → Android host + screen + strings + route table → iOS host + view + String Catalog + `Router.swift` → previews (tablet, landscape + portrait) → tests → repo docs (`feature-flags.md`, `design-system.md`, `.claude/architecture.md`).
+- Task order inside a user story: contract / mock (`mockoon` lane) → generated service or `add-api-call` → shared models and rules → `<Screen>TestTags` → State / Action / Effect / ViewModel (+ `AgentContracts.kt`, telemetry) → DI → `NavTarget` (owned seam: flag it) → Android host + screen + strings + route table → iOS host + view + String Catalog + `Router.swift` → previews (tablet, landscape) → tests → repo docs (`feature-flags.md`, `design-system.md`, `.claude/architecture.md`).
 - Seams other tasks own (services, `KioskSession`, navigation tables, DevOptions, UI kit) are touched only when the task says so.
 
 ## Build, lint and test
@@ -95,7 +95,7 @@ Invoke the repo skill instead of hand-writing the pattern (they surface while wo
 |---|---|---|
 | `api-endpoint` | `add-api-call` | BFF call / service + models from the contract; run before the screen |
 | `new-screen` | `create-feature-screen` | Shared MVI + Compose + SwiftUI + nav + strings + analytics |
-| `previews` | `generate-previews` | Tablet size, landscape + portrait |
+| `previews` | `generate-previews` | Tablet size, landscape |
 | `pre-flight` | `pre-flight-check` | Mirrors CI; used by `/speckit-finish` stage 1 |
 | PR description | `create-pr` (format only) | `/speckit-pull-request` reuses its format and always passes `--base native` |
 | `feature-flag` | hub `add-feature-flag` | One shared `FeatureFlagProvider`, both apps |
@@ -127,7 +127,7 @@ From `AGENTS.md` § Commit Convention (these override any default formatting): o
 - **No-code levers (Batch A):** DevOptions → Custom Headers sets the `X-ISN-App-Version` suffix (`+mock-<scenario>`, e.g. `+mock-fast-timers`), plus the account blob, location and body values in `docs/kiosk-levers.md` (Mockoon repo); DevOptions environment and flag overrides; deep link `isnkiosk://open?target=<name>&location=northGate|refinery` (internal builds); rotation; airplane mode. Fault injection without touching STG: `figma-flow-parity`'s `fault_proxy.py`.
 - **Code recipes (Batches B+):** hub convention. Return a fixed `ApiResult` (empty success or an error) from the one service method involved, or build the State directly in a preview; never touch DI, navigation tables or generated services for a smoke setup.
 - **Marker:** every temporary line ends with `// SMOKE-TEST-SETUP` (Kotlin and Swift). Leftover check: `rg -n "SMOKE-TEST-SETUP" shared composeApp iosApp`.
-- **Devices:** a tablet AVD and an iPad simulator only (`create-emulator`); screenshots `adb exec-out screencap -p > <file>` and `xcrun simctl io booted screenshot <file>`, landscape and portrait, same step and mock data on both.
+- **Devices:** a tablet AVD and an iPad simulator only (`create-emulator`); screenshots `adb exec-out screencap -p > <file>` and `xcrun simctl io booted screenshot <file>`, in landscape, same step and mock data on both.
 - **Install:** Android `ANDROID_SERIAL=<serial> ./gradlew :composeApp:installInternalDebug`; iPad simulator `scripts/review-pr-ios-install.sh <udid>`, run from the app checkout (repo `docs/review-pr-verify.md`; its mock section is drift, see `docs/engineering/sources-of-truth.md`).
 - **Variants:** Android `internalDebug`, iOS `Debug`, both on MOCK.
 
@@ -147,7 +147,7 @@ From `AGENTS.md` § Commit Convention (these override any default formatting): o
 
 ## Open questions
 
-- `AGENTS.md` says landscape only; `native-ux.md` §5 says portrait must fill ([ADR-0002](../hub/adr/hub-adr-0002-tablet-orientation.md), Proposed).
+- `AGENTS.md` says landscape only; `native-ux.md` §5 says portrait must fill. The hub follows `AGENTS.md` ([ADR-0002](../hub/adr/hub-adr-0002-tablet-orientation.md), Accepted); native-ux §5 awaits a repo work item.
 - The repo's `create-pr` still names `ISN.Mobile` and defaults the base to `master` (drift row in `docs/engineering/sources-of-truth.md`).
 - `docs/feature-flags.md` still lists ISN.Mobile flags.
 - The repo has its own `Spec-Driven-Development` agent; it overlaps with this hub's flow.

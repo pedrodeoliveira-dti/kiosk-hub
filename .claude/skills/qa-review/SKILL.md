@@ -1,6 +1,6 @@
 ---
 name: qa-review
-description: Method for verifying a VMS Kiosk implementation really satisfies its spec — tracing every Given/When/Then scenario (reused .feature + new) to real tests or tablet evidence, judging whether a test exercises the claimed behaviour, checking Android + iPad evidence in both orientations, and flagging spec drift. Use in /speckit.review Stage 4.
+description: Method for verifying a VMS Kiosk implementation really satisfies its spec — tracing every Given/When/Then scenario (reused .feature + new) to real tests or tablet evidence, judging whether a test exercises the claimed behaviour, checking Android + iPad evidence in landscape, and flagging spec drift. Use in /speckit.review Stage 4.
 ---
 
 # QA Review (kiosk)
@@ -25,8 +25,8 @@ platform's **UI**.
 | Change | Acceptable evidence |
 |---|---|
 | Shared logic (ViewModel, rules) | `:shared:allTests` output naming the tests |
-| Android UI | Screenshots from a tablet AVD, landscape **and** portrait; real taps (`adb shell input tap`) |
-| iPad UI | Screenshots from an iPad simulator, landscape and portrait; XCUITest or a person tapping |
+| Android UI | Screenshots from a tablet AVD in landscape; real taps (`adb shell input tap`) |
+| iPad UI | Screenshots from an iPad simulator in landscape; XCUITest or a person tapping |
 | Parity | Side-by-side Android vs iPad table, same step, same mock data (`native-ux.md` §6) |
 | Timers | Run with `+mock-fast-timers`; describe what happened at each timer |
 | Mockoon lever | Request + response for each new/changed lever |
@@ -51,5 +51,5 @@ Static inspection vs a confirmed run, per finding.
 
 ## 7. Report
 
-Per scenario: `covered` / `partially covered` / `gap`, and for gaps exactly what is missing (e.g. "portrait iPad
+Per scenario: `covered` / `partially covered` / `gap`, and for gaps exactly what is missing (e.g. "iPad
 screenshot of step 2"). Per security item: verdict and what was checked. `/speckit.review` sets the verdict.

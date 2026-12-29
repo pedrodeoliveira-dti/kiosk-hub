@@ -13,7 +13,7 @@ DevOps (that is `po-work-item-publish`, then `po-pbi-sync`).
 - `docs/product-overview.md` — what CheckPoint is, users, business rules per journey, shared compliance data, Epic 314440.
 - `docs/design-reference.md` + `docs/figma/` — captured Figma screens and designer annotations.
 - `docs/web-kiosk-reference.md` — rules the web kiosk already settled (timers, contractor pipeline, WRK 2.0).
-- `docs/tablet-guidelines.md` — tablet-only rules (landscape first, portrait fills, unattended device).
+- `docs/tablet-guidelines.md` — tablet-only rules (landscape only, unattended device).
 - Repo (native branch) `docs/plans/kiosk-native-rewrite/acceptance/*.feature` — existing Gherkin; cite, don't rewrite.
 
 A rule from these sources is cited with its source; anything not in them or in the PO's input is `[TBD]` + Open
@@ -92,7 +92,7 @@ Which location settings (contractor kiosk badging, trainings on tablet, default 
 and permissions (VMS Kiosk, subscription gating) drive the behaviour. "None" if none.
 
 ## Tablet & Kiosk Behaviour
-Landscape and portrait, keyboard, inactivity (session `policy` timers), what is cleared when the visitor leaves,
+Landscape layout, keyboard, inactivity (session `policy` timers), what is cleared when the visitor leaves,
 scanner/camera. "Not applicable" only for non-UI features.
 
 ## Other-app Touch-points

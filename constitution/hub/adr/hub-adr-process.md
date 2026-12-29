@@ -30,4 +30,5 @@ PBI-scoped decisions, product code, copies of repo docs.
 | ADR | Title | Status |
 |---|---|---|
 | [0001](hub-adr-0001-kiosk-timers-from-session-policy.md) | Kiosk timers come from the session policy | Proposed |
-| [0002](hub-adr-0002-tablet-orientation.md) | Tablet orientation: landscape only vs landscape first | Proposed |
+| [0002](hub-adr-0002-tablet-orientation.md) | Tablet orientation: landscape only vs landscape first | Accepted (A, landscape only) |
+| [0003](hub-adr-0003-search-picker-centred-modal.md) | Search Picker: a centred modal on both tablets, not a bottom sheet | Accepted |

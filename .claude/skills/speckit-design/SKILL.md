@@ -55,7 +55,7 @@ Extracted fully: … · Modified (delta): … · Excluded: … · Source: Design
 |---|---|---|---|---|
 | 15864:16558 | Visitor Home | Full Frame | ![](screenshots/15864-16558-figma.png) | [open](<url>) |
 
-## 1. Layout & spacing          per container: size, padding, gap, alignment, max content width; how it behaves in portrait (derived — Figma has no portrait frames; hub docs/engineering/tablet-guidelines.md)
+## 1. Layout & spacing          per container: size, padding, gap, alignment, max content width; how it fills the 16:10 Android tablet (derived — Figma frames are 1194 × 834 iPad; landscape only, ADR-0002)
 ## 2. Colours & tokens          raw value → Odyssey token per platform (classify every bound value per the repo's docs/design-system.md; flag values with no token)
 ## 3. Typography                role → text style (Odyssey name), size, weight, colour token
 ## 4. Component states          default / pressed / disabled / error / loading / empty, per component

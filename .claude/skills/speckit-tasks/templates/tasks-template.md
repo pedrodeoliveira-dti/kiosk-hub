@@ -69,9 +69,9 @@
 
 ### Closing (UI lane)
 
-- [ ] T0xx [android] Previews at tablet size, landscape + portrait (`generate-previews`) — `[path]`
+- [ ] T0xx [android] Previews at tablet size, landscape (`generate-previews`) — `[path]`
 - [ ] T0xx [android] design-sensor against the design.md baselines (Android advisory)
-- [ ] T0xx [android] Screenshots of every touched screen on the reference Android tablet, landscape + portrait, same step and mock data as the iPad
+- [ ] T0xx [android] Screenshots of every touched screen on the reference Android tablet, in landscape, same step and mock data as the iPad
 - [ ] T0xx [android] Keyboard and idle-timer check (`+mock-fast-timers`) — [only when the screen has inputs or sits in a flow]
 - [ ] T0xx [android] Lane validation — [kmp profile `## Build, lint and test` → android]
 
@@ -85,9 +85,9 @@
 
 ### Closing (UI lane)
 
-- [ ] T0xx [ios] Previews at tablet size, landscape + portrait (`generate-previews`) — `[path]`
+- [ ] T0xx [ios] Previews at tablet size, landscape (`generate-previews`) — `[path]`
 - [ ] T0xx [ios] design-sensor against the design.md baselines (iPad ≥ 98 %)
-- [ ] T0xx [ios] Screenshots of every touched screen on the reference iPad, landscape + portrait, same step and mock data as the Android tablet
+- [ ] T0xx [ios] Screenshots of every touched screen on the reference iPad, in landscape, same step and mock data as the Android tablet
 - [ ] T0xx [ios] Keyboard and idle-timer check (`+mock-fast-timers`) — [only when the screen has inputs or sits in a flow]
 - [ ] T0xx [ios] Lane validation — [kmp profile `## Build, lint and test` → ios]
 

@@ -100,8 +100,8 @@ Repo skills: add-api-call | create-feature-screen | generate-previews (only thos
 Risks / open questions:
 - <real uncertainty: contract gap, copy, timer, WRK 2.0 shape, parity>
 
-Done criteria: the levers for this screen pass on the Android tablet emulator and the iPad simulator (landscape and
-portrait), acceptance scenarios <list> pass, pre-flight green, PR to `native` linked with AB#<id> and evidence.
+Done criteria: the levers for this screen pass on the Android tablet emulator and the iPad simulator (landscape),
+acceptance scenarios <list> pass, pre-flight green, PR to `native` linked with AB#<id> and evidence.
 ```
 
 ## Step 6 — Confirm

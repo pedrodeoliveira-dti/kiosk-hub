@@ -264,7 +264,7 @@ Start from [`templates/spec-template.md`](templates/spec-template.md) and fill i
   - an entry under **Open Questions**, with its owner (PO, native team, BFF team, design).
 - **Bug Details** (`Bug` only; remove the section otherwise): current and expected behaviour, repro steps and environment (device, OS, build variant, location, mock or STG), from `pbi.md`'s Repro Steps / System Info and any `bug-investigation` draft. A missing piece goes to Open Questions.
 - **Figma User Flow**: required when `android` or `ios` is in scope, because `/speckit-design` reads it. Figma links (file and nodes from `docs/product/design-reference.md` or the work item), the Screen Flow paragraph, and one **Design Scope** block per screen with each element marked `new` or `modified — <what changes>`. No Figma for the change: say so and add an Open Question for design. Omit the section only for work with no UI.
-- **Tablet & Kiosk Behaviour**: landscape and portrait, keyboard, idle/timeout, and what happens to visitor data when the flow ends, is cancelled or times out ([`docs/engineering/tablet-guidelines.md` §3](../../../docs/engineering/tablet-guidelines.md)).
+- **Tablet & Kiosk Behaviour**: landscape layout, keyboard, idle/timeout, and what happens to visitor data when the flow ends, is cancelled or times out ([`docs/engineering/tablet-guidelines.md` §3](../../../docs/engineering/tablet-guidelines.md)).
 - **Contract Impact**: only when the BFF contract (`VmsKiosk_v1.yaml`), a Mockoon route or a lever is touched. Name the endpoint only to identify it; say additive or breaking in behaviour terms, the consumers (hub constitution §9), how an installed build that hasn't updated copes, and which states need a lever.
 - **Android / iPad Parity Notes**: when `android` or `ios` is in scope — what must be identical, and any accepted platform-convention difference.
 - **Security & Privacy Considerations**: only when the work touches the Auth0 session or heartbeat, the `X-ISN-Account` blob, visitor PII and its lifetime, the camera/scanner, `isnkiosk://` deep links, DevOptions / network inspector / agent bridge, or logging and analytics ([hub constitution §10](../../../constitution/hub/hub-constitution.md#10-security-and-privacy-rules), `security-review` skill). State in behaviour terms what must never be shown, stored, logged or sent. `/speckit-finish` verifies each item.
@@ -316,7 +316,7 @@ Write the checklist below, then check the spec against each item:
 - Scenarios reused from the repo and web kiosk rules reused (counts), and whether `dti-vms-ace` was searched.
 - Checklist result.
 - Counts copied into `pbi.md` (comments, revisions, redactions).
-- Next step: `/speckit-clarify`, always. Its scan covers the kiosk risk areas this skill doesn't ask about (idle and visitor data, portrait, parity, contract, flags, sensitive flows), and it ends in a few lines when nothing is worth asking.
+- Next step: `/speckit-clarify`, always. Its scan covers the kiosk risk areas this skill doesn't ask about (idle and visitor data, keyboard, parity, contract, flags, sensitive flows), and it ends in a few lines when nothing is worth asking.
 
 ## Rules
 
